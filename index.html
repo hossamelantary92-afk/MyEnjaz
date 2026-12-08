@@ -73,10 +73,8 @@
         .ring-svg { transform: rotate(-90deg); width: 100%; height: 100%; }
         .ring-circle { transition: stroke-dashoffset 1s linear, stroke 0.5s ease; filter: drop-shadow(0 0 5px rgba(148,163,184,0.35)); }
         .strike-through { text-decoration: line-through; color: #64748b; }
-        .metric-glow { box-shadow: 0 12px 30px -18px rgba(129,140,248,.55); }
         .mini-bar { transition: width .5s ease; }
         .streak-badge { font-variant-numeric: tabular-nums; }
-        @media (max-width: 640px) { .dashboard-stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
     
     .heatmap-grid { display:grid; grid-template-columns: repeat(14,minmax(0,1fr)); gap:3px; }
     .calendar-day { min-height: 58px; transition: .18s ease; }
@@ -186,9 +184,6 @@
   #active-tasks-view,#active-courses-view,#archive-tasks-view,#archive-courses-view{min-height:420px;}
 
   /* Dashboard stats */
-  .dashboard-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
-  .dashboard-stat-grid>div{padding:11px!important;min-width:0;}
-  .dashboard-stat-grid .text-2xl{font-size:1.35rem!important;}
 
   /* Planning controls */
   #daily-planning-mode{padding:14px!important;}
@@ -377,20 +372,19 @@ body{background-color:#0c1424;padding:24px 28px;background-image:radial-gradient
 .enjaz-header>div:nth-child(2){margin-left:auto;width:auto!important;}.enjaz-header button{min-height:38px!important;border-radius:10px;}.enjaz-header #connection-status{box-shadow:none;font-size:11px;padding:8px 12px;}
 .enjaz-main{display:flex;flex-direction:column;gap:20px!important;}.enjaz-workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:20px;align-items:start;}.enjaz-secondary{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
 .enjaz-main .card{background:linear-gradient(145deg,#1a2639,#172234);border-color:#2d3a50;box-shadow:0 4px 20px rgba(0,0,0,.1);}.enjaz-main .card:hover{border-color:#45546d;box-shadow:0 4px 20px rgba(0,0,0,.1);}
-#today-overview{padding:16px 20px!important;background:transparent;border:0;box-shadow:none;}#today-overview>div:first-of-type{margin-bottom:12px!important;}#today-overview h2{font-size:15px!important;}#today-overview p{display:none;}#today-overview .dashboard-stat-grid{margin:0;gap:12px;}#today-overview .metric-glow{padding:14px 16px;box-shadow:none;background:#152034;border-color:#29364c;}#today-overview .metric-glow>div:first-child{margin-bottom:5px;}#today-overview .text-dark-500{color:#a4b1c7;}#today-overview .text-2xl{font-size:25px;}
 #tasks-section,#courses-section,#habit-section{height:auto!important;min-height:0!important;padding:20px!important;}#tasks-section{min-height:410px!important;}#tasks-section #active-tasks-view,#habit-section #active-habits-view,#courses-section #active-courses-view{height:auto!important;}
 #tasks-section .overflow-y-auto{max-height:520px;}#habits-list,#archive-habits-list{max-height:330px;}#courses-section .overflow-y-auto{max-height:390px;}
 #pomo-section{min-height:410px!important;padding:20px!important;}#pomo-section .ring-container{width:150px;height:150px;margin:12px auto 20px;}#pomo-display{font-size:40px;letter-spacing:-1px;}#pomo-section .pomo-actions{justify-content:center!important;margin-top:16px;}.ring-circle{filter:none;}.section-title{font-size:16px!important;}.section-title svg{border:0;box-shadow:none;}
 #add-task-form{position:relative;padding:14px!important;background:#111b2d;border-color:#344158;margin-bottom:16px;}#task-input{padding:7px 0 12px;margin-bottom:10px;font-size:14px;border-color:#344158;}#task-input::placeholder,#new-habit-input::placeholder,#task-search::placeholder{color:#93a2ba;}.task-options{margin-right:110px;}.task-options summary{font-size:12px;color:#cbd5e1;cursor:pointer;padding:9px 0;}.task-options summary span{font-size:10px;color:#98a9c2;margin-left:8px;}.task-options[open]{margin-right:0;}.task-options .grid{margin:10px 0 48px;}.task-options~div{position:absolute;bottom:14px;right:14px;}#add-task-form button[type=submit]{min-height:36px!important;background:#818cf8;color:#0f172a;border-radius:9px;}
-.enjaz-main .text-dark-500{color:#98a7bf;}.enjaz-main .text-dark-400{color:#aab8ce;}.enjaz-main .archive-btn,.enjaz-main .fullscreen-btn{font-size:10px!important;min-width:0;min-height:32px;border-radius:8px;text-transform:none;letter-spacing:0;}.enjaz-main button{box-shadow:none;}#daily-planning-mode{padding:20px!important;}#daily-planning-mode>div.absolute{display:none;}.metric-glow{box-shadow:none;}
+.enjaz-main .text-dark-500{color:#98a7bf;}.enjaz-main .text-dark-400{color:#aab8ce;}.enjaz-main .archive-btn,.enjaz-main .fullscreen-btn{font-size:10px!important;min-width:0;min-height:32px;border-radius:8px;text-transform:none;letter-spacing:0;}.enjaz-main button{box-shadow:none;}#daily-planning-mode{padding:20px!important;}#daily-planning-mode>div.absolute{display:none;}
 .mobile-nav,#mini-focus{display:none;}#insights-panel{scroll-margin-top:20px;}#insights-panel>summary{min-height:72px;}
 @media(max-width:900px){.enjaz-workspace{grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);}.enjaz-header{flex-wrap:wrap;}.enjaz-header #connection-status{margin-left:auto;}.enjaz-secondary{grid-template-columns:1fr;}}
-@media(max-width:640px){body{padding:14px 12px 92px!important;}.enjaz-header{gap:12px!important;margin-bottom:14px!important;}.enjaz-header h1{font-size:26px!important;}.enjaz-header>div:first-child{width:100%;}.brand-caption{font-size:11px;}.enjaz-header>div:nth-child(2){margin-left:0;gap:6px!important;}.enjaz-header>div:nth-child(2)>button{flex:none;min-height:36px!important;font-size:10px;}.enjaz-header #connection-status{font-size:9px!important;padding:6px 8px!important;}.enjaz-main{gap:14px!important;}.enjaz-workspace,.enjaz-secondary{display:flex;flex-direction:column;gap:14px;}#today-overview{padding:0!important;}#today-overview .metric-glow{padding:12px;}#today-overview .text-2xl{font-size:23px;}#today-overview .dashboard-stat-grid{gap:8px;}.task-options{margin-right:90px;}.task-options summary span{display:none;}#add-task-form button[type=submit]{width:auto!important;padding:8px 12px;}#tasks-section,#courses-section,#habit-section,#pomo-section{padding:16px!important;min-height:0!important;}.enjaz-main .section-title{font-size:15px!important;}#pomo-section{min-height:350px!important;}#pomo-section>.border-b{flex-wrap:wrap;}.enjaz-main .text-dark-500{font-size:11px;}#task-search{min-width:0;}#complete-all-tasks{padding:6px;font-size:9px;}
+@media(max-width:640px){body{padding:14px 12px 92px!important;}.enjaz-header{gap:12px!important;margin-bottom:14px!important;}.enjaz-header h1{font-size:26px!important;}.enjaz-header>div:first-child{width:100%;}.brand-caption{font-size:11px;}.enjaz-header>div:nth-child(2){margin-left:0;gap:6px!important;}.enjaz-header>div:nth-child(2)>button{flex:none;min-height:36px!important;font-size:10px;}.enjaz-header #connection-status{font-size:9px!important;padding:6px 8px!important;}.enjaz-main{gap:14px!important;}.enjaz-workspace,.enjaz-secondary{display:flex;flex-direction:column;gap:14px;}.task-options{margin-right:90px;}.task-options summary span{display:none;}#add-task-form button[type=submit]{width:auto!important;padding:8px 12px;}#tasks-section,#courses-section,#habit-section,#pomo-section{padding:16px!important;min-height:0!important;}.enjaz-main .section-title{font-size:15px!important;}#pomo-section{min-height:350px!important;}#pomo-section>.border-b{flex-wrap:wrap;}.enjaz-main .text-dark-500{font-size:11px;}#task-search{min-width:0;}#complete-all-tasks{padding:6px;font-size:9px;}
 .mobile-nav{display:flex;position:fixed;z-index:40;bottom:0;left:0;right:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:rgba(15,23,42,.97);border-top:1px solid #334155;backdrop-filter:blur(15px);gap:5px;}.mobile-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:#a2b1c8;border-radius:10px;font-size:18px;min-height:45px;}.mobile-nav button span{font-size:10px;font-weight:600;}.mobile-nav button[aria-current=page]{color:#c7d2fe;background:#818cf81c;}
 body[data-panel=today] #habit-section,body[data-panel=today] #courses-section,body[data-panel=today] #insights-panel,
-body[data-panel=habits] #tasks-section,body[data-panel=habits] #pomo-section,body[data-panel=habits] #today-overview,body[data-panel=habits] #courses-section,body[data-panel=habits] #daily-planning-mode,body[data-panel=habits] #insights-panel,
-body[data-panel=courses] #tasks-section,body[data-panel=courses] #pomo-section,body[data-panel=courses] #today-overview,body[data-panel=courses] #habit-section,body[data-panel=courses] #daily-planning-mode,body[data-panel=courses] #insights-panel,
-body[data-panel=insights] .enjaz-workspace,body[data-panel=insights] #today-overview,body[data-panel=insights] #daily-planning-mode{display:none!important;}
+body[data-panel=habits] #tasks-section,body[data-panel=habits] #pomo-section,body[data-panel=habits] #courses-section,body[data-panel=habits] #daily-planning-mode,body[data-panel=habits] #insights-panel,
+body[data-panel=courses] #tasks-section,body[data-panel=courses] #pomo-section,body[data-panel=courses] #habit-section,body[data-panel=courses] #daily-planning-mode,body[data-panel=courses] #insights-panel,
+body[data-panel=insights] .enjaz-workspace,body[data-panel=insights] #daily-planning-mode{display:none!important;}
 #mini-focus:not([hidden]){position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:39;padding:10px 14px;background:#24324a;border:1px solid #6574c1;border-radius:13px;box-shadow:0 6px 20px #0005;}#mini-focus-time{font-weight:700;font-variant-numeric:tabular-nums;margin-right:auto;}#mini-focus button{padding:5px 12px;background:#818cf8;color:#0f172a;border-radius:8px;font-weight:600;font-size:12px;}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;}}
@@ -406,11 +400,9 @@ body[data-panel=insights] .enjaz-workspace,body[data-panel=insights] #today-over
 #tasks-section .section-title>.enjaz-icon{color:#fb8ba6;background:#fb718513;border-color:#fb71852b;}#habit-section .section-title>.enjaz-icon{color:#46d9ad;background:#34d39913;border-color:#34d3992b;}#courses-section .section-title>.enjaz-icon{color:#67d1f6;background:#38bdf813;border-color:#38bdf82b;}
 .enjaz-column>section>div:first-child:not(.absolute){min-height:49px;align-items:center!important;gap:10px!important;padding-bottom:16px!important;margin-bottom:16px!important;}
 #pomo-section>div.border-b{min-height:49px;gap:10px;align-items:center;padding-bottom:16px!important;margin-bottom:16px!important;}
-#today-overview{padding:0!important;}#today-overview .metric-glow>div:first-child{display:flex;align-items:center;min-height:28px;}#today-overview .metric-glow>div:first-child>span:last-child{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:rgba(148,163,184,.06);}#today-overview .enjaz-icon{display:block;width:18px;height:18px;padding:0;}
 .enjaz-header button{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;}.enjaz-header button .enjaz-icon{display:block;width:16px;height:16px;flex-shrink:0;}.enjaz-header #connection-status{height:38px;box-sizing:border-box;}
 @media(max-width:900px) and (min-width:641px){.enjaz-workspace{grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);}}
 @media(max-width:640px){.enjaz-header h1{font-size:34px!important;letter-spacing:-1.5px;}.enjaz-workspace{display:flex;flex-direction:column;}.enjaz-column{display:contents;}#tasks-section{order:0;}#pomo-section{order:1;}#courses-section{order:2;}#habit-section{order:3;}#courses-section{min-height:330px!important;}#habit-section{min-height:200px!important;}.enjaz-main .section-title>.enjaz-icon{width:30px!important;height:30px!important;min-width:30px!important;padding:6px!important;}.enjaz-main .section-title{gap:8px!important;line-height:30px!important;}
-#today-overview>div:first-of-type{flex-direction:row!important;align-items:center!important;gap:8px!important;margin-bottom:10px!important;}#today-overview>div:first-of-type>div:last-child{width:auto!important;padding:5px 8px;font-size:10px;}
 #tasks-section>div:first-child{flex-direction:row!important;align-items:center!important;flex-wrap:wrap;gap:8px!important;}#tasks-section>div:first-child>div:first-child{flex:1;min-width:0;gap:6px;}#tasks-date-display{font-size:9px!important;padding:4px 6px!important;}#tasks-section .archive-btn{width:auto!important;min-width:0!important;min-height:32px!important;}
 }
 </style>
@@ -469,7 +461,6 @@ body{background-color:var(--enjaz-navy);background-image:radial-gradient(900px 5
 .card:hover{border-color:rgba(52,211,153,.4)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline-color:var(--enjaz-mint)}
 .custom-checkbox:checked{background-color:var(--enjaz-mint);border-color:var(--enjaz-mint)}
-#today-overview{border-color:rgba(52,211,153,.23)}
 #open-insights-btn:hover,.pomo-icon-btn:hover{border-color:var(--enjaz-mint)}
 ::-webkit-scrollbar-thumb:hover{background:var(--enjaz-teal)}
 @media(max-width:640px){.enjaz-brand-mark{width:44px;height:44px;border-radius:13px}.enjaz-brand-mark svg{width:35px;height:35px}.enjaz-brand-lockup{gap:10px}}
@@ -484,9 +475,6 @@ body{background-color:var(--ej-bg)!important;color:#f3fafb}
 .enjaz-main{gap:16px}
 .card{border-radius:20px!important;border:1px solid rgba(101,158,170,.23)!important;background:linear-gradient(155deg,#142f45 0%,#10263b 100%)!important}
 .card:hover{border-color:rgba(52,211,153,.35)!important}
-#today-overview{padding:18px!important}
-#today-overview .dashboard-stat-grid>div{background:rgba(8,27,45,.47)!important;border:1px solid rgba(113,169,178,.17)!important;border-radius:16px!important}
-#today-overview .dashboard-stat-grid>div .text-2xl{letter-spacing:-.045em}
 #tasks-section,#habit-section,#courses-section,#pomo-section{padding:18px!important}
 #tasks-section input,#tasks-section select,#tasks-section textarea,#habit-section input,#courses-section input,#courses-section select{border-radius:11px}
 input:focus,select:focus,textarea:focus{border-color:var(--ej-mint)!important;box-shadow:0 0 0 2px rgba(52,211,153,.12)}
@@ -512,10 +500,6 @@ button.bg-brand-primary,.bg-brand-primary,.task-add-button{background:var(--ej-m
  .enjaz-header>div:nth-of-type(2){flex:1 1 auto!important;width:auto!important;display:flex!important;flex-wrap:nowrap!important;gap:7px!important}
  .enjaz-header>div:nth-of-type(2)>button{flex:0 1 auto!important;min-width:0!important;padding:9px 10px!important;font-size:11px!important;white-space:nowrap}
  #connection-status{flex:0 0 auto!important;padding:7px 9px!important;font-size:10px!important;white-space:nowrap}
- #today-overview{padding:14px!important}
- #today-overview .dashboard-stat-grid{gap:9px!important}
- #today-overview .dashboard-stat-grid>div{padding:12px!important;min-height:102px!important}
- #today-overview .dashboard-stat-grid .text-2xl{font-size:1.45rem!important}
  #tasks-section,#habit-section,#courses-section,#pomo-section{padding:14px!important}
  #add-task-form{padding:12px!important}
  #add-task-form #task-input{font-size:15px!important}
@@ -589,37 +573,6 @@ button.bg-brand-primary,.bg-brand-primary,.task-add-button{background:var(--ej-m
 </header>
 
 <main class="enjaz-main max-w-7xl mx-auto">
-<section id="today-overview" class="card rounded-2xl p-5 md:p-6 relative overflow-hidden">
-                <div class="relative z-10 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-5">
-            <div>
-                
-                <h2 class="text-2xl md:text-3xl font-bold text-white">Today at a Glance</h2>
-                <p id="dashboard-message" class="text-sm text-dark-400 mt-1">Plan your focus, finish the important work, and keep your streak alive.</p>
-            </div>
-            <div class="flex items-center gap-2 text-xs text-dark-400 bg-dark-900/60 border border-dark-700 rounded-xl px-3 py-2">
-                <span class="w-2 h-2 rounded-full bg-brand-success"></span>
-                <span id="dashboard-date-label">Today</span>
-            </div>
-        </div>
-        <div class="dashboard-stat-grid grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-            <div class="metric-glow bg-dark-900/70 border border-dark-700 rounded-xl p-4">
-                <div class="flex justify-between items-center mb-2"><span class="text-[10px] uppercase tracking-wider font-bold text-dark-500">Focus</span><span class="text-brand-primary"><svg class="enjaz-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
-                <div id="dash-focus" class="text-2xl font-bold text-white">0m</div><div id="dash-focus-sub" class="text-[11px] text-dark-500 mt-1">sessions today</div>
-            </div>
-            <div class="metric-glow bg-dark-900/70 border border-dark-700 rounded-xl p-4">
-                <div class="flex justify-between items-center mb-2"><span class="text-[10px] uppercase tracking-wider font-bold text-dark-500">Habits</span><span class="text-brand-success"><svg class="enjaz-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="m8 12 3 3 5-6"/></svg></span></div>
-                <div id="dash-habits" class="text-2xl font-bold text-white">0%</div><div id="dash-habits-sub" class="text-[11px] text-dark-500 mt-1">today's adherence</div>
-            </div>
-            <div class="metric-glow bg-dark-900/70 border border-dark-700 rounded-xl p-4">
-                <div class="flex justify-between items-center mb-2"><span class="text-[10px] uppercase tracking-wider font-bold text-dark-500">Tasks</span><span class="text-brand-danger"><svg class="enjaz-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V2h6v2m-6 9 2 2 4-4"/></svg></span></div>
-                <div id="dash-tasks" class="text-2xl font-bold text-white">0/0</div><div id="dash-tasks-sub" class="text-[11px] text-dark-500 mt-1">completed today</div>
-            </div>
-            <div class="metric-glow bg-dark-900/70 border border-dark-700 rounded-xl p-4">
-                <div class="flex justify-between items-center mb-2"><span class="text-[10px] uppercase tracking-wider font-bold text-dark-500">Courses</span><span class="text-brand-info"><svg class="enjaz-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 5 4 3 5v15c3-1 6-1 9 1 3-2 6-2 9-1V5c-2-1-6-1-9 1Zm0 0v15"/></svg></span></div>
-                <div id="dash-courses" class="text-2xl font-bold text-white">0%</div><div id="dash-courses-sub" class="text-[11px] text-dark-500 mt-1">overall progress</div>
-            </div>
-        </div>
-    </section>
 <div class="enjaz-workspace">
 <div class="enjaz-column enjaz-primary-column">
 <section id="tasks-section" class="card rounded-2xl p-6 h-[600px] flex flex-col">
@@ -1863,25 +1816,6 @@ button.bg-brand-primary,.bg-brand-primary,.task-add-button{background:var(--ej-m
 
     const renderDashboard = () => {
         const todayTasks = todos.filter(t => t.dateStr === todayStr);
-        const doneTasks = todayTasks.filter(t => t.completed).length;
-        const focus = pomoStats.daily?.[todayStr] || { minutes: 0, sessions: 0 };
-        const habitDone = habits.filter(h => (h.completedDates || []).includes(todayStr)).length;
-        const habitPct = habits.length ? Math.round((habitDone / habits.length) * 100) : 0;
-        let courseTotal = 0, courseProgress = 0, activeCourses = 0;
-        courses.forEach(c => { let total = 0, prog = 0; (c.lessons || []).forEach(l => { total += Number(l.duration)||0; prog += Number(l.progress)||0; }); courseTotal += total; courseProgress += prog; if (total && prog < total) activeCourses++; });
-        const coursePct = courseTotal ? Math.round((courseProgress / courseTotal) * 100) : 0;
-        document.getElementById('dash-tasks').textContent = `${doneTasks}/${todayTasks.length}`;
-        document.getElementById('dash-tasks-sub').textContent = todayTasks.length ? `${Math.round(doneTasks/todayTasks.length*100)}% complete` : 'no tasks yet';
-        document.getElementById('dash-focus').textContent = `${focus.minutes || 0}m`;
-        document.getElementById('dash-focus-sub').textContent = `${focus.sessions || 0} focus session${focus.sessions === 1 ? '' : 's'} today`;
-        document.getElementById('dash-habits').textContent = `${habitPct}%`;
-        document.getElementById('dash-habits-sub').textContent = habits.length ? `${habitDone}/${habits.length} habits complete` : 'add your first habit';
-        document.getElementById('dash-courses').textContent = `${coursePct}%`;
-        document.getElementById('dash-courses-sub').textContent = activeCourses ? `${activeCourses} active course${activeCourses === 1 ? '' : 's'}` : 'no active courses';
-        const score = Math.round((doneTasks ? doneTasks/todayTasks.length*35 : 0) + (habitPct*0.25) + Math.min(40, (focus.minutes/60)*40) + (coursePct*0.0));
-        document.getElementById('dashboard-message').textContent = score >= 80 ? 'Excellent momentum. Protect your focus and finish strong.' : score >= 45 ? 'Good momentum. Pick one important task and start a focus session.' : 'Start small: one task, one habit, one focused session.';
-        document.getElementById('dashboard-date-label').textContent = new Intl.DateTimeFormat('en', {weekday:'long', month:'short', day:'numeric'}).format(new Date());
-
         const bars = document.getElementById('weekly-bars'); bars.innerHTML = ''; let total = 0;
         const nowW=new Date(); const dow=(nowW.getDay()+1)%7; const sat=new Date(nowW); sat.setDate(nowW.getDate()-dow); for(let i=0;i<7;i++){ const d=new Date(sat); d.setDate(sat.getDate()+i); const ds=d.toISOString().split('T')[0]; const taskCount=todos.filter(t=>t.completed && ((t.completedAt && new Date(t.completedAt).toISOString().split('T')[0]===ds) || (!t.completedAt && t.dateStr===ds))).length; const habitCount=habits.filter(h=>(h.completedDates||[]).includes(ds)).length; const value=taskCount+habitCount; total+=value; const height=Math.min(100, value*18+8); bars.insertAdjacentHTML('beforeend', `<div class="flex-1 h-full flex flex-col items-center justify-end gap-1"><span class="text-[9px] text-dark-500">${value}</span><div class="w-full max-w-10 rounded-t-md bg-gradient-to-t from-brand-primary/50 to-brand-info/80 mini-bar" style="height:${height}%"></div><span class="text-[9px] text-dark-600 font-bold">${d.toLocaleDateString('en',{weekday:'narrow'})}</span></div>`); }
         document.getElementById('dash-momentum-total').textContent = `${total} completions`;
