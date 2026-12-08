@@ -244,25 +244,6 @@
 </style>
 
 <style>
-@media (max-width:640px){
-  /* Make task time entry unmistakable on phones */
-  #tasks-section input[type="time"]{
-    min-width:92px!important; height:40px!important; padding:8px 10px 8px 34px!important;
-    border:1px solid rgba(148,163,184,.28)!important; border-radius:10px!important;
-    background-color:rgba(15,23,42,.85)!important;
-    color:#e2e8f0!important; position:relative;
-  }
-  #tasks-section input[type="time"]::-webkit-calendar-picker-indicator{
-    opacity:1!important; filter:invert(1); width:18px!important; height:18px!important;
-    cursor:pointer; position:absolute; left:9px;
-  }
-  #tasks-section input[type="time"]::before{content:"Time";}
-  #tasks-section input[type="time"]:focus{
-    border-color:rgba(96,165,250,.75)!important; box-shadow:0 0 0 2px rgba(96,165,250,.12);
-  }
-}
-</style>
-<style>
 /* V17 — mobile page, courses & task-time refinement */
 @media (max-width: 640px){
   html{font-size:15px;overflow-x:hidden;}
@@ -288,16 +269,6 @@
   #tasks-date-display{font-size:8px!important;padding:5px 7px!important;white-space:nowrap!important;}
   .archive-btn,#add-course-toggle{height:34px!important;min-height:34px!important;padding:7px 9px!important;font-size:8px!important;line-height:1!important;}
 
-  /* Tasks: time field should look exactly like the neighboring controls */
-  #add-task-form .grid{grid-template-columns:1fr 1fr!important;gap:7px!important;}
-  #add-task-form select,#add-task-form input[type="time"]{height:40px!important;min-height:40px!important;border-radius:9px!important;font-size:10px!important;box-sizing:border-box!important;}
-  #add-task-form .relative:has(#task-due){height:40px!important;min-width:0!important;background:rgb(30 41 59 / .9)!important;border:1px solid rgb(71 85 105 / .9)!important;border-radius:9px!important;}
-  #add-task-form .relative:has(#task-due) > span:first-child{left:9px!important;font-size:11px!important;color:#94a3b8!important;z-index:2!important;}
-  #tasks-section input[type="time"]{width:100%!important;min-width:0!important;height:38px!important;padding:8px 28px 8px 28px!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:#f8fafc!important;}
-  #tasks-section input[type="time"]::-webkit-calendar-picker-indicator{opacity:.72!important;filter:invert(1)!important;width:16px!important;height:16px!important;cursor:pointer!important;position:absolute!important;right:8px!important;left:auto!important;}
-  #tasks-section input[type="time"]::before{content:none!important;}
-  #tasks-section input[type="time"]:focus{outline:none!important;border:0!important;box-shadow:none!important;}
-
   /* Courses: dates stack cleanly on narrow screens */
   #add-course-form{padding:12px!important;border-radius:13px!important;}
   #add-course-form .grid.grid-cols-2{display:grid!important;grid-template-columns:1fr!important;gap:9px!important;}
@@ -321,7 +292,6 @@
   body{padding:8px!important;}
   #pomo-section,#habit-section,#tasks-section,#courses-section{padding:11px!important;}
   #add-task-form .grid{grid-template-columns:1fr!important;}
-  #tasks-section input[type="time"],#add-task-form select{width:100%!important;}
   #courses-section .archive-btn,#add-course-toggle{padding:6px 7px!important;font-size:8px!important;}
 }
 </style>
@@ -656,19 +626,142 @@ body { background-color: var(--workspace-bg) !important; }
     color: #08282c;
     font-size: 27px;
 }
-.task-metadata { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.priority-picker > summary { gap: 6px; color: var(--workspace-muted); }
+#tasks-section > .workspace-heading { margin-bottom: 13px !important; }
+#tasks-date-display {
+    padding-inline-start: 9px !important;
+    border-inline-start: 1px solid var(--workspace-line);
+    line-height: 1.1;
+    white-space: nowrap;
+}
+.task-metadata {
+    display: grid;
+    grid-template-columns: minmax(145px, max-content) max-content;
+    justify-content: start;
+    align-items: start;
+    gap: 8px;
+    margin-top: 8px;
+}
+.priority-picker > summary { width: 100%; gap: 6px; color: var(--workspace-muted); }
 .priority-picker > summary strong { color: var(--priority-color); }
-.priority-picker .priority-options { left: 0; right: auto; min-width: 155px; }
+.priority-picker[open] > summary, #task-details-toggle[aria-expanded="true"] {
+    border-color: #497f7e;
+    background: #143144;
+}
+.priority-picker .priority-options {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin-top: 5px;
+    box-shadow: none;
+}
 .priority-options button { gap: 8px; width: 100%; border-color: transparent; background: transparent; }
 .priority-options button[aria-pressed="true"] { background: #1a344a; }
-.priority-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--priority-color); }
+.priority-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--priority-color); flex-shrink: 0; }
 .priority-check { margin-left: auto; color: var(--workspace-accent); visibility: hidden; }
 .priority-options button[aria-pressed="true"] .priority-check { visibility: visible; }
+
+#task-details-toggle { gap: 6px; color: var(--workspace-muted); }
+.task-details-chevron { width: 14px; height: 14px; flex-shrink: 0; }
+#task-details-toggle[aria-expanded="true"] .task-details-chevron { transform: rotate(180deg); }
+.task-settings-panel {
+    display: grid;
+    gap: 11px;
+    padding: 11px;
+    border: 1px solid var(--workspace-line);
+    border-radius: 12px;
+    background: #0b2032;
+}
+#task-details-panel { margin: 9px 0 2px; }
+.task-option-field { display: grid; gap: 6px; }
+.task-option-field > label, .task-focus-picker legend {
+    color: var(--workspace-muted);
+    font-size: 13px;
+    font-weight: 650;
+}
+.task-time-frame {
+    display: flex;
+    align-items: stretch;
+    min-height: 44px;
+    border: 1px solid #365367;
+    border-radius: 9px;
+    background: var(--workspace-surface);
+}
+.task-time-frame:focus-within { border-color: var(--workspace-accent); }
+.task-time-surface {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+}
+.task-time-surface input[type="time"] {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100% !important;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.task-time-surface input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.task-time-caption { display: flex; align-items: center; gap: 8px; padding: 0 10px; color: var(--workspace-muted); font-size: 14px; pointer-events: none; }
+.task-time-caption svg { width: 17px; height: 17px; color: var(--workspace-accent); flex: 0 0 auto; }
+.has-time .task-time-caption { color: var(--workspace-text); }
+.clear-task-time {
+    align-self: stretch;
+    padding: 0 10px;
+    border-inline-start: 1px solid var(--workspace-line);
+    color: var(--workspace-muted);
+    font-size: 12px;
+    cursor: pointer;
+}
+.task-focus-picker { min-width: 0; border: 0; margin: 0; padding: 0; }
+.task-focus-picker legend { margin-bottom: 6px; }
+.task-focus-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.task-focus-options label { display: block; position: relative; cursor: pointer; }
+.task-focus-options input[type="radio"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    opacity: 0;
+    padding: 0;
+}
+.task-focus-options label span {
+    display: grid;
+    place-items: center;
+    min-height: 43px;
+    border: 1px solid var(--workspace-line);
+    border-radius: 8px;
+    background: var(--workspace-surface);
+    color: var(--workspace-muted);
+    font-size: 15px;
+    font-weight: 700;
+}
+.task-focus-options input:checked + span { border-color: #49a991; background: #14403e; color: #98ffdc; }
+.task-focus-options input:focus-visible + span, .clear-task-time:focus-visible {
+    outline: 2px solid var(--workspace-accent);
+    outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+    .task-time-surface input:focus-visible { opacity: 1; }
+    .task-time-surface input:focus-visible + .task-time-caption { visibility: hidden; }
+}
 [data-priority="high"] { --priority-color: var(--workspace-danger); }
 [data-priority="medium"] { --priority-color: var(--workspace-warning); }
 [data-priority="low"] { --priority-color: var(--workspace-accent); }
-#task-details-panel { margin: 10px 0 3px; }
 .task-list-heading, .habit-day-summary { justify-content: space-between; }
 .task-list-heading h3, .overdue-tasks h3, .habit-day-summary h3, .insights-detail h3 { color: var(--workspace-text); font-weight: 750; font-size: 15px; }
 .overdue-tasks {
@@ -908,11 +1001,34 @@ body { background-color: var(--workspace-bg) !important; }
                         <button type="button" class="workspace-button" data-priority-choice="low" data-priority="low" aria-pressed="false"><span class="priority-dot" aria-hidden="true"></span>Low<span class="priority-check" aria-hidden="true">✓</span></button>
                     </div>
                 </details>
-                <button type="button" id="task-details-toggle" class="workspace-button text-button" aria-expanded="false" aria-controls="task-details-panel">Details <span aria-hidden="true">⌄</span></button>
+                <button type="button" id="task-details-toggle" class="workspace-button" aria-expanded="false" aria-controls="task-details-panel">
+                    Details <svg class="task-details-chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
+                </button>
             </div>
-            <div id="task-details-panel" class="workspace-field-grid" hidden>
-                <label>Due time <input id="task-due" type="time"></label>
-                <label>Focus sessions <select id="task-focus"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+            <div id="task-details-panel" class="task-settings-panel" hidden>
+                <div class="task-option-field" data-task-time>
+                    <label for="task-due">Due time</label>
+                    <div class="task-time-frame">
+                        <div class="task-time-surface">
+                            <input id="task-due" type="time">
+                            <span class="task-time-caption" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                <span data-time-value>Set time</span>
+                            </span>
+                        </div>
+                        <button type="button" class="clear-task-time" aria-label="Clear due time" hidden>Clear</button>
+                    </div>
+                </div>
+                <fieldset class="task-focus-picker">
+                    <legend>Focus sessions</legend>
+                    <div class="task-focus-options">
+                        <label><input type="radio" name="focusSessions" value="0" aria-label="No focus sessions" checked><span aria-hidden="true">0</span></label>
+                        <label><input type="radio" name="focusSessions" value="1" aria-label="1 focus session"><span aria-hidden="true">1</span></label>
+                        <label><input type="radio" name="focusSessions" value="2" aria-label="2 focus sessions"><span aria-hidden="true">2</span></label>
+                        <label><input type="radio" name="focusSessions" value="3" aria-label="3 focus sessions"><span aria-hidden="true">3</span></label>
+                        <label><input type="radio" name="focusSessions" value="4" aria-label="4 focus sessions"><span aria-hidden="true">4</span></label>
+                    </div>
+                </fieldset>
             </div>
         </form>
 
@@ -1156,9 +1272,30 @@ body { background-color: var(--workspace-bg) !important; }
         <h2 id="task-edit-heading">Edit task</h2>
         <label>Task name <input type="text" id="task-edit-name" required></label>
         <label>Priority <select id="task-edit-priority"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
-        <div class="workspace-field-grid">
-            <label>Due time <input type="time" id="task-edit-due"></label>
-            <label>Focus sessions <select id="task-edit-focus"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+        <div class="task-settings-panel">
+            <div class="task-option-field" data-task-time>
+                <label for="task-edit-due">Due time</label>
+                <div class="task-time-frame">
+                    <div class="task-time-surface">
+                        <input id="task-edit-due" type="time">
+                        <span class="task-time-caption" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                            <span data-time-value>Set time</span>
+                        </span>
+                    </div>
+                    <button type="button" class="clear-task-time" aria-label="Clear due time" hidden>Clear</button>
+                </div>
+            </div>
+            <fieldset class="task-focus-picker">
+                <legend>Focus sessions</legend>
+                <div class="task-focus-options">
+                    <label><input type="radio" name="focusSessions" value="0" aria-label="No focus sessions" checked><span aria-hidden="true">0</span></label>
+                    <label><input type="radio" name="focusSessions" value="1" aria-label="1 focus session"><span aria-hidden="true">1</span></label>
+                    <label><input type="radio" name="focusSessions" value="2" aria-label="2 focus sessions"><span aria-hidden="true">2</span></label>
+                    <label><input type="radio" name="focusSessions" value="3" aria-label="3 focus sessions"><span aria-hidden="true">3</span></label>
+                    <label><input type="radio" name="focusSessions" value="4" aria-label="4 focus sessions"><span aria-hidden="true">4</span></label>
+                </div>
+            </fieldset>
         </div>
         <div class="workspace-actions">
             <button type="button" id="cancel-task-edit" class="workspace-button">Cancel</button>
@@ -2086,6 +2223,7 @@ body { background-color: var(--workspace-bg) !important; }
 
     // ==== TASKS ====
     const taskForm = document.getElementById('add-task-form');
+    const taskDue = document.getElementById('task-due');
     const taskPriorityField = document.getElementById('task-priority');
     const taskPriorityPicker = document.getElementById('task-priority-picker');
     const taskPriorityChoices = taskPriorityPicker.querySelectorAll('[data-priority-choice]');
@@ -2127,7 +2265,34 @@ body { background-color: var(--workspace-bg) !important; }
         menu.open = false;
         menu.querySelector('summary').focus();
     });
-    taskDetailsButton.addEventListener('click', () => setDisclosure(taskDetailsButton, taskDetailsPanel, taskDetailsPanel.hidden));
+    taskDetailsButton.addEventListener('click', () => {
+        taskPriorityPicker.open = false;
+        setDisclosure(taskDetailsButton, taskDetailsPanel, taskDetailsPanel.hidden);
+    });
+    taskPriorityPicker.addEventListener('toggle', () => {
+        if (taskPriorityPicker.open) setDisclosure(taskDetailsButton, taskDetailsPanel, false);
+    });
+
+    const formatTaskTime = (value) => {
+        const [hours, minutes] = String(value || '').split(':').map(Number);
+        return Number.isInteger(minutes) ? prettyTime.format(new Date(2000, 0, 1, hours, minutes)) : '';
+    };
+    const updateTaskTime = (input) => {
+        const field = input.closest('[data-task-time]');
+        field.querySelector('[data-time-value]').textContent = formatTaskTime(input.value) || 'Set time';
+        field.querySelector('.clear-task-time').hidden = !input.value;
+        field.classList.toggle('has-time', !!input.value);
+    };
+    document.querySelectorAll('[data-task-time]').forEach(field => {
+        const input = field.querySelector('input');
+        input.addEventListener('input', () => updateTaskTime(input));
+        input.addEventListener('change', () => updateTaskTime(input));
+        field.querySelector('.clear-task-time').addEventListener('click', () => {
+            input.value = '';
+            input.focus({ preventScroll: true });
+            updateTaskTime(input);
+        });
+    });
 
     const clearTaskFilters = () => {
         taskSearch.value = '';
@@ -2149,14 +2314,16 @@ body { background-color: var(--workspace-bg) !important; }
             text: name,
             category: priority,
             priority,
-            dueTime: document.getElementById('task-due').value || null,
-            focusBlocks: Number(document.getElementById('task-focus').value),
+            dueTime: taskDue.value || null,
+            focusBlocks: Number(taskForm.elements.focusSessions.value),
             completed: false,
             completedAt: null,
             dateStr: getLocalTodayStr(),
             createdAt: Date.now(),
         });
         taskForm.reset();
+        updateTaskTime(taskDue);
+        taskPriorityPicker.open = false;
         setTaskPriority('medium');
         setDisclosure(taskDetailsButton, taskDetailsPanel, false);
         clearTaskFilters();
@@ -2165,10 +2332,11 @@ body { background-color: var(--workspace-bg) !important; }
     });
 
     const editDialog = document.getElementById('task-edit-dialog');
+    const editForm = document.getElementById('task-edit-form');
     const editName = document.getElementById('task-edit-name');
     const editPriority = document.getElementById('task-edit-priority');
     const editTime = document.getElementById('task-edit-due');
-    const editFocus = document.getElementById('task-edit-focus');
+    const editFocus = editForm.elements.focusSessions;
     let editingTask = null;
     let taskEditReturn = null;
     const openTaskEditor = (task, returnTo) => {
@@ -2177,6 +2345,7 @@ body { background-color: var(--workspace-bg) !important; }
         editName.value = task.text;
         editPriority.value = taskPriority(task);
         editTime.value = task.dueTime || '';
+        updateTaskTime(editTime);
         editFocus.value = String(Math.min(4, Math.max(0, Number(task.focusBlocks) || 0)));
         editDialog.showModal();
     };
@@ -2186,7 +2355,7 @@ body { background-color: var(--workspace-bg) !important; }
         editingTask = null;
         taskEditReturn = null;
     });
-    document.getElementById('task-edit-form').addEventListener('submit', (event) => {
+    editForm.addEventListener('submit', (event) => {
         event.preventDefault();
         const name = editName.value.trim();
         if (!name || !editingTask) return;
@@ -2208,8 +2377,7 @@ body { background-color: var(--workspace-bg) !important; }
         const priority = taskPriority(task);
         const focusBlocks = Number(task.focusBlocks) || 0;
         const day = task.dateStr && (task.dateStr > todayStr || archived) ? shortDate.format(localDateFromKey(task.dateStr)) : '';
-        const [hours, minutes] = String(task.dueTime || '').split(':').map(Number);
-        const time = Number.isInteger(minutes) ? prettyTime.format(new Date(2026, 0, 1, hours, minutes)) : '';
+        const time = formatTaskTime(task.dueTime);
         const focus = focusBlocks ? `${focusBlocks} focus session${focusBlocks === 1 ? '' : 's'}` : '';
         const details = [day, time, focus].filter(Boolean).join(' · ');
         const row = document.createElement('div');
