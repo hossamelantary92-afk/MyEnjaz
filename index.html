@@ -1134,6 +1134,22 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
 @media(max-width:767px){#day-add-dialog{inset:auto 0 0!important;margin:0 auto!important;width:100%!important;max-width:560px!important;max-height:calc(100dvh - env(safe-area-inset-top) - 12px)!important;border-radius:22px 22px 0 0!important;padding:18px 16px calc(18px + env(safe-area-inset-bottom))!important}#day-add-dialog::before{content:'';display:block;width:36px;height:4px;border-radius:4px;background:var(--workspace-muted);opacity:.55;margin:0 auto 14px}#day-add-dialog .day-form-actions button{flex:1}}
 </style><style>
 .focus-choice{width:min(100%,380px);display:grid;gap:7px;margin:0 auto 20px;color:var(--workspace-muted);font-size:13px}.focus-choice select{background:var(--workspace-control);border:1px solid var(--workspace-line);color:var(--workspace-text);border-radius:12px;padding:12px;font-size:16px;width:100%}.focus-choice span:empty{display:none}#focus-end{border:1px solid var(--workspace-line);border-radius:12px;padding:10px 16px}#focus-minimize{display:none}#pomo-section.focus-screen{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;z-index:1000!important;overflow:auto!important;background:#081728!important;border-radius:0!important;padding:calc(16px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom))!important}#pomo-section.focus-screen>.pomo-quick{display:none!important}#pomo-section.focus-screen #pomo-expanded{display:flex!important;flex-direction:column;min-height:100%;width:min(100%,480px);margin:0 auto}#pomo-section.focus-screen #focus-minimize{display:inline-flex;align-items:center;justify-content:center}#pomo-section.focus-screen .ring-container{width:min(64vw,260px);height:min(64vw,260px)}#pomo-section.focus-screen .pomo-actions{flex-wrap:wrap;justify-content:center}#pomo-section.focus-screen #pomo-ring{stroke:var(--workspace-accent)}
+</style><style>
+#pomo-section .fullscreen-btn{display:none!important}
+#pomo-section [hidden]{display:none!important}
+#pomo-section .pomo-actions{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px!important;margin-top:12px!important;width:100%}
+#pomo-section .pomo-actions button{flex:1;min-width:0!important;width:auto!important;min-height:46px;border-radius:12px}
+#pomo-section .focus-choice{margin:0 auto 12px;width:100%}
+#pomo-section #pomo-mode-text{display:none}
+#focus-ring-label{font-size:10px;letter-spacing:1.4px;font-weight:650;color:var(--workspace-accent);margin-top:4px}
+#pomo-section .focus-today-stats{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-top:22px;border-top:1px solid var(--workspace-line);padding-top:16px;text-align:center;gap:8px}
+.focus-today-stats>div{display:grid;gap:3px}.focus-today-stats strong{font-size:22px;color:var(--workspace-text)}.focus-today-stats>div+div strong{color:var(--workspace-accent)}.focus-today-stats span{font-size:12px;color:var(--workspace-muted)}
+#pomo-section.focus-screen #pomo-expanded>div.flex.flex-col{justify-content:flex-start!important;flex:0 0 auto!important;padding-top:12px}
+#pomo-section.focus-screen #pomo-expanded>div.flex.justify-between{margin-bottom:8px!important;padding-bottom:10px!important}
+#pomo-section.focus-screen .ring-container{width:min(72vw,280px)!important;height:min(72vw,280px)!important;margin:12px auto 18px!important}
+#pomo-section.focus-screen #pomo-display{font-size:clamp(42px,12vw,58px)!important}
+#pomo-section.focus-screen .pomo-header-actions{gap:8px}
+#pomo-section.focus-screen #pomo-settings-panel:not(.hidden){min-height:320px;overflow:auto}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -1241,7 +1257,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
                     Pomodoro
                 </h2>
                 <div class="pomo-header-actions"><button type="button" id="focus-minimize" class="pomo-icon-btn" aria-label="Minimize focus" title="Minimize">−</button>
-                    <button id="pomo-bg-btn" title="Choose background" aria-label="Choose background" class="pomo-icon-btn">▧</button>
+                    
                     <button id="pomo-settings-btn" title="Timer settings" aria-label="Timer settings" class="pomo-icon-btn">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     </button>
@@ -1281,26 +1297,26 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
                         <label class="text-dark-400 font-medium">Long Break:</label>
                         <input type="number" id="pomo-long-input" value="15" min="1" class="w-16 bg-dark-800 border border-dark-700 rounded px-2 py-1 text-center text-white focus:outline-none focus:border-brand-primary">
                     </div>
-                    <button id="pomo-save-settings" class="mx-6 mt-2 bg-brand-primary text-dark-900 font-bold py-2 rounded hover:bg-indigo-400 transition shadow">Save</button>
+                    <button type="button" id="pomo-bg-btn" class="workspace-button">Choose background</button><button id="pomo-save-settings" class="mx-6 mt-2 bg-brand-primary text-dark-900 font-bold py-2 rounded hover:bg-indigo-400 transition shadow">Save</button>
                 </div>
 
-                <div class="focus-choice"><label for="focus-task-select">Focus on</label><select id="focus-task-select" aria-label="Choose focus task"><option value="">Free Focus</option></select><span id="focus-task-progress"></span></div><p id="pomo-mode-text" class="text-brand-primary font-bold text-sm mb-1 uppercase tracking-wider">Work Session</p>
+                <div class="focus-choice"><label for="focus-task-select" class="sr-only">Focus on</label><select id="focus-task-select" aria-label="Choose focus task"><option value="">Free Focus</option></select><span id="focus-task-progress"></span></div><p id="pomo-mode-text" class="text-brand-primary font-bold text-sm mb-1 uppercase tracking-wider">Work Session</p>
                 <p id="pomo-cycle-text" class="text-dark-500 text-xs mb-4 font-medium">Cycle: 1/4</p>
 
                 <div class="ring-container mb-6">
                     <svg class="ring-svg" viewBox="0 0 140 140">
-                        <circle cx="70" cy="70" r="65" fill="none" stroke="#334155" stroke-width="6"/>
-                        <circle id="pomo-ring" cx="70" cy="70" r="65" fill="none" stroke="#818cf8" stroke-width="6" stroke-dasharray="408" stroke-dashoffset="0" stroke-linecap="round" class="ring-circle"/>
+                        <circle cx="70" cy="70" r="65" fill="none" stroke="#334155" stroke-width="3.5"/>
+                        <circle id="pomo-ring" cx="70" cy="70" r="65" fill="none" stroke="#818cf8" stroke-width="3.5" stroke-dasharray="408" stroke-dashoffset="0" stroke-linecap="round" class="ring-circle"/>
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center">
-                        <span id="pomo-display" class="text-5xl font-bold tracking-wider text-white tabular-nums">--:--</span>
+                        <span id="pomo-display" class="text-5xl font-bold tracking-wider text-white tabular-nums">--:--</span><span id="focus-ring-label">FOCUS TIME</span>
                     </div>
                 </div>
 
                 <div class="pomo-actions">
                     <button id="pomo-start-btn" class="pomo-action start bg-brand-primary text-dark-900 shadow-lg hover:opacity-90">Start</button>
-                    <button type="button" id="focus-end" class="pomo-action skip">End</button><button id="pomo-skip-btn" class="pomo-action skip bg-dark-700 hover:bg-dark-600 text-white border border-dark-600">Skip</button>
-                </div>
+                    <button type="button" id="focus-end" class="pomo-action skip" hidden>End</button><button id="pomo-skip-btn" hidden class="pomo-action skip bg-dark-700 hover:bg-dark-600 text-white border border-dark-600">Skip break</button>
+                </div><div class="focus-today-stats"><div><strong id="focus-today-sessions">0</strong><span>Sessions today</span></div><div><strong id="focus-today-minutes">0 min</strong><span>Focus today</span></div></div>
             </div>
             </div>
         </section>
@@ -1782,6 +1798,10 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
         pomoStartBtn.textContent = running ? 'Pause' : (pomoTimeLeft < currentTotalTime ? 'Resume' : 'Start');
         pomoQuickToggle.textContent = pomoStartBtn.textContent;
         focusSelect.disabled=running||pomoTimeLeft<currentTotalTime||pomoState!=='work';
+        document.getElementById('focus-end').hidden=!(running||pomoTimeLeft<currentTotalTime||pomoState!=='work');
+        pomoSkipBtn.hidden=pomoState==='work';
+        const stat=pomoStats.daily?.[getLocalTodayStr()]||{};document.getElementById('focus-today-sessions').textContent=Number(stat.sessions)||0;document.getElementById('focus-today-minutes').textContent=(Number(stat.minutes)||0)+' min';
+        document.getElementById('focus-ring-label').textContent=pomoState==='work'?'FOCUS TIME':pomoState==='shortBreak'?'SHORT BREAK':'LONG BREAK';
         pomoStartBtn.className = running
             ? 'w-28 sm:w-32 bg-brand-warning text-dark-900 font-bold py-2.5 rounded-xl transition shadow-lg hover:opacity-90'
             : 'w-28 sm:w-32 bg-brand-primary text-dark-900 font-bold py-2.5 rounded-xl transition shadow-lg hover:opacity-90';
@@ -1804,7 +1824,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
             pomoRing.setAttribute('stroke', '#34d399');
             currentTotalTime = config.long * 60;
         }
-        pomoCycleText.textContent = `Cycle: ${currentCycle}/${config.maxCycles}`;
+        pomoCycleText.textContent = `Session ${currentCycle} / ${config.maxCycles}`;
     };
 
     const updatePomoDisplay = () => {
@@ -1818,7 +1838,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
         }
         const ratio = currentTotalTime > 0 ? Math.min(1, Math.max(0, pomoTimeLeft / currentTotalTime)) : 0;
         pomoRing.style.strokeDashoffset = String((1 - ratio) * 408);
-        const cycleLabel = `Cycle: ${currentCycle}/${config.maxCycles}`;
+        const cycleLabel = `Session ${currentCycle} / ${config.maxCycles}`;
         if (pomoCycleText.textContent !== cycleLabel) pomoCycleText.textContent = cycleLabel;
     };
 
