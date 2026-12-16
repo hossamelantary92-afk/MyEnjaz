@@ -965,7 +965,23 @@ body { background-color: var(--workspace-bg) !important; }
 .day-hub-stats{font-size:11px;color:var(--workspace-muted);flex-wrap:wrap}.day-hub-stats strong{color:var(--workspace-text);font-size:14px}
 .day-hub-source{padding:12px 0 15px;margin-bottom:12px;border-bottom:1px solid var(--workspace-line)}.day-hub-source strong{font-size:14px;color:var(--workspace-text)}.day-hub-source small{display:block;font-size:11px;color:var(--workspace-muted);margin-top:4px}.day-hub-source a{flex-shrink:0;text-decoration:none}
 </style>
-</head>
+<style>
+#habit-section .habit-week-table th:first-child{width:29%}
+#habit-section .habit-week-table tbody th{font-size:12px;line-height:1.25}
+.habit-date-num,.habit-target{display:block;font-size:10px;font-weight:500;color:var(--workspace-muted);margin-top:3px}
+.habit-target.achieved,.habit-goal-summary strong{color:var(--workspace-accent)}
+#habit-section .habit-week-check .habit-check-mark{border-radius:6px;width:22px;height:22px}
+#habit-section .habit-week-check{min-height:43px}
+.habit-goal-summary{margin-top:12px;font-size:12px}
+.habit-goal-fields{grid-column:1/-1;display:grid;gap:8px;padding:10px 0}
+.habit-goal-fields label{display:grid;gap:4px;font-size:12px;color:var(--workspace-muted)}
+.habit-goal-fields [hidden]{display:none!important}
+.habit-day-options{display:flex;flex-wrap:wrap;gap:8px}
+.habit-day-options label{display:flex;align-items:center;gap:3px}
+#habit-order-list .habit-order-row{flex-wrap:wrap}
+.habit-edit-fields{flex-basis:100%;border-top:1px solid var(--workspace-line)}
+@media(max-width:400px){#habit-section.workspace-panel.card{padding:12px!important}#habit-section .habit-week-check .habit-check-mark{width:20px;height:20px}}
+</style></head>
 <body class="p-4 md:p-8">
 
 <!-- HEADER -->
@@ -1181,7 +1197,7 @@ body { background-color: var(--workspace-bg) !important; }
             <details class="workspace-menu" id="habit-menu">
                 <summary class="workspace-button icon-button" aria-label="Habit options">⋯</summary>
                 <div class="workspace-menu-content">
-                    <button type="button" id="edit-habit-order" class="workspace-button">Reorder</button>
+                    <button type="button" id="edit-habit-order" class="workspace-button">Edit habits</button>
                     <button type="button" id="toggle-habit-archive-btn" class="workspace-button" aria-controls="archive-habits-view" aria-expanded="false">History</button>
                 </div>
             </details>
@@ -1192,10 +1208,11 @@ body { background-color: var(--workspace-bg) !important; }
         <form id="add-habit-form" class="task-entry" hidden>
             <input type="text" id="new-habit-input" required aria-label="Habit name" placeholder="Add a habit">
             <button type="submit" class="workspace-button accent-button">Add</button>
+            <div class="habit-goal-fields" id="new-habit-goal-fields"></div>
         </form>
         <div class="workspace-tabs" id="habit-view-tabs" role="group" aria-label="Habit view">
-            <button type="button" data-habit-view="today" aria-pressed="true">Today</button>
-            <button type="button" data-habit-view="week" aria-pressed="false">Week</button>
+            <button type="button" data-habit-view="today" aria-pressed="false">Today</button>
+            <button type="button" data-habit-view="week" aria-pressed="true">Week</button>
         </div>
         <div id="habit-today-view">
             <div class="habit-day-summary"><time id="habit-today-date"></time><span id="habits-today-progress" aria-live="polite"></span></div>
@@ -1211,11 +1228,11 @@ body { background-color: var(--workspace-bg) !important; }
                 <thead><tr id="habit-days-header"></tr></thead>
                 <tbody id="habits-list"></tbody>
             </table>
-            <p class="workspace-empty" id="habit-week-empty" hidden>No habits yet.</p>
+            <p class="workspace-empty" id="habit-week-empty" hidden>No habits yet.</p><div class="habit-day-summary habit-goal-summary"><span>Weekly goals achieved</span><strong id="habit-goals-achieved"></strong></div>
         </div>
         <div id="habit-edit-view" hidden>
             <div class="habit-day-summary">
-                <h3>Reorder habits</h3>
+                <h3>Edit habits</h3>
                 <div class="workspace-actions">
                     <button type="button" id="cancel-habit-order" class="workspace-button">Cancel</button>
                     <button type="button" id="save-habit-order" class="workspace-button accent-button">Save</button>
@@ -1873,15 +1890,29 @@ body { background-color: var(--workspace-bg) !important; }
     const habitOrderButton = document.getElementById('edit-habit-order');
     const habitPrev = document.getElementById('habit-prev-week');
     const habitNext = document.getElementById('habit-next-week');
-    let habitView = 'today';
+    let habitView = 'week';
     let habitWeekOffset = 0;
     let habitHistory = false;
     let habitOrderDraft = null;
 
+    // Existing habits default to daily; schedule changes never remove logged dates.
+    const habitSchedule = h => ({mode:['daily','weekly','specific'].includes(h.frequency)?h.frequency:'daily',target:Math.max(1,Math.min(7,Math.round(Number(h.weeklyTarget)||3))),days:Array.isArray(h.selectedDays)&&h.selectedDays.length?[...new Set(h.selectedDays.filter(n=>Number.isInteger(n)&&n>=0&&n<7))]:[0,2,4]});
+    const habitScheduled = (h,date) => {const a=habitSchedule(h);return a.mode!=='specific'||a.days.includes((localDateFromKey(date).getDay()+1)%7);};
+    const habitProgress = (h,dates) => {const a=habitSchedule(h);return {done:dates.filter(d=>habitScheduled(h,d)&&(h.completedDates||[]).includes(d)).length,target:a.mode==='weekly'?a.target:a.mode==='specific'?a.days.length:7};};
+    const goalFields = (host,h={}) => {
+        const a=habitSchedule(h);
+        host.innerHTML='<label>Frequency<select data-frequency><option value="daily">Every day</option><option value="weekly">Times per week</option><option value="specific">Specific days</option></select></label><label data-weekly>Weekly target<select data-target>'+[1,2,3,4,5,6,7].map(n=>'<option>'+n+'</option>').join('')+'</select></label><fieldset data-specific><legend>Days</legend><div class="habit-day-options">'+['Sat','Sun','Mon','Tue','Wed','Thu','Fri'].map((d,i)=>'<label><input type="checkbox" value="'+i+'">'+d+'</label>').join('')+'</div></fieldset>';
+        const mode=host.querySelector('[data-frequency]'),target=host.querySelector('[data-target]'),checks=[...host.querySelectorAll('input[type=checkbox]')];
+        mode.value=a.mode;target.value=a.target;checks.forEach((c,i)=>c.checked=a.days.includes(i));
+        const refresh=()=>{host.querySelector('[data-weekly]').hidden=mode.value!=='weekly';host.querySelector('[data-specific]').hidden=mode.value!=='specific';checks.forEach(c=>c.setCustomValidity(''));};mode.addEventListener('change',refresh);checks.forEach(c=>c.addEventListener('change',()=>checks.forEach(x=>x.setCustomValidity(''))));refresh();
+        return ()=>{const days=checks.filter(c=>c.checked).map(c=>Number(c.value));if(mode.value==='specific'&&!days.length){checks[0].setCustomValidity('Select at least one day');checks[0].reportValidity();return null;}return {frequency:mode.value,weeklyTarget:Number(target.value),selectedDays:days};};
+    };
+    let readNewHabitGoal=goalFields(document.getElementById('new-habit-goal-fields'));
+    const habitGoalDraft=new Map();
     const habitCheckIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
     const makeHabitCheck = (habit, index, date, todayMode) => {
         const checked = (habit.completedDates || []).includes(date);
-        const future = date > todayStr;
+        const future = date > todayStr || (!checked && !habitScheduled(habit,date));
         const label = `${habit.title}, ${shortDate.format(localDateFromKey(date))}`;
         const id = `habit-${todayMode ? 'today' : 'week'}-${index}-${date}`;
         return `<button type="button" id="${id}" class="${todayMode ? 'habit-today-row' : 'habit-week-check'}"
@@ -1894,7 +1925,7 @@ body { background-color: var(--workspace-bg) !important; }
     const toggleHabitDay = (button) => {
         const date = button.dataset.habitDate;
         const habit = habits[Number(button.dataset.habitIndex)];
-        if (!habit || date > getLocalTodayStr()) return;
+        if (!habit || date > getLocalTodayStr() || (!habitScheduled(habit,date)&&!(habit.completedDates||[]).includes(date))) return;
         const dates = new Set(habit.completedDates || []);
         if (dates.has(date)) dates.delete(date);
         else dates.add(date);
@@ -1920,6 +1951,11 @@ body { background-color: var(--workspace-bg) !important; }
                     <button type="button" class="workspace-button icon-button" data-step="1" aria-label="Move ${escapeHtml(habit.title)} down" ${index === habitOrderDraft.length - 1 ? 'disabled' : ''}>↓</button>
                     <button type="button" class="workspace-button danger-button" data-remove>Delete</button>
                 </div>`;
+            const goalHost=document.createElement('div');goalHost.className='habit-goal-fields habit-edit-fields';row.append(goalHost);
+            const read=goalFields(goalHost,habitGoalDraft.get(id)||habit);
+            goalHost.addEventListener('change',()=>{const value=read();if(value)habitGoalDraft.set(id,value);});
+            row.dataset.habitId=String(id);
+            row.readGoal=read;
             row.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => {
                 const next = index + Number(button.dataset.step);
                 [habitOrderDraft[index], habitOrderDraft[next]] = [habitOrderDraft[next], habitOrderDraft[index]];
@@ -1969,11 +2005,12 @@ body { background-color: var(--workspace-bg) !important; }
             const date = document.getElementById('habit-today-date');
             date.dateTime = todayStr;
             date.textContent = shortDate.format(localDateFromKey(todayStr));
-            const done = habits.filter(habit => (habit.completedDates || []).includes(todayStr)).length;
-            document.getElementById('habits-today-progress').textContent = `${done} of ${habits.length} done`;
+            const eligible=habits.filter(h=>habitScheduled(h,todayStr)&&(habitSchedule(h).mode!=='weekly'||habitProgress(h,getWeekDates().map(dayKey)).done<habitSchedule(h).target||(h.completedDates||[]).includes(todayStr)));
+            const done=eligible.filter(h=>(h.completedDates||[]).includes(todayStr)).length;
+            document.getElementById('habits-today-progress').textContent = `${done} of ${eligible.length} done`;
             const list = document.getElementById('habits-today-list');
             list.innerHTML = habits.length
-                ? habits.map((habit, index) => makeHabitCheck(habit, index, todayStr, true)).join('')
+                ? habits.map((habit, index) => eligible.includes(habit)?makeHabitCheck(habit, index, todayStr, true):'').join('') || '<p class="workspace-empty">No habits due today.</p>'
                 : '<p class="workspace-empty">No habits yet.</p>';
             list.querySelectorAll('[data-habit-date]').forEach(button => button.addEventListener('click', () => toggleHabitDay(button)));
             return;
@@ -1984,10 +2021,11 @@ body { background-color: var(--workspace-bg) !important; }
         document.getElementById('habit-week-range').textContent = weekRange(week);
         habitNext.disabled = habitWeekOffset >= 0;
         document.getElementById('habit-days-header').innerHTML = '<th scope="col"><span class="sr-only">Habit</span></th>' +
-            dates.map((date, index) => `<th scope="col" ${date === todayStr ? 'class="habit-current-day" aria-current="date"' : ''}>${weekdayLabels[index]}</th>`).join('');
+            dates.map((date, index) => `<th scope="col" ${date === todayStr ? 'class="habit-current-day" aria-current="date"' : ''}>${weekdayLabels[index][0]+weekdayLabels[index].slice(1).toLowerCase()}<small class="habit-date-num">${week[index].getDate()}</small></th>`).join('');
         const list = document.getElementById('habits-list');
-        list.innerHTML = habits.map((habit, index) => `<tr><th scope="row">${escapeHtml(habit.title)}</th>` +
-            dates.map(date => `<td ${date === todayStr ? 'class="habit-current-day"' : ''}>${makeHabitCheck(habit, index, date, false)}</td>`).join('') + '</tr>').join('');
+        list.innerHTML = habits.map((habit, index) => {const p=habitProgress(habit,dates);const a=habitSchedule(habit);return `<tr><th scope="row">${escapeHtml(habit.title)}<small class="habit-target ${p.done>=p.target?'achieved':''}">${p.done}/${p.target} · ${a.mode==='daily'?'Daily':a.mode==='weekly'?'Weekly':'Days'}</small></th>` +
+            dates.map(date => `<td ${date === todayStr ? 'class="habit-current-day"' : ''}>${makeHabitCheck(habit, index, date, false)}</td>`).join('') + '</tr>';}).join('');
+        document.getElementById('habit-goals-achieved').textContent=habits.filter(h=>{const p=habitProgress(h,dates);return p.done>=p.target;}).length+'/'+habits.length;
         list.querySelectorAll('[data-habit-date]').forEach(button => button.addEventListener('click', () => toggleHabitDay(button)));
         document.getElementById('habit-week-empty').hidden = !!habits.length;
     };
@@ -2009,8 +2047,9 @@ body { background-color: var(--workspace-bg) !important; }
         event.preventDefault();
         const title = document.getElementById('new-habit-input').value.trim();
         if (!title) return;
-        habits.push({ id: crypto.randomUUID(), title, completedDates: [] });
-        habitForm.reset();
+        const goal=readNewHabitGoal();if(!goal)return;
+        habits.push({ id: crypto.randomUUID(), title, completedDates: [], ...goal });
+        habitForm.reset();readNewHabitGoal=goalFields(document.getElementById('new-habit-goal-fields'));
         setDisclosure(habitAdd, habitForm, false);
         saveToLocal();
         renderHabits();
@@ -2029,6 +2068,7 @@ body { background-color: var(--workspace-bg) !important; }
     habitOrderButton.addEventListener('click', () => {
         habitMenu.open = false;
         habitHistory = false;
+        habitGoalDraft.clear();
         habitOrderDraft = habits.map(habit => habit.id);
         setDisclosure(habitAdd, habitForm, false);
         renderHabits();
@@ -2038,6 +2078,8 @@ body { background-color: var(--workspace-bg) !important; }
         renderHabits();
     });
     document.getElementById('save-habit-order').addEventListener('click', () => {
+        for(const row of document.getElementById('habit-order-list').children){const value=row.readGoal?.();if(!value)return;habitGoalDraft.set(row.dataset.habitId,value);}
+        habits.forEach(h=>{const value=habitGoalDraft.get(String(h.id));if(value)Object.assign(h,value);});
         const order = new Map(habitOrderDraft.map((id, index) => [id, index]));
         habits.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
         habitOrderDraft = null;
