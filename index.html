@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Enjaz — Your daily workspace</title><meta name="enjaz-build" content="signature6">
+    <title>Enjaz — Your daily workspace</title><meta name="enjaz-build" content="header-layout7">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="180x180" href="./pwa/apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230b1f33%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%2334d399%22%20stroke-width%3D%227%22%2F%3E%3Cpath%20d%3D%22m19%2032%209%209%2018-20%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
@@ -1223,27 +1223,31 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 #review-history[open] .review-history-chevron{transform:rotate(90deg)}
 </style><style>
 /* Signature brand header: independent surface and safe-area aware. */
-.enjaz-header{position:sticky!important;top:0;z-index:60;isolation:isolate;box-sizing:border-box;flex-wrap:nowrap!important;min-height:72px!important;max-width:80rem!important;margin:0 auto 18px!important;padding:12px 20px!important;gap:12px!important;background:linear-gradient(110deg,#194653 0%,#143747 53%,#102939 100%);border:1px solid #28505b;border-radius:16px;box-shadow:0 8px 24px #0002}
-.enjaz-header .enjaz-brand-lockup{display:flex!important;align-items:center!important;gap:9px!important;flex:0 1 auto!important;min-width:0}
-.enjaz-header .enjaz-brand-mark{width:53px;height:53px;flex:0 0 53px;background:none;border:0;box-shadow:none!important;border-radius:0}
-.enjaz-header .enjaz-brand-mark svg{width:100%;height:100%;display:block}
-.enjaz-header .signature-wordmark{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
-.enjaz-header .signature-wordmark h1{font-size:31px!important;line-height:1!important;letter-spacing:-1.6px!important;display:block;margin:0}
-.enjaz-header .signature-dot{color:#49e4ae}
-.enjaz-header .brand-caption{font-size:11px!important;line-height:1.2;letter-spacing:.03em;margin:0;color:#a4c5ca;white-space:nowrap}
-.enjaz-header>div.workspace-header-actions{display:flex!important;align-items:center;justify-content:flex-end;gap:7px!important;margin-left:auto!important;flex:0 0 auto!important;width:auto!important}
-.enjaz-header #enable-notify-top{border-radius:50%!important;background:#173c48!important;border-color:#315461!important;flex:0 0 42px!important;width:42px!important;height:42px!important;padding:0!important}
-.enjaz-header #enable-notify-top svg{width:20px;height:20px}
-.enjaz-header #connection-status{width:12px!important;height:24px!important;margin:0!important;padding:0!important}
-@media(max-width:640px){.enjaz-header{width:calc(100% + 24px)!important;max-width:none!important;margin: -12px -12px 0!important;padding:calc(10px + env(safe-area-inset-top)) 14px 10px!important;border:0;border-bottom:1px solid #30716c;border-radius:0;min-height:0!important;top:0}.enjaz-header .enjaz-brand-mark{width:46px;height:46px;flex-basis:46px}.enjaz-header .signature-wordmark h1{font-size:29px!important}.enjaz-header .brand-caption{font-size:10px!important}}
-@media(max-width:640px){body>.enjaz-main{padding-top:0!important}.enjaz-header{border-bottom-color:#397c78!important}}
-@media(max-width:640px){body>.enjaz-header{margin-bottom:0!important}} @media(min-width:641px){#enjaz-header-spacer{display:none!important}}
-@media(max-width:640px){html body>header.enjaz-header{position:relative!important;top:auto!important;margin-bottom:14px!important}html body>main.enjaz-main{margin-top:0!important;padding-top:0!important}}
+#enjaz-signature{position:relative!important;z-index:60;isolation:isolate;box-sizing:border-box;flex-wrap:nowrap!important;min-height:72px!important;max-width:80rem!important;margin:0 auto!important;padding:12px 20px!important;gap:12px!important;background:linear-gradient(110deg,#194653 0%,#143747 53%,#102939 100%);border:1px solid #28505b;border-radius:16px;box-shadow:0 8px 24px #0002}
+#enjaz-signature .enjaz-brand-lockup{display:flex!important;align-items:center!important;gap:9px!important;flex:0 1 auto!important;min-width:0}
+#enjaz-signature .enjaz-brand-mark{width:53px;height:53px;flex:0 0 53px;background:none;border:0;box-shadow:none!important;border-radius:0}
+#enjaz-signature .enjaz-brand-mark svg{width:100%;height:100%;display:block}
+#enjaz-signature .signature-wordmark{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+#enjaz-signature .signature-wordmark h1{font-size:31px!important;line-height:1!important;letter-spacing:-1.6px!important;display:block;margin:0}
+#enjaz-signature .signature-dot{color:#49e4ae}
+#enjaz-signature .brand-caption{font-size:11px!important;line-height:1.2;letter-spacing:.03em;margin:0;color:#a4c5ca;white-space:nowrap}
+#enjaz-signature>div.workspace-header-actions{display:flex!important;align-items:center;justify-content:flex-end;gap:7px!important;margin-left:auto!important;flex:0 0 auto!important;width:auto!important}
+#enjaz-signature #enable-notify-top{border-radius:50%!important;background:#173c48!important;border-color:#315461!important;flex:0 0 42px!important;width:42px!important;height:42px!important;padding:0!important}
+#enjaz-signature #enable-notify-top svg{width:20px;height:20px}
+#enjaz-signature #connection-status{width:12px!important;height:24px!important;margin:0!important;padding:0!important}
+@media(max-width:640px){#enjaz-signature{width:calc(100% + 24px)!important;max-width:none!important;margin: -12px -12px 0!important;padding:calc(10px + env(safe-area-inset-top)) 14px 10px!important;border:0;border-bottom:1px solid #30716c;border-radius:0;min-height:0!important;top:0}#enjaz-signature .enjaz-brand-mark{width:46px;height:46px;flex-basis:46px}#enjaz-signature .signature-wordmark h1{font-size:29px!important}#enjaz-signature .brand-caption{font-size:10px!important}}
+
+#enjaz-header-layout{display:block!important;box-sizing:border-box!important;padding:0 0 14px!important;margin:0!important;position:relative!important}
+#enjaz-signature{display:flex!important;align-items:center!important;justify-content:space-between!important;text-align:left!important;flex-direction:row!important}
+#enjaz-signature .enjaz-brand-lockup{width:auto!important}
+#enjaz-signature #connection-status{display:inline-flex;align-items:center;justify-content:center;background:none!important;border:0!important;box-shadow:none}
+#enjaz-signature #enable-notify-top{display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:640px){#enjaz-signature #open-insights-btn{display:none!important}#enjaz-header-layout{padding-bottom:14px!important} }
 </style></head>
 <body class="p-4 md:p-8">
 
 <!-- HEADER -->
-<header class="enjaz-header max-w-7xl mx-auto">
+<div id="enjaz-header-layout"><div id="enjaz-signature" role="banner">
     <div class="enjaz-brand-lockup"><span class="enjaz-brand-mark" aria-hidden="true"><svg viewBox="0 0 60 60" fill="none"><rect x="7" y="10" width="38" height="36" rx="8" stroke="#e4edf5" stroke-width="3.5"/><path d="M7 21H45 M17 5V15 M35 5V15" stroke="#e4edf5" stroke-width="3.5" stroke-linecap="round"/><rect x="14" y="27" width="6" height="6" rx="1.5" fill="#7794ac"/><rect x="14" y="36" width="6" height="6" rx="1.5" fill="#7794ac"/><circle cx="37" cy="35" r="14" fill="#102f3c"/><path d="m29 34 6 6 13-15" stroke="#49e4ae" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 48Q40 57 51 34" stroke="#49e4ae" stroke-width="3" stroke-linecap="round"/><path d="m44 35 8-5 1 9" fill="#49e4ae"/></svg></span><div class="signature-wordmark"><h1 class="text-white font-bold tracking-tight">Enjaz<span class="signature-dot">.</span></h1><span class="brand-caption">Make today count</span></div></div>
     <div class="workspace-header-actions">
         <button type="button" id="open-insights-btn" class="workspace-button">Insights</button>
@@ -1254,7 +1258,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
             <span id="status-dot" aria-hidden="true"></span>
         </span>
     </div>
-</header>
+</div></div>
 
 <main class="enjaz-main max-w-7xl mx-auto">
 <div class="enjaz-workspace">
@@ -3264,5 +3268,5 @@ dom('agenda-hide-empty').addEventListener('change',e=>{prefs.hideEmpty=e.target.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});sync();
 })();
 </script>
-</body>
+<script>if(new URLSearchParams(location.search).has('headercheck')){window.addEventListener('load',()=>{const h=document.getElementById('enjaz-signature'),m=document.getElementById('tasks-section'),w=document.getElementById('enjaz-header-layout');const b=document.createElement('div');b.style.cssText='position:fixed;bottom:100px;left:10px;z-index:9999;background:#081728;color:#fff;padding:8px;border:1px solid #49e4ae;border-radius:8px;font:12px monospace;pointer-events:none';const refresh=()=>{b.textContent='Build 7 | gap '+Math.round(m.getBoundingClientRect().top-h.getBoundingClientRect().bottom)+'px | wrapper '+getComputedStyle(w).paddingBottom;};document.body.append(b);refresh();window.addEventListener('resize',refresh);});}</script></body>
 </html>
