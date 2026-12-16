@@ -1092,6 +1092,20 @@ body { background-color: var(--workspace-bg) !important; }
 #day-agenda .day-agenda-heading{margin-bottom:2px}
 #agenda-config-status{margin:0;line-height:1.5}
 @media(max-width:640px){#day-agenda{order:1}#pomo-section{order:2}body[data-panel=habits] #day-agenda,body[data-panel=courses] #day-agenda,body[data-panel=insights] #day-agenda{display:none!important}}
+</style><style>
+#tasks-section.workspace-panel.card,#day-agenda.card.workspace-panel,#pomo-section.card{padding:13px!important;border-radius:15px!important}
+#tasks-section>.workspace-heading{margin:0 0 5px!important;min-height:34px!important;padding:0!important}
+#tasks-section #active-tasks-view{margin:0!important;padding:0!important}
+#tasks-section .day-hub{padding:2px 2px 5px!important;margin:0 0 4px!important}
+#tasks-section .task-list-heading:has(#task-filters[hidden]){display:none!important}
+#tasks-section .task-list-heading{justify-content:flex-end;min-height:0!important;padding:0!important;margin:0!important}
+#tasks-section .day-priority-group{padding:3px 0!important}
+#tasks-section .workspace-heading h2,#day-agenda .day-agenda-heading h3,#pomo-section .pomo-quick-title{font-size:18px!important;font-weight:750;line-height:1.25}
+#day-agenda .day-agenda-heading{min-height:34px!important;margin:0 0 4px!important;padding:0!important}
+#day-agenda #agenda-study{margin-top:0!important;padding-top:0!important}
+#day-agenda .agenda-source-link{padding:6px 0!important}
+#tasks-section .day-icon,#day-agenda .day-icon{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important}
+#tasks-section .day-icon svg,#day-agenda .day-icon svg,#day-agenda .agenda-source-icon svg,#pomo-section .pomo-quick-title>svg{width:18px;height:18px}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -1176,7 +1190,7 @@ body { background-color: var(--workspace-bg) !important; }
             <div id="list-overdue" class="workspace-list"></div>
         </section>
         <div class="task-list-heading">
-            <h3>Personal tasks</h3>
+            <h3 class="sr-only">Personal tasks</h3>
             <details id="task-filters" class="workspace-menu" hidden>
                 <summary class="workspace-button text-button">Filter</summary>
                 <div class="workspace-menu-content">
