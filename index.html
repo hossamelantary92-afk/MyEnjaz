@@ -996,7 +996,7 @@ body { background-color: var(--workspace-bg) !important; }
 
     <div id="active-tasks-view">
         <div class="day-hub" aria-label="Daily task progress"><div class="day-hub-top"><span>Daily progress</span><strong id="day-hub-progress" aria-live="polite">0 / 0</strong></div><progress id="day-hub-bar" value="0" max="1" aria-label="Task completion"></progress><div class="day-hub-stats"><span><strong id="day-hub-open">0</strong> Remaining</span><span><strong id="day-hub-high">0</strong> High priority</span><span><strong id="day-hub-late">0</strong> Overdue</span></div></div>
-        <div class="day-hub-source"><div><strong>Study · PharmAcademy</strong><small id="study-sync-status" role="status">Not connected</small></div><button type="button" id="study-sync-btn" class="workspace-button">Connect</button><a class="workspace-button" href="https://app.notion.com/p/408cbfe8780980a8bf6bfa45b8cd53e7" target="_blank" rel="noopener noreferrer" aria-label="Open PharmAcademy">↗</a></div><div id="study-sync-list" class="workspace-list" hidden></div>
+        <div class="day-hub-source"><div><strong>Study · PharmAcademy</strong><small id="study-sync-status" role="status">Not connected</small></div><button type="button" id="study-sync-btn" class="workspace-button">Connect</button><a class="workspace-button" href="https://app.notion.com/p/408cbfe8780980a8bf6bfa45b8cd53e7" target="_blank" rel="noopener noreferrer" aria-label="Open PharmAcademy">↗</a></div><div id="study-sync-list" class="workspace-list" hidden></div><div class="day-hub-source"><div><strong>Reminders · MI3AD</strong><small id="reminder-sync-status" role="status">Not connected</small></div><button type="button" id="reminder-sync-btn" class="workspace-button">Refresh</button><a class="workspace-button" href="https://mi3ad.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open MI3AD">↗</a></div><div id="reminder-sync-list" class="workspace-list" hidden></div>
         <form id="add-task-form">
             <div class="task-entry">
                 <input type="text" id="task-input" required placeholder="Add a task" aria-label="Task name">
@@ -2840,6 +2840,23 @@ async function sync(){
 btn.addEventListener('click',()=>{if(!key){const entered=prompt('Enter your Enjaz access key');if(!entered)return;key=entered.trim();sessionStorage.setItem('enjaz-study-access',key);}sync();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});
 if(key)sync();
+})();
+</script>
+<script>
+(()=>{
+const btn=document.getElementById('reminder-sync-btn'),status=document.getElementById('reminder-sync-status'),list=document.getElementById('reminder-sync-list');
+let pending=false;
+async function sync(){
+ const key=sessionStorage.getItem('enjaz-study-access');
+ if(!key){status.textContent='Connect using your Enjaz access key';list.hidden=true;list.replaceChildren();return;}
+ if(pending)return;pending=true;btn.disabled=true;status.textContent='Syncing…';
+ try{const r=await fetch('./api/reminders',{headers:{Authorization:'Bearer '+key},cache:'no-store'});if(!r.ok)throw Error(r.status===503?'Connection not configured':'Reminder sync unavailable');const data=await r.json();if(!Array.isArray(data.tasks))throw Error('Invalid response');
+ list.replaceChildren();for(const task of data.tasks){const row=document.createElement('div');row.className='day-hub-source';const info=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small');title.textContent=task.title;meta.textContent=(task.overdue?'Overdue · ':'Today · ')+(task.kind==='counter'?'Counter':'Reminder');info.append(title,meta);const link=document.createElement('a');link.className='workspace-button';link.href='https://mi3ad.vercel.app/';link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open ↗';row.append(info,link);list.append(row);}
+ list.hidden=!data.tasks.length;status.textContent=data.tasks.length?data.tasks.length+' reminders due':'No reminders due';
+ }catch(e){list.hidden=true;list.replaceChildren();status.textContent=e.message==='Connection not configured'?e.message:'Reminder sync unavailable';}finally{pending=false;btn.disabled=false;}
+}
+btn.addEventListener('click',()=>{if(!sessionStorage.getItem('enjaz-study-access')){const key=prompt('Enter your Enjaz access key');if(!key)return;sessionStorage.setItem('enjaz-study-access',key.trim());}sync();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});document.getElementById('study-sync-btn').addEventListener('click',()=>sync());sync();
 })();
 </script>
 </body>
