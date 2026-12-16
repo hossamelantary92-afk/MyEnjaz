@@ -6,7 +6,7 @@ const snapshot=()=>JSON.stringify(Object.fromEntries(keys.map(k=>[k,localStorage
 const readBase=()=>{try{return JSON.parse(localStorage.getItem(baseKey)||'null')}catch{return null}};
 const writeBase=(uid,rev,payload)=>localStorage.setItem(baseKey,JSON.stringify({uid,rev,payload}));
 const valid=p=>{try{const o=JSON.parse(p);return !!o&&keys.every(k=>Object.hasOwn(o,k)&&(o[k]===null||typeof o[k]==='string'))}catch{return false}};
-let auth,db,F,A,user=null,busy=false,conflict=false;
+let auth,db,F,A,user=null,busy=false,conflict=false,remoteUnsubscribe=null;
 const status=(s)=>{el('cloud-message').textContent=s;el('cloud-account-btn').title=s;el('cloud-account-btn').setAttribute('aria-label','Account: '+s)};
 function view(){el('cloud-login-form').hidden=!!user;el('cloud-signed-in').hidden=!user;el('cloud-email-display').textContent=user?.email||'';el('cloud-conflict').hidden=!conflict}
 el('cloud-account-btn').addEventListener('click',()=>dialog.showModal());
@@ -34,9 +34,10 @@ async function sync(mode='auto'){
  return {action:'same',rev,payload:local};
  });
  if(auth.currentUser?.uid!==uid)return;
+ if(result.action==='remote'&&snapshot()===local&&local===base?.payload){const latest=await F.getDocFromServer(ref);if(auth.currentUser?.uid!==uid)return;if(latest.exists()&&snapshot()===local){const data=latest.data();if(valid(data.payload)&&Number.isSafeInteger(data.revision)){applyRemote(data.payload,data.revision,uid);return}}}
  if(result.action==='conflict'||result.action==='remote'){conflict=true;status(result.action==='remote'?'Cloud has newer data. Choose Use cloud copy.':'Different data found. Choose which copy to keep.');view();return}
  if(result.action==='pull'){if(snapshot()!==local)throw Error('Local data changed; try again');applyRemote(result.payload,result.rev,uid);return}
- writeBase(uid,result.rev,result.payload);conflict=false;status('Synced');view();
+ writeBase(uid,result.rev,result.payload);conflict=false;status(snapshot()===result.payload?'Synced':'Local changes pending');view();
  }catch(e){status('Not synced: '+(e.code||e.message||'Connection error'))}
  finally{busy=false}
 }
@@ -44,16 +45,16 @@ el('cloud-sync-now').addEventListener('click',()=>sync());
 el('cloud-use-device').addEventListener('click',()=>{if(confirm('Replace the cloud copy with this device? Previous cloud copy will be backed up.'))sync('device')});
 el('cloud-use-remote').addEventListener('click',()=>{if(confirm('Load cloud data? This device copy will be backed up and the page will reload.'))sync('cloud')});
 el('cloud-sign-out').addEventListener('click',async()=>{try{await A.signOut(auth)}catch(e){status(e.code||e.message)}});
-el('cloud-login-form').addEventListener('submit',async e=>{e.preventDefault();if(!auth)return;try{status('Signing in…');await A.signInWithEmailAndPassword(auth,el('cloud-email').value.trim(),el('cloud-password').value);el('cloud-password').value=''}catch(e){status(e.code||e.message)}});
+el('cloud-login-form').addEventListener('submit',async e=>{e.preventDefault();if(!auth){status('Cloud service is not ready');return}try{status('Signing in…');await A.signInWithEmailAndPassword(auth,el('cloud-email').value.trim(),el('cloud-password').value);el('cloud-password').value=''}catch(e){status(e.code||e.message)}});
 async function init(){
  try{
  const url='https://www.gstatic.com/firebasejs/13.5.1/';
  const [app,Amod,Fmod]=await Promise.all([import(url+'firebase-app.js'),import(url+'firebase-auth.js'),import(url+'firebase-firestore.js')]);A=Amod;F=Fmod;
  const instance=app.initializeApp({apiKey:"AIzaSyBjeP3qHAsVy79LsnVDt6NsIeDG5XIPRic",authDomain:"myenjaz-2cd21.firebaseapp.com",projectId:"myenjaz-2cd21",storageBucket:"myenjaz-2cd21.firebasestorage.app",messagingSenderId:"196070565792",appId:"1:196070565792:web:8323130040142d1c94a6c5"});
  auth=A.getAuth(instance);db=F.getFirestore(instance);
- A.onAuthStateChanged(auth,async u=>{user=null;conflict=false;if(u){const owner=localStorage.getItem(ownerKey);if(owner&&owner!==u.uid){await A.signOut(auth);status('This device belongs to a different account.');return}localStorage.setItem(ownerKey,u.uid);user=u;status('Checking cloud…');view();await sync()}else{status('Local mode');view()}});
+ A.onAuthStateChanged(auth,async u=>{if(remoteUnsubscribe){remoteUnsubscribe();remoteUnsubscribe=null}user=null;conflict=false;if(u){const owner=localStorage.getItem(ownerKey);if(owner&&owner!==u.uid){await A.signOut(auth);status('This device belongs to a different account.');return}localStorage.setItem(ownerKey,u.uid);user=u;status('Checking cloud…');view();await sync();if(auth.currentUser?.uid===u.uid){remoteUnsubscribe=F.onSnapshot(F.doc(db,'users',u.uid,'sync','state'),doc=>{if(doc.metadata.hasPendingWrites||doc.metadata.fromCache||!doc.exists()||busy||conflict)return;if(doc.data().revision!==readBase()?.rev)sync()},e=>status('Cloud listener: '+(e.code||e.message)))}}else{status('Local mode');view()}});
  setInterval(()=>{if(user&&!busy&&!conflict&&snapshot()!==readBase()?.payload)sync()},5000);
- window.addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+ window.addEventListener('offline',()=>{if(user)status('Offline — changes saved on this device')});window.addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
  }catch(e){status('Cloud unavailable: '+(e.code||e.message))}
 }
 view();init();
