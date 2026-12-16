@@ -1106,6 +1106,14 @@ body { background-color: var(--workspace-bg) !important; }
 #day-agenda .agenda-source-link{padding:6px 0!important}
 #tasks-section .day-icon,#day-agenda .day-icon{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important}
 #tasks-section .day-icon svg,#day-agenda .day-icon svg,#day-agenda .agenda-source-icon svg,#pomo-section .pomo-quick-title>svg{width:18px;height:18px}
+</style><style>
+body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-agenda,body[data-day-subview=upcoming] #pomo-section,body[data-day-subview=archive] #pomo-section,body[data-day-subview=upcoming] #daily-planning-mode,body[data-day-subview=archive] #daily-planning-mode{display:none!important}
+#tasks-section>[hidden]{display:none!important}
+.day-subheading{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.day-subheading h2{font-size:18px;font-weight:750;flex:1;color:var(--workspace-text)}
+.day-subheading span{font-size:12px;color:var(--workspace-muted)}
+.day-date-group{padding:9px 0;border-top:1px solid var(--workspace-line)}
+.day-date-group h3{font-size:13px;font-weight:700;color:var(--workspace-accent);margin-bottom:5px}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -1138,53 +1146,8 @@ body { background-color: var(--workspace-bg) !important; }
     <div id="active-tasks-view">
         <div class="day-hub" aria-label="Daily task progress"><div class="day-hub-top"><span>Daily progress</span><strong id="day-hub-progress" aria-live="polite">0 / 0</strong></div><progress id="day-hub-bar" value="0" max="1" aria-label="Task completion"></progress><div class="day-hub-stats"><span><strong id="day-hub-open">0</strong> Remaining</span><span><strong id="day-hub-late">0</strong> Overdue</span></div></div>
 
-        <dialog id="day-add-dialog" class="task-edit-dialog" aria-labelledby="day-add-title"><form id="add-task-form" class="workspace-form"><h2 id="day-add-title" tabindex="-1" autofocus>New task</h2>
-            <div class="day-task-name">
-                <input type="text" id="task-input" required placeholder="Add a task" aria-label="Task name">
-                
-            </div>
-            <div class="task-metadata">
-                <input type="hidden" id="task-priority" value="medium">
-                <details id="task-priority-picker" class="priority-picker workspace-menu" data-priority="medium">
-                    <summary class="workspace-button"><span>Priority</span> <strong id="task-priority-label">Important</strong><span aria-hidden="true">⌄</span></summary>
-                    <div class="workspace-menu-content priority-options" role="group" aria-label="Task priority">
-                        <button type="button" class="workspace-button" data-priority-choice="high" data-priority="high" aria-pressed="false"><span class="priority-dot" aria-hidden="true"></span>Main task<span class="priority-check" aria-hidden="true">✓</span></button>
-                        <button type="button" class="workspace-button" data-priority-choice="medium" data-priority="medium" aria-pressed="true"><span class="priority-dot" aria-hidden="true"></span>Important<span class="priority-check" aria-hidden="true">✓</span></button>
-                        <button type="button" class="workspace-button" data-priority-choice="low" data-priority="low" aria-pressed="false"><span class="priority-dot" aria-hidden="true"></span>Optional<span class="priority-check" aria-hidden="true">✓</span></button>
-                    </div>
-                </details>
-                <button type="button" id="task-details-toggle" class="workspace-button" aria-expanded="false" aria-controls="task-details-panel">
-                    Details <svg class="task-details-chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
-                </button>
-            </div>
-            <label>Schedule <select id="day-task-schedule"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="date">Pick date</option></select></label><label id="day-task-date-wrap" hidden>Date <input type="date" id="day-task-date"></label><p id="day-add-error" role="alert" class="day-error" hidden></p>
-            <div id="task-details-panel" class="task-settings-panel" hidden>
-                <div class="task-option-field" data-task-time>
-                    <label for="task-due">Due time</label>
-                    <div class="task-time-frame">
-                        <div class="task-time-surface">
-                            <input id="task-due" type="time">
-                            <span class="task-time-caption" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                                <span data-time-value>Set time</span>
-                            </span>
-                        </div>
-                        <button type="button" class="clear-task-time" aria-label="Clear due time" hidden>Clear</button>
-                    </div>
-                </div>
-                <fieldset class="task-focus-picker">
-                    <legend>Focus sessions</legend>
-                    <div class="task-focus-options">
-                        <label><input type="radio" name="focusSessions" value="0" aria-label="No focus sessions" checked><span aria-hidden="true">0</span></label>
-                        <label><input type="radio" name="focusSessions" value="1" aria-label="1 focus session"><span aria-hidden="true">1</span></label>
-                        <label><input type="radio" name="focusSessions" value="2" aria-label="2 focus sessions"><span aria-hidden="true">2</span></label>
-                        <label><input type="radio" name="focusSessions" value="3" aria-label="3 focus sessions"><span aria-hidden="true">3</span></label>
-                        <label><input type="radio" name="focusSessions" value="4" aria-label="4 focus sessions"><span aria-hidden="true">4</span></label>
-                    </div>
-                </fieldset>
-            </div>
-        <div class="workspace-actions day-form-actions"><button type="button" id="day-add-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button">Add task</button></div></form></dialog>
-        <section id="day-upcoming-view" hidden><div class="task-list-heading"><h3>Upcoming tasks</h3></div><div id="day-upcoming-list" class="workspace-list"></div></section>
+        
+        
         <section id="overdue-tasks" class="overdue-tasks" aria-labelledby="overdue-heading" hidden>
             <h3 id="overdue-heading">Overdue</h3>
             <div id="list-overdue" class="workspace-list"></div>
@@ -1204,7 +1167,7 @@ body { background-color: var(--workspace-bg) !important; }
         </div>
         <div id="list-today" class="workspace-list"></div>
     </div>
-    <div id="archive-tasks-view" class="hidden"><button type="button" id="day-archive-back" class="workspace-button">Back to My Day</button>
+    <section id="day-upcoming-view" hidden><div class="day-subheading"><button type="button" id="day-upcoming-back" class="workspace-button day-icon" aria-label="Back to My Day">‹</button><h2>Upcoming</h2><span id="day-upcoming-count"></span><button type="button" id="day-upcoming-add" class="workspace-button accent-button day-icon" aria-label="Add future task">+</button></div><div id="day-upcoming-list" class="workspace-list"></div></section><div id="archive-tasks-view" class="hidden"><div class="day-subheading"><button type="button" id="day-archive-back" class="workspace-button day-icon" aria-label="Back to My Day">‹</button><h2>Archive</h2><span id="day-archive-count"></span></div>
         <div id="list-archive" class="workspace-list"></div>
     </div>
     </section>
@@ -1420,6 +1383,52 @@ body { background-color: var(--workspace-bg) !important; }
 
 <dialog id="habit-settings-dialog" class="task-edit-dialog" aria-labelledby="habit-settings-title">
 <form id="habit-settings-form" class="workspace-form"><h2 id="habit-settings-title" tabindex="-1" autofocus>Edit habit</h2><label>Habit name<input id="habit-settings-name" required maxlength="100"></label><div id="habit-settings-goal" class="habit-goal-fields"></div><div class="workspace-actions"><button type="button" id="habit-settings-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button">Save</button></div></form></dialog>
+<dialog id="day-add-dialog" class="task-edit-dialog" aria-labelledby="day-add-title"><form id="add-task-form" class="workspace-form"><h2 id="day-add-title" tabindex="-1" autofocus>New task</h2>
+            <div class="day-task-name">
+                <input type="text" id="task-input" required placeholder="Add a task" aria-label="Task name">
+                
+            </div>
+            <div class="task-metadata">
+                <input type="hidden" id="task-priority" value="medium">
+                <details id="task-priority-picker" class="priority-picker workspace-menu" data-priority="medium">
+                    <summary class="workspace-button"><span>Priority</span> <strong id="task-priority-label">Important</strong><span aria-hidden="true">⌄</span></summary>
+                    <div class="workspace-menu-content priority-options" role="group" aria-label="Task priority">
+                        <button type="button" class="workspace-button" data-priority-choice="high" data-priority="high" aria-pressed="false"><span class="priority-dot" aria-hidden="true"></span>Main task<span class="priority-check" aria-hidden="true">✓</span></button>
+                        <button type="button" class="workspace-button" data-priority-choice="medium" data-priority="medium" aria-pressed="true"><span class="priority-dot" aria-hidden="true"></span>Important<span class="priority-check" aria-hidden="true">✓</span></button>
+                        <button type="button" class="workspace-button" data-priority-choice="low" data-priority="low" aria-pressed="false"><span class="priority-dot" aria-hidden="true"></span>Optional<span class="priority-check" aria-hidden="true">✓</span></button>
+                    </div>
+                </details>
+                <button type="button" id="task-details-toggle" class="workspace-button" aria-expanded="false" aria-controls="task-details-panel">
+                    Details <svg class="task-details-chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
+                </button>
+            </div>
+            <label>Schedule <select id="day-task-schedule"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="date">Pick date</option></select></label><label id="day-task-date-wrap" hidden>Date <input type="date" id="day-task-date"></label><p id="day-add-error" role="alert" class="day-error" hidden></p>
+            <div id="task-details-panel" class="task-settings-panel" hidden>
+                <div class="task-option-field" data-task-time>
+                    <label for="task-due">Due time</label>
+                    <div class="task-time-frame">
+                        <div class="task-time-surface">
+                            <input id="task-due" type="time">
+                            <span class="task-time-caption" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                <span data-time-value>Set time</span>
+                            </span>
+                        </div>
+                        <button type="button" class="clear-task-time" aria-label="Clear due time" hidden>Clear</button>
+                    </div>
+                </div>
+                <fieldset class="task-focus-picker">
+                    <legend>Focus sessions</legend>
+                    <div class="task-focus-options">
+                        <label><input type="radio" name="focusSessions" value="0" aria-label="No focus sessions" checked><span aria-hidden="true">0</span></label>
+                        <label><input type="radio" name="focusSessions" value="1" aria-label="1 focus session"><span aria-hidden="true">1</span></label>
+                        <label><input type="radio" name="focusSessions" value="2" aria-label="2 focus sessions"><span aria-hidden="true">2</span></label>
+                        <label><input type="radio" name="focusSessions" value="3" aria-label="3 focus sessions"><span aria-hidden="true">3</span></label>
+                        <label><input type="radio" name="focusSessions" value="4" aria-label="4 focus sessions"><span aria-hidden="true">4</span></label>
+                    </div>
+                </fieldset>
+            </div>
+        <div class="workspace-actions day-form-actions"><button type="button" id="day-add-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button">Add task</button></div></form></dialog>
 <dialog id="task-edit-dialog" class="task-edit-dialog" aria-labelledby="task-edit-heading">
     <form id="task-edit-form" class="workspace-form">
         <h2 id="task-edit-heading">Edit task</h2>
@@ -1588,15 +1597,23 @@ body { background-color: var(--workspace-bg) !important; }
     document.getElementById('modal-confirm').addEventListener('click', () => { if(confirmAction) confirmAction(); closeModal(); });
 
     const archiveButton = document.getElementById('toggle-archive-btn');
-    document.getElementById('day-archive-back').addEventListener('click',()=>archiveButton.click());
-    archiveButton.addEventListener('click', () => {
-        const archived = archiveButton.getAttribute('aria-expanded') !== 'true';
-        archiveButton.setAttribute('aria-expanded', String(archived));
-        archiveButton.setAttribute('aria-label',archived?'Back to tasks':'Archive');
-        document.getElementById('active-tasks-view').hidden = archived;
-        document.getElementById('archive-tasks-view').classList.toggle('hidden', !archived);
-    });
-
+    let daySubview='main',dayScroll=0;
+    const showDaySubview=(view,restore=true)=>{
+        if(daySubview==='main'&&view!=='main')dayScroll=window.scrollY;
+        daySubview=view;document.body.dataset.daySubview=view;
+        document.querySelector('#tasks-section > .workspace-heading').hidden=view!=='main';
+        document.getElementById('active-tasks-view').hidden=view!=='main';
+        document.getElementById('day-upcoming-view').hidden=view!=='upcoming';
+        document.getElementById('archive-tasks-view').classList.toggle('hidden',view!=='archive');
+        archiveButton.setAttribute('aria-expanded',String(view==='archive'));
+        document.getElementById('day-upcoming-toggle').setAttribute('aria-expanded',String(view==='upcoming'));
+        if(restore)requestAnimationFrame(()=>window.scrollTo({top:view==='main'?dayScroll:0,behavior:'instant'}));
+    };
+    document.getElementById('day-archive-back').addEventListener('click',()=>showDaySubview('main'));
+    document.getElementById('day-upcoming-back').addEventListener('click',()=>showDaySubview('main'));
+    archiveButton.addEventListener('click',()=>showDaySubview('archive'));
+    document.querySelectorAll('.mobile-nav button').forEach(button=>button.addEventListener('click',()=>{if(daySubview!=='main')showDaySubview('main',button.dataset.panel==='today');}));
+    
     // ==== UI SIMPLIFICATION ====
     const setupFullscreen = (sectionId) => {
         const section=document.getElementById(sectionId); if(!section||section.querySelector('.fullscreen-btn'))return;
@@ -2483,10 +2500,10 @@ body { background-color: var(--workspace-bg) !important; }
     const addDialog=document.getElementById('day-add-dialog'),addSchedule=document.getElementById('day-task-schedule'),addDate=document.getElementById('day-task-date'),addError=document.getElementById('day-add-error'),editError=document.getElementById('day-edit-error');
     const showDayError=(el,msg)=>{el.textContent=msg;el.hidden=!msg;};
     addSchedule.addEventListener('change',()=>{document.getElementById('day-task-date-wrap').hidden=addSchedule.value!=='date';addDate.required=addSchedule.value==='date';showDayError(addError,'');});
-    const openDayAdd=(priority='medium')=>{if(archiveButton.getAttribute('aria-expanded')==='true')archiveButton.click();setTaskPriority(priority);addDate.min=getLocalTodayStr();addDate.value=getLocalTodayStr();addSchedule.value='today';addSchedule.dispatchEvent(new Event('change'));addDialog.showModal();document.getElementById('day-add-title').focus({preventScroll:true});};
+    const openDayAdd=(priority='medium',schedule='today')=>{setTaskPriority(priority);addDate.min=getLocalTodayStr();addDate.value=schedule==='tomorrow'?nextDayKey():getLocalTodayStr();addSchedule.value=schedule;addSchedule.dispatchEvent(new Event('change'));addDialog.showModal();document.getElementById('day-add-title').focus({preventScroll:true});};
     document.getElementById('day-add-cancel').addEventListener('click',()=>addDialog.close());
-    let upcomingOpen=false;
-    document.getElementById('day-upcoming-toggle').addEventListener('click',()=>{if(archiveButton.getAttribute('aria-expanded')==='true')archiveButton.click();upcomingOpen=!upcomingOpen;document.getElementById('day-upcoming-toggle').setAttribute('aria-expanded',String(upcomingOpen));document.getElementById('day-upcoming-view').hidden=!upcomingOpen;renderTodos();});
+    document.getElementById('day-upcoming-toggle').addEventListener('click',()=>{renderTodos();showDaySubview('upcoming');});
+    document.getElementById('day-upcoming-add').addEventListener('click',()=>openDayAdd('medium','tomorrow'));
     const saveTaskChanges = () => {
         saveToLocal();
         renderTodos();
@@ -2569,10 +2586,10 @@ body { background-color: var(--workspace-bg) !important; }
 
     const isOverdue = (task) => !task.completed && !!task.dateStr && task.dateStr < todayStr;
     const isArchivedTask = (task) => task.completed && !!task.dateStr && task.dateStr < todayStr;
-    const taskRow = (task, overdue, archived = false) => {
+    const taskRow = (task, overdue, archived = false, grouped = false) => {
         const priority = taskPriority(task);
         const focusBlocks = Number(task.focusBlocks) || 0;
-        const day = task.dateStr && (task.dateStr > todayStr || archived) ? shortDate.format(localDateFromKey(task.dateStr)) : '';
+        const day = !grouped && task.dateStr && (task.dateStr > todayStr || archived) ? shortDate.format(localDateFromKey(task.dateStr)) : '';
         const time = formatTaskTime(task.dueTime);
         const focus = focusBlocks ? `${focusBlocks} focus session${focusBlocks === 1 ? '' : 's'}` : '';
         const details = [day, time, focus].filter(Boolean).join(' · ');
@@ -2674,9 +2691,12 @@ body { background-color: var(--workspace-bg) !important; }
             todayList.append(section);
         }
         const future=document.getElementById('day-upcoming-list');future.replaceChildren();
-        todos.filter(t=>t.dateStr>todayStr).sort((a,b)=>a.dateStr.localeCompare(b.dateStr)||taskRanks[taskPriority(a)]-taskRanks[taskPriority(b)]).forEach(t=>future.append(taskRow(t,false)));
+        const upcoming= todos.filter(t=>t.dateStr>todayStr).sort((a,b)=>a.dateStr.localeCompare(b.dateStr)||taskRanks[taskPriority(a)]-taskRanks[taskPriority(b)]);
+        const grouped=(items,host,archived=false)=>{let last=null,group=null;for(const t of items){if(t.dateStr!==last){last=t.dateStr;group=document.createElement('section');group.className='day-date-group';const head=document.createElement('h3');head.textContent=(last===nextDayKey()&&!archived?'Tomorrow · ':'')+shortDate.format(localDateFromKey(last));group.append(head);host.append(group);}group.append(taskRow(t,false,archived,true));}};
+        grouped(upcoming,future);
+        document.getElementById('day-upcoming-count').textContent=upcoming.length+' tasks';
         if(!future.childElementCount)future.innerHTML='<p class="workspace-empty">No upcoming tasks.</p>';
-        todos.filter(isArchivedTask).sort((a, b) => b.dateStr.localeCompare(a.dateStr)).forEach(task => archiveList.appendChild(taskRow(task, false, true)));
+        const archived= todos.filter(isArchivedTask).sort((a,b)=>b.dateStr.localeCompare(a.dateStr));grouped(archived,archiveList,true);document.getElementById('day-archive-count').textContent=archived.length+' tasks';
 
         if (!todayList.childElementCount) todayList.innerHTML = '<p class="workspace-empty">No tasks listed for today.</p>';
         if (!archiveList.childElementCount) archiveList.innerHTML = '<p class="workspace-empty">No archived tasks.</p>';
@@ -2687,6 +2707,7 @@ body { background-color: var(--workspace-bg) !important; }
 
     // ==== FOCUS LINKING ====
     const startFocusForTask = (task) => {
+        if(daySubview!=='main')showDaySubview('main',false);
         window.activeFocusTask = task;
         if (window.matchMedia('(max-width: 640px)').matches && document.body.dataset.panel !== 'today') {
             document.querySelector('.mobile-nav [data-panel="today"]').click();
