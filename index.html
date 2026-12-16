@@ -1026,6 +1026,31 @@ body { background-color: var(--workspace-bg) !important; }
 #habit-edit-view .habit-day-summary .workspace-button,#habit-settings-dialog .workspace-actions .workspace-button{min-height:34px!important;padding:6px 11px!important;font-size:12px!important;border-radius:9px}
 #habit-settings-dialog{position:fixed!important;inset:0!important;margin:auto!important;width:min(90vw,380px)!important;max-height:calc(100dvh - 32px);overflow:auto}
 #habit-settings-title:focus{outline:none}
+</style><style>
+#tasks-section.workspace-panel.card{min-height:0!important;padding:14px!important}
+#tasks-section>.workspace-heading{gap:6px;flex-wrap:wrap}
+#tasks-section>.workspace-heading .workspace-actions{gap:6px}
+#day-add-task{width:36px;min-height:36px!important}
+#day-upcoming-toggle{min-height:36px!important;font-size:12px}
+.day-priority-group{padding:10px 0;border-top:1px solid var(--workspace-line)}
+.day-priority-heading{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--workspace-muted)}
+.day-priority-group[data-priority=high] .day-priority-heading{color:#fbbf24}
+.day-priority-group[data-priority=medium] .day-priority-heading{color:var(--workspace-accent)}
+.day-priority-number{display:grid;place-items:center;width:23px;height:23px;border-radius:6px;background:var(--workspace-control)}
+.day-priority-count{margin-left:auto;font-size:11px;color:var(--workspace-muted)}
+.day-group-empty{font-size:12px;color:var(--workspace-muted);margin:7px 0 0 31px}
+.day-priority-group .priority-label{display:none}
+.day-priority-group .task-row-meta:empty{display:none}
+.day-connected{margin-top:12px;border-top:1px solid var(--workspace-line);padding-top:12px}
+.day-connected h3{font-size:12px;text-transform:uppercase;color:var(--workspace-muted);letter-spacing:.04em}
+.day-archive-link{text-align:right}
+#day-add-dialog{position:fixed;inset:0;margin:auto;width:min(90vw,380px);max-height:calc(100dvh - 32px);overflow:auto}
+#day-add-dialog .task-metadata{display:flex;flex-wrap:wrap}
+#day-add-dialog #task-input{width:100%}
+#day-add-dialog .day-task-name{width:100%}
+#day-add-dialog .day-form-actions{justify-content:flex-end;width:100%}
+.day-error{font-size:12px;color:#fb7185}
+#day-add-dialog [hidden],#day-upcoming-view[hidden]{display:none!important}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -1052,31 +1077,32 @@ body { background-color: var(--workspace-bg) !important; }
             <h2>My Day</h2>
             <time id="tasks-date-display"></time>
         </div>
-        <button type="button" id="toggle-archive-btn" class="workspace-button" aria-controls="archive-tasks-view" aria-expanded="false">Archive</button>
+        <div class="workspace-actions"><button type="button" id="day-upcoming-toggle" class="workspace-button" aria-expanded="false">Upcoming</button><button type="button" id="day-add-task" class="workspace-button accent-button icon-button" aria-label="Add task">+</button></div>
     </div>
 
     <div id="active-tasks-view">
         <div class="day-hub" aria-label="Daily task progress"><div class="day-hub-top"><span>Daily progress</span><strong id="day-hub-progress" aria-live="polite">0 / 0</strong></div><progress id="day-hub-bar" value="0" max="1" aria-label="Task completion"></progress><div class="day-hub-stats"><span><strong id="day-hub-open">0</strong> Remaining</span><span><strong id="day-hub-high">0</strong> High priority</span><span><strong id="day-hub-late">0</strong> Overdue</span></div></div>
-        <div class="day-hub-source"><div><strong>Study · PharmAcademy</strong><small id="study-sync-status" role="status">Not connected</small></div><button type="button" id="study-sync-btn" class="workspace-button">Connect</button><a class="workspace-button" href="https://app.notion.com/p/408cbfe8780980a8bf6bfa45b8cd53e7" target="_blank" rel="noopener noreferrer" aria-label="Open PharmAcademy">↗</a></div><div id="study-sync-list" class="workspace-list" hidden></div><div class="day-hub-source"><div><strong>Reminders · MI3AD</strong><small id="reminder-sync-status" role="status">Not connected</small></div><button type="button" id="reminder-sync-btn" class="workspace-button">Refresh</button><a class="workspace-button" href="https://mi3ad.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open MI3AD">↗</a></div><div id="reminder-sync-list" class="workspace-list" hidden></div>
-        <form id="add-task-form">
-            <div class="task-entry">
+
+        <dialog id="day-add-dialog" class="task-edit-dialog" aria-labelledby="day-add-title"><form id="add-task-form" class="workspace-form"><h2 id="day-add-title" tabindex="-1" autofocus>New task</h2>
+            <div class="day-task-name">
                 <input type="text" id="task-input" required placeholder="Add a task" aria-label="Task name">
-                <button type="submit" class="workspace-button accent-button task-submit" aria-label="Add task">+</button>
+                
             </div>
             <div class="task-metadata">
                 <input type="hidden" id="task-priority" value="medium">
                 <details id="task-priority-picker" class="priority-picker workspace-menu" data-priority="medium">
-                    <summary class="workspace-button"><span>Priority</span> <strong id="task-priority-label">Medium</strong><span aria-hidden="true">⌄</span></summary>
+                    <summary class="workspace-button"><span>Priority</span> <strong id="task-priority-label">Important</strong><span aria-hidden="true">⌄</span></summary>
                     <div class="workspace-menu-content priority-options" role="group" aria-label="Task priority">
-                        <button type="button" class="workspace-button" data-priority-choice="high" data-priority="high" aria-pressed="false"><span class="priority-dot" aria-hidden="true"></span>High<span class="priority-check" aria-hidden="true">✓</span></button>
-                        <button type="button" class="workspace-button" data-priority-choice="medium" data-priority="medium" aria-pressed="true"><span class="priority-dot" aria-hidden="true"></span>Medium<span class="priority-check" aria-hidden="true">✓</span></button>
-                        <button type="button" class="workspace-button" data-priority-choice="low" data-priority="low" aria-pressed="false"><span class="priority-dot" aria-hidden="true"></span>Low<span class="priority-check" aria-hidden="true">✓</span></button>
+                        <button type="button" class="workspace-button" data-priority-choice="high" data-priority="high" aria-pressed="false"><span class="priority-dot" aria-hidden="true"></span>Main task<span class="priority-check" aria-hidden="true">✓</span></button>
+                        <button type="button" class="workspace-button" data-priority-choice="medium" data-priority="medium" aria-pressed="true"><span class="priority-dot" aria-hidden="true"></span>Important<span class="priority-check" aria-hidden="true">✓</span></button>
+                        <button type="button" class="workspace-button" data-priority-choice="low" data-priority="low" aria-pressed="false"><span class="priority-dot" aria-hidden="true"></span>Optional<span class="priority-check" aria-hidden="true">✓</span></button>
                     </div>
                 </details>
                 <button type="button" id="task-details-toggle" class="workspace-button" aria-expanded="false" aria-controls="task-details-panel">
                     Details <svg class="task-details-chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
                 </button>
             </div>
+            <label>Schedule <select id="day-task-schedule"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="date">Pick date</option></select></label><label id="day-task-date-wrap" hidden>Date <input type="date" id="day-task-date"></label><p id="day-add-error" role="alert" class="day-error" hidden></p>
             <div id="task-details-panel" class="task-settings-panel" hidden>
                 <div class="task-option-field" data-task-time>
                     <label for="task-due">Due time</label>
@@ -1102,8 +1128,8 @@ body { background-color: var(--workspace-bg) !important; }
                     </div>
                 </fieldset>
             </div>
-        </form>
-
+        <div class="workspace-actions day-form-actions"><button type="button" id="day-add-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button">Add task</button></div></form></dialog>
+        <section id="day-upcoming-view" hidden><div class="task-list-heading"><h3>Upcoming tasks</h3></div><div id="day-upcoming-list" class="workspace-list"></div></section>
         <section id="overdue-tasks" class="overdue-tasks" aria-labelledby="overdue-heading" hidden>
             <h3 id="overdue-heading">Overdue</h3>
             <div id="list-overdue" class="workspace-list"></div>
@@ -1121,9 +1147,9 @@ body { background-color: var(--workspace-bg) !important; }
                 </div>
             </details>
         </div>
-        <div id="list-today" class="workspace-list"></div>
+        <div id="list-today" class="workspace-list"></div><div class="day-archive-link"><button type="button" id="toggle-archive-btn" class="workspace-button text-button" aria-controls="archive-tasks-view" aria-expanded="false">Archive</button></div><section class="day-connected"><h3>Connected sources</h3>        <div class="day-hub-source"><div><strong>Study · PharmAcademy</strong><small id="study-sync-status" role="status">Not connected</small></div><button type="button" id="study-sync-btn" class="workspace-button">Connect</button><a class="workspace-button" href="https://app.notion.com/p/408cbfe8780980a8bf6bfa45b8cd53e7" target="_blank" rel="noopener noreferrer" aria-label="Open PharmAcademy">↗</a></div><div id="study-sync-list" class="workspace-list" hidden></div><div class="day-hub-source"><div><strong>Reminders · MI3AD</strong><small id="reminder-sync-status" role="status">Not connected</small></div><button type="button" id="reminder-sync-btn" class="workspace-button">Refresh</button><a class="workspace-button" href="https://mi3ad.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open MI3AD">↗</a></div><div id="reminder-sync-list" class="workspace-list" hidden></div></section>
     </div>
-    <div id="archive-tasks-view" class="hidden">
+    <div id="archive-tasks-view" class="hidden"><button type="button" id="day-archive-back" class="workspace-button">Back to My Day</button>
         <div id="list-archive" class="workspace-list"></div>
     </div>
 </section>
@@ -1337,7 +1363,7 @@ body { background-color: var(--workspace-bg) !important; }
     <form id="task-edit-form" class="workspace-form">
         <h2 id="task-edit-heading">Edit task</h2>
         <label>Task name <input type="text" id="task-edit-name" required></label>
-        <label>Priority <select id="task-edit-priority"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+        <label>Priority <select id="task-edit-priority"><option value="high">Main task</option><option value="medium">Important</option><option value="low">Optional</option></select></label><label>Schedule <input type="date" id="task-edit-date" required></label><p id="day-edit-error" class="day-error" role="alert" hidden></p>
         <div class="task-settings-panel">
             <div class="task-option-field" data-task-time>
                 <label for="task-edit-due">Due time</label>
@@ -1501,6 +1527,7 @@ body { background-color: var(--workspace-bg) !important; }
     document.getElementById('modal-confirm').addEventListener('click', () => { if(confirmAction) confirmAction(); closeModal(); });
 
     const archiveButton = document.getElementById('toggle-archive-btn');
+    document.getElementById('day-archive-back').addEventListener('click',()=>archiveButton.click());
     archiveButton.addEventListener('click', () => {
         const archived = archiveButton.getAttribute('aria-expanded') !== 'true';
         archiveButton.setAttribute('aria-expanded', String(archived));
@@ -2331,7 +2358,7 @@ body { background-color: var(--workspace-bg) !important; }
             default: return 'medium';
         }
     };
-    const priorityLabel = (priority) => priority[0].toUpperCase() + priority.slice(1);
+    const priorityLabel = priority => ({high:'Main task',medium:'Important',low:'Optional'}[priority]||'Important');
     const setTaskPriority = (priority) => {
         taskPriorityField.value = priority;
         taskPriorityPicker.dataset.priority = priority;
@@ -2389,6 +2416,16 @@ body { background-color: var(--workspace-bg) !important; }
         taskFilter.value = 'all';
         taskFilters.open = false;
     };
+    const dayLimits={high:1,medium:3,low:5};
+    const nextDayKey=()=>{const d=localDateFromKey(getLocalTodayStr());d.setDate(d.getDate()+1);return dayKey(d);};
+    const hasDaySlot=(date,priority,except)=>todos.filter(t=>t!==except&&t.dateStr===date&&taskPriority(t)===priority).length<dayLimits[priority];
+    const addDialog=document.getElementById('day-add-dialog'),addSchedule=document.getElementById('day-task-schedule'),addDate=document.getElementById('day-task-date'),addError=document.getElementById('day-add-error'),editError=document.getElementById('day-edit-error');
+    const showDayError=(el,msg)=>{el.textContent=msg;el.hidden=!msg;};
+    addSchedule.addEventListener('change',()=>{document.getElementById('day-task-date-wrap').hidden=addSchedule.value!=='date';addDate.required=addSchedule.value==='date';showDayError(addError,'');});
+    document.getElementById('day-add-task').addEventListener('click',()=>{if(archiveButton.getAttribute('aria-expanded')==='true')archiveButton.click();addDate.min=getLocalTodayStr();addDate.value=getLocalTodayStr();addSchedule.value='today';addSchedule.dispatchEvent(new Event('change'));addDialog.showModal();document.getElementById('day-add-title').focus({preventScroll:true});});
+    document.getElementById('day-add-cancel').addEventListener('click',()=>addDialog.close());
+    let upcomingOpen=false;
+    document.getElementById('day-upcoming-toggle').addEventListener('click',()=>{if(archiveButton.getAttribute('aria-expanded')==='true')archiveButton.click();upcomingOpen=!upcomingOpen;document.getElementById('day-upcoming-toggle').setAttribute('aria-expanded',String(upcomingOpen));document.getElementById('day-upcoming-view').hidden=!upcomingOpen;renderTodos();});
     const saveTaskChanges = () => {
         saveToLocal();
         renderTodos();
@@ -2399,6 +2436,9 @@ body { background-color: var(--workspace-bg) !important; }
         const name = document.getElementById('task-input').value.trim();
         if (!name) return;
         const priority = taskPriorityField.value;
+        const date=addSchedule.value==='tomorrow'?nextDayKey():addSchedule.value==='date'?addDate.value:getLocalTodayStr();
+        if(!date||date<getLocalTodayStr()){showDayError(addError,'Choose today or a future date.');return;}
+        if(!hasDaySlot(date,priority)){showDayError(addError,'This priority is full for that day. Choose another priority or date.');return;}
         todos.unshift({
             id: crypto.randomUUID(),
             text: name,
@@ -2408,10 +2448,10 @@ body { background-color: var(--workspace-bg) !important; }
             focusBlocks: Number(taskForm.elements.focusSessions.value),
             completed: false,
             completedAt: null,
-            dateStr: getLocalTodayStr(),
+            dateStr: date,
             createdAt: Date.now(),
         });
-        taskForm.reset();
+        taskForm.reset();addDialog.close();showDayError(addError,'');
         updateTaskTime(taskDue);
         taskPriorityPicker.open = false;
         setTaskPriority('medium');
@@ -2434,6 +2474,7 @@ body { background-color: var(--workspace-bg) !important; }
         taskEditReturn = returnTo;
         editName.value = task.text;
         editPriority.value = taskPriority(task);
+        const field=document.getElementById('task-edit-date');field.value=task.dateStr||getLocalTodayStr();field.min=task.dateStr&&task.dateStr<getLocalTodayStr()?task.dateStr:getLocalTodayStr();showDayError(editError,'');
         editTime.value = task.dueTime || '';
         updateTaskTime(editTime);
         editFocus.value = String(Math.min(4, Math.max(0, Number(task.focusBlocks) || 0)));
@@ -2450,6 +2491,10 @@ body { background-color: var(--workspace-bg) !important; }
         const name = editName.value.trim();
         if (!name || !editingTask) return;
         const task = editingTask;
+        const newDate=document.getElementById('task-edit-date').value;
+        if(!newDate){showDayError(editError,'Choose a date.');return;}
+        if((newDate!==task.dateStr||editPriority.value!==taskPriority(task))&&!hasDaySlot(newDate,editPriority.value,task)){showDayError(editError,'This priority is full for that day.');return;}
+        task.dateStr=newDate;
         task.text = name;
         task.priority = editPriority.value;
         task.category = editPriority.value;
@@ -2488,7 +2533,8 @@ body { background-color: var(--workspace-bg) !important; }
             <details class="workspace-menu task-row-menu">
                 <summary class="workspace-button icon-button" aria-label="Options for ${escapeHtml(task.text)}">⋯</summary>
                 <div class="workspace-menu-content">
-                    <button type="button" class="workspace-button task-edit-button">Edit task</button>
+                    <button type="button" class="workspace-button task-edit-button">Edit / Reschedule</button>
+                    ${!task.completed?'<button type="button" class="workspace-button task-tomorrow-button">Move to tomorrow</button>':''}
                     ${focusBlocks ? '<button type="button" class="workspace-button task-focus-button">Start focus</button>' : ''}
                     <button type="button" class="workspace-button danger-button task-delete-button">Delete task</button>
                 </div>
@@ -2505,11 +2551,13 @@ body { background-color: var(--workspace-bg) !important; }
             menu.open = false;
             openTaskEditor(task, menu.querySelector('summary'));
         });
+        row.querySelector('.task-tomorrow-button')?.addEventListener('click',()=>{menu.open=false;const date=nextDayKey();if(!hasDaySlot(date,priority,task)){alert('Tomorrow is full for this priority. Choose another date or priority in Edit.');return;}task.dateStr=date;saveTaskChanges();});
         row.querySelector('.task-focus-button')?.addEventListener('click', () => {
             menu.open = false;
             startFocusForTask(task);
         });
         row.querySelector('.move-task-button')?.addEventListener('click', () => {
+            if(!hasDaySlot(getLocalTodayStr(),priority,task)){alert('Today is full for this priority. Choose another date or priority in Edit.');return;}
             task.dateStr = getLocalTodayStr();
             clearTaskFilters();
             refreshToday();
@@ -2556,10 +2604,18 @@ body { background-color: var(--workspace-bg) !important; }
         filtered.sort((a, b) => Number(!!a.completed) - Number(!!b.completed)
             || taskRanks[taskPriority(a)] - taskRanks[taskPriority(b)]
             || Number(b.createdAt || 0) - Number(a.createdAt || 0));
-        filtered.forEach(task => {
-            const overdue = isOverdue(task);
-            (overdue ? overdueList : todayList).appendChild(taskRow(task, overdue));
-        });
+        filtered.filter(isOverdue).forEach(task=>overdueList.appendChild(taskRow(task,true)));
+        for(const priority of ['high','medium','low']){
+            const section=document.createElement('section');section.className='day-priority-group';section.dataset.priority=priority;
+            const all=due.filter(t=>!isOverdue(t)&&taskPriority(t)===priority);
+            const heading=document.createElement('div');heading.className='day-priority-heading';heading.innerHTML='<span class="day-priority-number">'+dayLimits[priority]+'</span><strong>'+priorityLabel(priority)+'</strong><span class="day-priority-count">'+all.length+'/'+dayLimits[priority]+'</span>';section.append(heading);
+            filtered.filter(t=>!isOverdue(t)&&taskPriority(t)===priority).forEach(t=>section.append(taskRow(t,false)));
+            if(!all.length){const empty=document.createElement('p');empty.className='day-group-empty';empty.textContent='No tasks';section.append(empty);}
+            todayList.append(section);
+        }
+        const future=document.getElementById('day-upcoming-list');future.replaceChildren();
+        todos.filter(t=>t.dateStr>todayStr).sort((a,b)=>a.dateStr.localeCompare(b.dateStr)||taskRanks[taskPriority(a)]-taskRanks[taskPriority(b)]).forEach(t=>future.append(taskRow(t,false)));
+        if(!future.childElementCount)future.innerHTML='<p class="workspace-empty">No upcoming tasks.</p>';
         todos.filter(isArchivedTask).sort((a, b) => b.dateStr.localeCompare(a.dateStr)).forEach(task => archiveList.appendChild(taskRow(task, false, true)));
 
         if (!todayList.childElementCount) todayList.innerHTML = '<p class="workspace-empty">No tasks listed for today.</p>';
