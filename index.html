@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Enjaz — Your daily workspace</title><meta name="enjaz-build" content="filter12">
+    <title>Enjaz — Your daily workspace</title><meta name="enjaz-build" content="nofilter13">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="180x180" href="./pwa/apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230b1f33%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%2334d399%22%20stroke-width%3D%227%22%2F%3E%3Cpath%20d%3D%22m19%2032%209%209%2018-20%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
@@ -1330,19 +1330,6 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
             <h3 id="overdue-heading">Overdue</h3>
             <div id="list-overdue" class="workspace-list"></div>
         </section>
-        <div class="task-list-heading">
-            <h3 class="sr-only">Personal tasks</h3>
-            <details id="task-filters" class="workspace-menu" hidden>
-                <summary class="workspace-button text-button">Filter</summary>
-                <div class="workspace-menu-content">
-                    <input id="task-search" type="search" aria-label="Search tasks" placeholder="Search tasks">
-                    <select id="task-filter" aria-label="Filter tasks">
-                        <option value="all">All</option><option value="open">Open</option><option value="done">Done</option><option value="high">High priority</option>
-                    </select>
-                    <button id="complete-all-tasks" type="button" class="workspace-button">Complete all</button>
-                </div>
-            </details>
-        </div>
         <div id="list-today" class="workspace-list"></div>
     </div>
     <section id="day-upcoming-view" hidden><div class="day-subheading"><button type="button" id="day-upcoming-back" class="workspace-button day-icon" aria-label="Back to My Day"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2>Upcoming</h2><span id="day-upcoming-count"></span><button type="button" id="day-upcoming-add" class="workspace-button accent-button day-icon" aria-label="Add future task">+</button></div><div id="day-upcoming-list" class="workspace-list"></div></section><div id="archive-tasks-view" class="hidden"><div class="day-subheading"><button type="button" id="day-archive-back" class="workspace-button day-icon" aria-label="Back to My Day"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2>Archive</h2><span id="day-archive-count"></span></div>
@@ -2626,9 +2613,6 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     const taskPriorityChoices = taskPriorityPicker.querySelectorAll('[data-priority-choice]');
     const taskDetailsButton = document.getElementById('task-details-toggle');
     const taskDetailsPanel = document.getElementById('task-details-panel');
-    const taskFilters = document.getElementById('task-filters');
-    const taskSearch = document.getElementById('task-search');
-    const taskFilter = document.getElementById('task-filter');
     const taskRanks = { high: 0, medium: 1, low: 2 };
     const taskPriority = (task) => {
         const priority = task.priority ?? task.category;
@@ -2691,11 +2675,6 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         });
     });
 
-    const clearTaskFilters = () => {
-        taskSearch.value = '';
-        taskFilter.value = 'all';
-        taskFilters.open = false;
-    };
     const dayLimits={high:1,medium:3,low:5};
     const nextDayKey=()=>{const d=localDateFromKey(getLocalTodayStr());d.setDate(d.getDate()+1);return dayKey(d);};
     const hasDaySlot=(date,priority,except)=>todos.filter(t=>t!==except&&t.dateStr===date&&taskPriority(t)===priority).length<dayLimits[priority];
@@ -2739,7 +2718,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         taskPriorityPicker.open = false;
         setTaskPriority('medium');
         setDisclosure(taskDetailsButton, taskDetailsPanel, false);
-        clearTaskFilters();
+        
         refreshToday();
         saveTaskChanges();
     });
@@ -2842,7 +2821,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         row.querySelector('.move-task-button')?.addEventListener('click', () => {
             if(!hasDaySlot(getLocalTodayStr(),priority,task)){alert('Today is full for this priority. Choose another date or priority in Edit.');return;}
             task.dateStr = getLocalTodayStr();
-            clearTaskFilters();
+            
             refreshToday();
             saveTaskChanges();
         });
@@ -2873,20 +2852,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         const progress = document.getElementById('day-hub-bar'); progress.max = Math.max(1,due.length); progress.value = completed;
         document.getElementById('day-hub-open').textContent = remaining.length;
         document.getElementById('day-hub-late').textContent = remaining.filter(isOverdue).length;
-        const hasVisibleTasks = todos.some(task => !isArchivedTask(task) && (!task.dateStr || task.dateStr <= todayStr));
-        taskFilters.hidden = !hasVisibleTasks;
-        taskFilters.closest('.task-list-heading').hidden = !hasVisibleTasks;
-        if (!hasVisibleTasks) { taskFilters.open = false; taskSearch.value = ''; taskFilter.value = 'all'; }
-        const search = taskSearch.value.trim().toLowerCase();
-        const filter = taskFilter.value;
-        const filtered = todos.filter(task => {
-            if (isArchivedTask(task) || (task.dateStr && task.dateStr > todayStr)) return false;
-            if (search && !String(task.text).toLowerCase().includes(search)) return false;
-            if (filter === 'open') return !task.completed;
-            if (filter === 'done') return task.completed;
-            if (filter === 'high') return taskPriority(task) === 'high';
-            return true;
-        });
+        const filtered = todos.filter(task => !isArchivedTask(task) && (!task.dateStr || task.dateStr <= todayStr));
         filtered.sort((a, b) => Number(!!a.completed) - Number(!!b.completed)
             || taskRanks[taskPriority(a)] - taskRanks[taskPriority(b)]
             || Number(b.createdAt || 0) - Number(a.createdAt || 0));
@@ -2910,8 +2876,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         if (!todayList.childElementCount) todayList.innerHTML = '<p class="workspace-empty">No tasks listed for today.</p>';
         if (!archiveList.childElementCount) archiveList.innerHTML = '<p class="workspace-empty">No archived tasks.</p>';
         document.getElementById('overdue-tasks').hidden = !overdueList.childElementCount;
-        
-        document.getElementById('complete-all-tasks').disabled = !todos.some(task => task.dateStr === todayStr && !task.completed);
+
     };
 
     // ==== FOCUS LINKING ====
@@ -3221,18 +3186,6 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     document.getElementById('review-back').addEventListener('click',()=>reviewDialog.close());
     document.getElementById('review-finish').addEventListener('click',()=>{if(reviewDay!==getLocalTodayStr()){reviewError('A new day has started. Reopen the review.');return;}const m=reviewMetrics(),record={...m,original:[...reviewOriginal.values()],finishedAt:Date.now()};const next={...reviews,[reviewDay]:record};try{localStorage.setItem(REVIEW_KEY,JSON.stringify(next));reviews=next;}catch{reviewError('Could not save review on this device.');return;}updateReviewCard();renderDashboard();reviewDialog.close();});
     updateReviewCard();reviewHistory();document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateReviewCard();});
-    taskSearch.addEventListener('input', renderTodos);
-    taskFilter.addEventListener('change', renderTodos);
-    document.getElementById('complete-all-tasks').addEventListener('click', () => {
-        refreshToday();
-        const now = Date.now();
-        todos.filter(task => task.dateStr === todayStr && !task.completed).forEach(task => {
-            task.completed = true;
-            task.completedAt = now;
-        });
-        saveTaskChanges();
-    });
-
     const refreshToday = () => {
         const current = getLocalTodayStr();
         if (current === todayStr) return;
