@@ -1020,6 +1020,12 @@ body { background-color: var(--workspace-bg) !important; }
 #habit-settings-dialog{max-width:min(92vw,380px)}
 #habit-settings-dialog .habit-goal-fields{padding:0}
 #habit-settings-dialog .workspace-actions{justify-content:flex-end;width:100%}
+</style><style>
+#habit-order-list .habit-edit-name strong{color:#f8fafc}
+#habit-order-list .compact-habit-edit:last-child{border-bottom:0}
+#habit-edit-view .habit-day-summary .workspace-button,#habit-settings-dialog .workspace-actions .workspace-button{min-height:34px!important;padding:6px 11px!important;font-size:12px!important;border-radius:9px}
+#habit-settings-dialog{position:fixed!important;inset:0!important;margin:auto!important;width:min(90vw,380px)!important;max-height:calc(100dvh - 32px);overflow:auto}
+#habit-settings-title:focus{outline:none}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -1326,7 +1332,7 @@ body { background-color: var(--workspace-bg) !important; }
 <div id="mini-focus" hidden><span id="mini-focus-time">25:00</span><button type="button" id="mini-focus-toggle">Start</button><button type="button" id="mini-focus-open" aria-label="Show focus timer">↗</button></div>
 
 <dialog id="habit-settings-dialog" class="task-edit-dialog" aria-labelledby="habit-settings-title">
-<form id="habit-settings-form" class="workspace-form"><h2 id="habit-settings-title">Edit habit</h2><label>Habit name<input id="habit-settings-name" required maxlength="100"></label><div id="habit-settings-goal" class="habit-goal-fields"></div><div class="workspace-actions"><button type="button" id="habit-settings-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button">Save</button></div></form></dialog>
+<form id="habit-settings-form" class="workspace-form"><h2 id="habit-settings-title" tabindex="-1" autofocus>Edit habit</h2><label>Habit name<input id="habit-settings-name" required maxlength="100"></label><div id="habit-settings-goal" class="habit-goal-fields"></div><div class="workspace-actions"><button type="button" id="habit-settings-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button">Save</button></div></form></dialog>
 <dialog id="task-edit-dialog" class="task-edit-dialog" aria-labelledby="task-edit-heading">
     <form id="task-edit-form" class="workspace-form">
         <h2 id="task-edit-heading">Edit task</h2>
@@ -1978,6 +1984,7 @@ body { background-color: var(--workspace-bg) !important; }
         habitSettingsName.value=data.title;
         readHabitSettings=goalFields(document.getElementById('habit-settings-goal'),data);
         habitSettingsDialog.showModal();
+        document.getElementById("habit-settings-title").focus({preventScroll:true});
     };
     document.getElementById('habit-settings-cancel').addEventListener('click',()=>habitSettingsDialog.close());
     habitSettingsDialog.addEventListener('click',e=>{if(e.target!==habitSettingsDialog)return;const r=habitSettingsDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)habitSettingsDialog.close();});
