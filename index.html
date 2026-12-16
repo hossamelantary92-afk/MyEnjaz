@@ -956,6 +956,15 @@ body { background-color: var(--workspace-bg) !important; }
     .workspace-heading > .workspace-actions .accent-button { padding-inline: 8px; }
 }
 </style>
+<style>
+.day-hub{padding:14px;border:1px solid var(--workspace-line);border-radius:14px;background:var(--workspace-control);margin:0 0 14px}
+.day-hub-top,.day-hub-stats,.day-hub-source{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.day-hub-top{font-size:13px;color:var(--workspace-muted)}.day-hub-top strong{color:var(--workspace-accent);font-variant-numeric:tabular-nums}
+.day-hub progress{display:block;width:100%;height:7px;margin:11px 0 13px;border:0;border-radius:9px;overflow:hidden;appearance:none;accent-color:var(--workspace-accent)}
+.day-hub progress::-webkit-progress-bar{background:#263e50;border-radius:9px}.day-hub progress::-webkit-progress-value{background:var(--workspace-accent);border-radius:9px}
+.day-hub-stats{font-size:11px;color:var(--workspace-muted);flex-wrap:wrap}.day-hub-stats strong{color:var(--workspace-text);font-size:14px}
+.day-hub-source{padding:12px 0 15px;margin-bottom:12px;border-bottom:1px solid var(--workspace-line)}.day-hub-source strong{font-size:14px;color:var(--workspace-text)}.day-hub-source small{display:block;font-size:11px;color:var(--workspace-muted);margin-top:4px}.day-hub-source a{flex-shrink:0;text-decoration:none}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
@@ -979,13 +988,15 @@ body { background-color: var(--workspace-bg) !important; }
 <section id="tasks-section" class="card workspace-panel">
     <div class="workspace-heading">
         <div class="workspace-title">
-            <h2>Tasks</h2>
+            <h2>My Day</h2>
             <time id="tasks-date-display"></time>
         </div>
         <button type="button" id="toggle-archive-btn" class="workspace-button" aria-controls="archive-tasks-view" aria-expanded="false">Archive</button>
     </div>
 
     <div id="active-tasks-view">
+        <div class="day-hub" aria-label="Daily task progress"><div class="day-hub-top"><span>Daily progress</span><strong id="day-hub-progress" aria-live="polite">0 / 0</strong></div><progress id="day-hub-bar" value="0" max="1" aria-label="Task completion"></progress><div class="day-hub-stats"><span><strong id="day-hub-open">0</strong> Remaining</span><span><strong id="day-hub-high">0</strong> High priority</span><span><strong id="day-hub-late">0</strong> Overdue</span></div></div>
+        <div class="day-hub-source"><div><strong>Study · PharmAcademy</strong><small>Open your study schedule in Notion</small></div><a class="workspace-button" href="https://app.notion.com/p/408cbfe8780980a8bf6bfa45b8cd53e7" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
         <form id="add-task-form">
             <div class="task-entry">
                 <input type="text" id="task-input" required placeholder="Add a task" aria-label="Task name">
@@ -1037,7 +1048,7 @@ body { background-color: var(--workspace-bg) !important; }
             <div id="list-overdue" class="workspace-list"></div>
         </section>
         <div class="task-list-heading">
-            <h3>Today</h3>
+            <h3>Personal tasks</h3>
             <details id="task-filters" class="workspace-menu" hidden>
                 <summary class="workspace-button text-button">Filter</summary>
                 <div class="workspace-menu-content">
@@ -2445,10 +2456,18 @@ body { background-color: var(--workspace-bg) !important; }
         overdueList.replaceChildren();
         archiveList.replaceChildren();
 
+        const due = todos.filter(t => !t.dateStr || t.dateStr === todayStr || isOverdue(t));
+        const completed = due.filter(t => t.completed).length;
+        const remaining = due.filter(t => !t.completed);
+        document.getElementById('day-hub-progress').textContent = `${completed} / ${due.length}`;
+        const progress = document.getElementById('day-hub-bar'); progress.max = Math.max(1,due.length); progress.value = completed;
+        document.getElementById('day-hub-open').textContent = remaining.length;
+        document.getElementById('day-hub-high').textContent = remaining.filter(t => taskPriority(t) === 'high').length;
+        document.getElementById('day-hub-late').textContent = remaining.filter(isOverdue).length;
         const search = taskSearch.value.trim().toLowerCase();
         const filter = taskFilter.value;
         const filtered = todos.filter(task => {
-            if (isArchivedTask(task)) return false;
+            if (isArchivedTask(task) || (task.dateStr && task.dateStr > todayStr)) return false;
             if (search && !String(task.text).toLowerCase().includes(search)) return false;
             if (filter === 'open') return !task.completed;
             if (filter === 'done') return task.completed;
@@ -2646,7 +2665,7 @@ body { background-color: var(--workspace-bg) !important; }
         const priorityRank = { high:0, medium:1, low:2 };
         const openTasks = todos.filter(t => !t.completed && Number(t.focusBlocks || 0) > 0 && (!t.dateStr || t.dateStr === today || t.dateStr < today))
             .sort((a,b) => (priorityRank[taskPriority(a)]-priorityRank[taskPriority(b)]) || ((a.dueTime||'99:99').localeCompare(b.dueTime||'99:99')));
-        const incompleteHabits = habits.filter(h => !(h.completedDates||[]).includes(today));
+        const incompleteHabits = []; // Habits remain independent of the daily focus queue.
         const lessonItems=[];
         courses.forEach(c => (c.lessons||[]).forEach(l => {
             const remaining=Math.max(0,(Number(l.duration)||0)-(Number(l.progress)||0));
@@ -2667,7 +2686,7 @@ body { background-color: var(--workspace-bg) !important; }
         document.getElementById('plan-block-count').textContent=plan.items.length;
         document.getElementById('plan-focus-minutes').textContent=`${plan.items.reduce((s,x)=>s+(Number(x.minutes)||0),0)}m`;
         document.getElementById('plan-next').textContent=plan.items[0]?.title || 'Nothing queued';
-        if(!plan.items.length){ el.innerHTML='<div class="text-sm text-dark-500 text-center py-4">You are clear. Add a task, habit, or lesson and regenerate the plan.</div>'; }
+        if(!plan.items.length){ el.innerHTML='<div class="text-sm text-dark-500 text-center py-4">You are clear. Add a task or lesson and regenerate the plan.</div>'; }
         else el.innerHTML=plan.items.map((x,i)=>`<div class="plan-item flex items-center gap-3 bg-dark-900/60 border border-dark-700 rounded-xl p-3" data-plan-index="${i}"><span class="plan-number">${i+1}</span><div class="min-w-0 flex-1"><div class="text-sm font-bold text-white truncate">${x.title}</div><div class="text-[10px] text-dark-500 uppercase mt-1">${x.kind} · ${x.minutes}m · ${x.meta}</div></div><button class="plan-start-btn bg-dark-800 border border-dark-600 text-brand-primary font-bold px-3 py-1.5 rounded-lg text-[10px] hover:border-brand-primary">Start</button></div>`).join('');
         el.querySelectorAll('.plan-start-btn').forEach(btn=>btn.addEventListener('click',()=>{ const item=plan.items[Number(btn.closest('.plan-item').dataset.planIndex)]; startFocusForTask({text:item.title,focusBlocks:Math.max(1,Math.ceil(item.minutes/config.work))}); }));
         if(state.enabled && 'Notification' in window && Notification.permission==='granted') { alert.classList.add('hidden'); } else { alert.classList.remove('hidden'); alert.textContent='Tip: enable browser notifications so the dashboard can remind you when it is time to start the next focus block.'; }
