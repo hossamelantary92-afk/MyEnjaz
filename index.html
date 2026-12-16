@@ -1132,6 +1132,8 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
 #day-add-dialog .quick-field-label{color:var(--workspace-muted);font-size:12px;font-weight:600;margin-bottom:5px}
 #day-add-dialog #task-details-toggle{justify-self:end;min-height:32px;font-size:12px}
 @media(max-width:767px){#day-add-dialog{inset:auto 0 0!important;margin:0 auto!important;width:100%!important;max-width:560px!important;max-height:calc(100dvh - env(safe-area-inset-top) - 12px)!important;border-radius:22px 22px 0 0!important;padding:18px 16px calc(18px + env(safe-area-inset-bottom))!important}#day-add-dialog::before{content:'';display:block;width:36px;height:4px;border-radius:4px;background:var(--workspace-muted);opacity:.55;margin:0 auto 14px}#day-add-dialog .day-form-actions button{flex:1}}
+</style><style>
+.focus-choice{width:min(100%,380px);display:grid;gap:7px;margin:0 auto 20px;color:var(--workspace-muted);font-size:13px}.focus-choice select{background:var(--workspace-control);border:1px solid var(--workspace-line);color:var(--workspace-text);border-radius:12px;padding:12px;font-size:16px;width:100%}.focus-choice span:empty{display:none}#focus-end{border:1px solid var(--workspace-line);border-radius:12px;padding:10px 16px}#focus-minimize{display:none}#pomo-section.focus-screen{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;z-index:1000!important;overflow:auto!important;background:#081728!important;border-radius:0!important;padding:calc(16px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom))!important}#pomo-section.focus-screen>.pomo-quick{display:none!important}#pomo-section.focus-screen #pomo-expanded{display:flex!important;flex-direction:column;min-height:100%;width:min(100%,480px);margin:0 auto}#pomo-section.focus-screen #focus-minimize{display:inline-flex;align-items:center;justify-content:center}#pomo-section.focus-screen .ring-container{width:min(64vw,260px);height:min(64vw,260px)}#pomo-section.focus-screen .pomo-actions{flex-wrap:wrap;justify-content:center}#pomo-section.focus-screen #pomo-ring{stroke:var(--workspace-accent)}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -1238,7 +1240,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
                     <svg class="enjaz-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                     Pomodoro
                 </h2>
-                <div class="pomo-header-actions">
+                <div class="pomo-header-actions"><button type="button" id="focus-minimize" class="pomo-icon-btn" aria-label="Minimize focus" title="Minimize">−</button>
                     <button id="pomo-bg-btn" title="Choose background" aria-label="Choose background" class="pomo-icon-btn">▧</button>
                     <button id="pomo-settings-btn" title="Timer settings" aria-label="Timer settings" class="pomo-icon-btn">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
@@ -1282,7 +1284,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
                     <button id="pomo-save-settings" class="mx-6 mt-2 bg-brand-primary text-dark-900 font-bold py-2 rounded hover:bg-indigo-400 transition shadow">Save</button>
                 </div>
 
-                <p id="pomo-mode-text" class="text-brand-primary font-bold text-sm mb-1 uppercase tracking-wider">Work Session</p>
+                <div class="focus-choice"><label for="focus-task-select">Focus on</label><select id="focus-task-select" aria-label="Choose focus task"><option value="">Free Focus</option></select><span id="focus-task-progress"></span></div><p id="pomo-mode-text" class="text-brand-primary font-bold text-sm mb-1 uppercase tracking-wider">Work Session</p>
                 <p id="pomo-cycle-text" class="text-dark-500 text-xs mb-4 font-medium">Cycle: 1/4</p>
 
                 <div class="ring-container mb-6">
@@ -1297,7 +1299,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
 
                 <div class="pomo-actions">
                     <button id="pomo-start-btn" class="pomo-action start bg-brand-primary text-dark-900 shadow-lg hover:opacity-90">Start</button>
-                    <button id="pomo-skip-btn" class="pomo-action skip bg-dark-700 hover:bg-dark-600 text-white border border-dark-600">Skip</button>
+                    <button type="button" id="focus-end" class="pomo-action skip">End</button><button id="pomo-skip-btn" class="pomo-action skip bg-dark-700 hover:bg-dark-600 text-white border border-dark-600">Skip</button>
                 </div>
             </div>
             </div>
@@ -1714,6 +1716,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
     let currentTotalTime = 0;
     let pomoEndAt = null;
     let pomoLastSavedSecond = -1;
+    let focusTaskId="",focusTaskTitle="",focusSessionId="";
 
     const pomoDisplay = document.getElementById('pomo-display');
     const pomoRing = document.getElementById('pomo-ring');
@@ -1724,11 +1727,17 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
     const pomoQuickToggle = document.getElementById('pomo-quick-toggle');
     const pomoQuickTime = document.getElementById('pomo-quick-time');
     const pomoQuickMore = document.getElementById('pomo-quick-more');
-    pomoQuickToggle.addEventListener('click', () => pomoStartBtn.click());
+    const focusSelect=document.getElementById('focus-task-select'),focusProgress=document.getElementById('focus-task-progress'),focusSection=document.getElementById('pomo-section');
+    const refreshFocusChoice=()=>{const options=todos.filter(t=>!t.completed&&t.dateStr<=getLocalTodayStr());focusSelect.replaceChildren(new Option('Free Focus',''));for(const t of options)focusSelect.add(new Option(t.text,String(t.id)));if(focusTaskId&&!options.some(t=>String(t.id)===focusTaskId))focusSelect.add(new Option(focusTaskTitle||'Linked task',focusTaskId));focusSelect.value=focusTaskId;const task=todos.find(t=>String(t.id)===focusTaskId);focusProgress.textContent=task?((Number(task.focusCompleted)||0)+' sessions'+(task.focusBlocks?' / '+task.focusBlocks:'')):'';};
+    const chooseFocus=(id='',title='')=>{focusTaskId=String(id||'');focusTaskTitle=title;refreshFocusChoice();savePomoState();};
+    const showFocus=()=>{refreshFocusChoice();focusSection.classList.add('pomo-expanded','focus-screen');pomoQuickMore.setAttribute('aria-expanded','true');};
+    const hideFocus=()=>{focusSection.classList.remove('focus-screen','pomo-expanded');pomoQuickMore.setAttribute('aria-expanded','false');};
+    focusSelect.addEventListener('change',()=>chooseFocus(focusSelect.value,focusSelect.selectedOptions[0]?.textContent||''));
+    document.getElementById('focus-minimize').addEventListener('click',hideFocus);
+    document.getElementById('focus-end').addEventListener('click',()=>{if((isPomoRunning||pomoTimeLeft<currentTotalTime)&&!confirm('End this session?'))return;currentCycle=1;focusSessionId='';chooseFocus();resetPomoState('work');});
+    pomoQuickToggle.addEventListener('click',()=>{if(!isPomoRunning&&pomoTimeLeft===currentTotalTime&&pomoState==='work')chooseFocus();pomoStartBtn.click();});
     pomoQuickMore.addEventListener('click', () => {
-        const expanded = pomoQuickMore.getAttribute('aria-expanded') !== 'true';
-        pomoQuickMore.setAttribute('aria-expanded', String(expanded));
-        document.getElementById('pomo-section').classList.toggle('pomo-expanded', expanded);
+        if(focusSection.classList.contains('focus-screen'))hideFocus();else showFocus();
     });
     const POMO_KEY = 'productivityDashPomoConfig';
     const POMO_STATE_KEY = 'productivityDashPomoState';
@@ -1756,6 +1765,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
     const savePomoState = () => {
         try {
             localStorage.setItem(POMO_STATE_KEY, JSON.stringify({
+                focusTaskId,focusTaskTitle,focusSessionId,
                 state: pomoState,
                 cycle: currentCycle,
                 timeLeft: Math.max(0, Math.ceil(pomoTimeLeft)),
@@ -1771,6 +1781,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
         if (!pomoStartBtn) return;
         pomoStartBtn.textContent = running ? 'Pause' : (pomoTimeLeft < currentTotalTime ? 'Resume' : 'Start');
         pomoQuickToggle.textContent = pomoStartBtn.textContent;
+        focusSelect.disabled=running||pomoTimeLeft<currentTotalTime||pomoState!=='work';
         pomoStartBtn.className = running
             ? 'w-28 sm:w-32 bg-brand-warning text-dark-900 font-bold py-2.5 rounded-xl transition shadow-lg hover:opacity-90'
             : 'w-28 sm:w-32 bg-brand-primary text-dark-900 font-bold py-2.5 rounded-xl transition shadow-lg hover:opacity-90';
@@ -1861,7 +1872,9 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
         pomoAudioCuePlayed = false;
 
         if (finishedState === 'work') {
-            recordFocusSession(config.work);
+            if(!focusSessionId)focusSessionId=crypto.randomUUID();
+            if(!(pomoStats.completedIds||[]).includes(focusSessionId)){pomoStats.completedIds=[...(pomoStats.completedIds||[]),focusSessionId].slice(-2000);recordFocusSession(Math.round(currentTotalTime/60));const task=todos.find(t=>String(t.id)===focusTaskId);if(task){task.focusCompleted=(Number(task.focusCompleted)||0)+1;saveToLocal();}refreshFocusChoice();}
+            focusSessionId='';
             try { renderDashboard(); } catch (e) {}
         }
         sendProductivityNotification(
@@ -1879,6 +1892,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
         }
 
         pomoState = nextState;
+        if(nextState==='work')focusSessionId=crypto.randomUUID();
         setPomoModeUI(nextState);
         pomoTimeLeft = currentTotalTime;
         pomoEndAt = Date.now() + currentTotalTime * 1000;
@@ -1983,6 +1997,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
             return;
         }
         if (pomoTimeLeft <= 0 || !Number.isFinite(pomoTimeLeft)) pomoTimeLeft = currentTotalTime;
+        if(pomoState==='work'&&!focusSessionId)focusSessionId=crypto.randomUUID();
         isPomoRunning = true;
         pomoAudioCuePlayed = false;
         pomoEndAt = Date.now() + Math.max(1, pomoTimeLeft) * 1000;
@@ -2006,6 +2021,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
         const saved = JSON.parse(localStorage.getItem(POMO_STATE_KEY) || 'null');
         if (saved && ['work','shortBreak','longBreak'].includes(saved.state)) {
             pomoState = saved.state;
+            focusTaskId=String(saved.focusTaskId||'');focusTaskTitle=String(saved.focusTaskTitle||'');focusSessionId=String(saved.focusSessionId||'');refreshFocusChoice();
             currentCycle = Math.min(config.maxCycles, Math.max(1, Number(saved.cycle) || 1));
             setPomoModeUI(pomoState);
             currentTotalTime = Number(saved.total) > 0 ? Number(saved.total) : currentTotalTime;
@@ -2730,12 +2746,13 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
     // ==== FOCUS LINKING ====
     const startFocusForTask = (task) => {
         if(daySubview!=='main')showDaySubview('main',false);
-        window.activeFocusTask = task;
+        if((isPomoRunning||pomoTimeLeft<currentTotalTime)&&!confirm('Replace the current focus session?'))return;
+        focusSessionId='';chooseFocus(task.id||'external:'+task.text,task.text||'');
         if (window.matchMedia('(max-width: 640px)').matches && document.body.dataset.panel !== 'today') {
             document.querySelector('.mobile-nav [data-panel="today"]').click();
         }
         pomoState = 'work'; currentCycle = 1; resetPomoState('work');
-        document.getElementById('pomo-mode-text').textContent = task.text ? `Focus: ${task.text}` : 'Work Session';
+        showFocus();
         document.getElementById('pomo-start-btn').click();
         document.getElementById('pomo-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
@@ -3029,7 +3046,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
     renderTodos();
     renderCourses();
     renderHabits();
-    renderDashboard();
+    renderDashboard();refreshFocusChoice();
 
 </script>
 
@@ -3042,10 +3059,10 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
  const selectPanel=(name)=>{positions[document.body.dataset.panel]=window.scrollY;document.body.dataset.panel=name;document.querySelectorAll('.mobile-nav button[data-panel]').forEach(b=>{if(b.dataset.panel===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});window.scrollTo({top:positions[name]||0,behavior:'instant'});};
  document.querySelectorAll('.mobile-nav button[data-panel]').forEach(b=>b.addEventListener('click',()=>selectPanel(b.dataset.panel)));
  const timer=document.getElementById('pomo-display'),start=document.getElementById('pomo-start-btn'),mini=document.getElementById('mini-focus');let visible=true;
- const sync=()=>{document.getElementById('mini-focus-time').textContent=timer.textContent;document.getElementById('mini-focus-toggle').textContent=start.textContent;mini.hidden=visible||!/pause/i.test(start.textContent)||!matchMedia('(max-width:640px)').matches;};
+ const sync=()=>{document.getElementById('mini-focus-time').textContent=timer.textContent;document.getElementById('mini-focus-toggle').textContent=start.textContent;mini.hidden=visible||!/pause|resume/i.test(start.textContent)||!matchMedia('(max-width:640px)').matches;};
  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();}).observe(document.getElementById('pomo-section'));
  new MutationObserver(sync).observe(document.getElementById('pomo-section'),{subtree:true,childList:true,characterData:true});
- document.getElementById('mini-focus-toggle').addEventListener('click',()=>start.click());document.getElementById('mini-focus-open').addEventListener('click',()=>{selectPanel('today');document.getElementById('pomo-section').scrollIntoView({behavior:'smooth',block:'center'});});
+ document.getElementById('mini-focus-toggle').addEventListener('click',()=>start.click());document.getElementById('mini-focus-open').addEventListener('click',()=>{selectPanel('today');document.getElementById('pomo-quick-more').click();});
 })();
 </script>
 <script>
