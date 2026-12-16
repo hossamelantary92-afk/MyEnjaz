@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Enjaz — Your daily workspace</title><meta name="enjaz-build" content="nofilter13">
+    <title>Enjaz — Your daily workspace</title><meta name="enjaz-build" content="cloud-preview1">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="180x180" href="./pwa/apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230b1f33%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%2334d399%22%20stroke-width%3D%227%22%2F%3E%3Cpath%20d%3D%22m19%2032%209%209%2018-20%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
@@ -1292,6 +1292,13 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
  #enjaz-nav-dock .mobile-nav{position:relative!important;inset:auto!important;width:100%!important;margin:0!important;backdrop-filter:none!important;box-shadow:none!important}
  body{padding-bottom:calc(106px + env(safe-area-inset-bottom))!important}
 }
+#enjaz-signature #cloud-account-btn{width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important;background:#173c48!important;border:1px solid #315461!important;display:grid;place-items:center;flex:0 0 38px}
+#cloud-account-btn svg{width:20px;height:20px}
+#cloud-account-dialog{width:min(92vw,380px);max-height:calc(100dvh - 32px);overflow:auto}
+#cloud-account-dialog [hidden]{display:none!important}
+#cloud-account-dialog p,#cloud-account-dialog small{font-size:13px;color:var(--workspace-muted);overflow-wrap:anywhere}
+#cloud-account-dialog label{display:grid;gap:5px}
+#cloud-account-dialog #cloud-conflict{padding:10px;border:1px solid #b99b58;border-radius:12px}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -1303,6 +1310,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         <button type="button" id="enable-notify-top" class="workspace-button icon-button" aria-label="Enable notifications" title="Enable notifications">
             <svg class="enjaz-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
         </button>
+        <button type="button" id="cloud-account-btn" class="workspace-button" aria-label="Cloud account" title="Cloud account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button>
         <span id="connection-status" class="local-status" role="img" aria-label="Data stored on this device" title="Data stored on this device">
             <span id="status-dot" aria-hidden="true"></span>
         </span>
@@ -1633,6 +1641,11 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     </form>
 </dialog>
 
+<dialog id="cloud-account-dialog" class="task-edit-dialog" aria-labelledby="cloud-title">
+<div class="workspace-form"><h2 id="cloud-title">Cloud Sync</h2><p id="cloud-message" role="status" aria-live="polite">Connecting…</p>
+<form id="cloud-login-form" class="workspace-form"><label>Email<input id="cloud-email" type="email" autocomplete="username" required></label><label>Password<input id="cloud-password" type="password" autocomplete="current-password" required></label><button class="workspace-button accent-button" type="submit">Sign in</button></form>
+<div id="cloud-signed-in" class="workspace-form" hidden><p id="cloud-email-display"></p><button id="cloud-sync-now" class="workspace-button accent-button" type="button">Sync now</button><div id="cloud-conflict" class="workspace-form" hidden><p>Choose a copy only after checking which contains your latest records.</p><button id="cloud-use-remote" class="workspace-button" type="button">Use cloud copy</button><button id="cloud-use-device" class="workspace-button" type="button">Keep this device</button></div><button id="cloud-sign-out" class="workspace-button" type="button">Sign out</button><small>Local records remain on this device after signing out.</small></div>
+<button id="cloud-close" class="workspace-button" type="button">Close</button></div></dialog>
 <!-- Delete Confirmation Modal -->
 <div id="custom-modal" class="fixed inset-0 bg-dark-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
     <div class="bg-dark-800 border border-dark-700 rounded-2xl p-6 shadow-2xl max-w-sm w-full mx-4 transform scale-95 transition-transform duration-300" id="modal-content">
@@ -3273,5 +3286,6 @@ dom('agenda-hide-empty').addEventListener('change',e=>{prefs.hideEmpty=e.target.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});sync();
 })();
 </script>
+<script type="module" src="./cloud-sync.js"></script>
 </body>
 </html>
