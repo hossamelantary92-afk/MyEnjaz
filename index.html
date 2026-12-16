@@ -1237,7 +1237,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 .enjaz-header #connection-status{width:12px!important;height:24px!important;margin:0!important;padding:0!important}
 @media(max-width:640px){.enjaz-header{width:calc(100% + 24px)!important;max-width:none!important;margin: -12px -12px 0!important;padding:calc(10px + env(safe-area-inset-top)) 14px 10px!important;border:0;border-bottom:1px solid #30716c;border-radius:0;min-height:0!important;top:0}.enjaz-header .enjaz-brand-mark{width:46px;height:46px;flex-basis:46px}.enjaz-header .signature-wordmark h1{font-size:29px!important}.enjaz-header .brand-caption{font-size:10px!important}}
 @media(max-width:640px){body>.enjaz-main{padding-top:0!important}.enjaz-header{border-bottom-color:#397c78!important}}
-@media(max-width:640px){body[data-panel="today"] #tasks-section:not(.dashboard-fullscreen){margin-top:14px!important}body:not([data-panel="today"]) .enjaz-header{margin-bottom:14px!important}}
+@media(max-width:640px){body>.enjaz-header{margin-bottom:0!important}} @media(min-width:641px){#enjaz-header-spacer{display:none!important}}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -1254,7 +1254,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         </span>
     </div>
 </header>
-
+<div id="enjaz-header-spacer" aria-hidden="true" style="height:14px!important;min-height:14px!important;flex:0 0 14px!important;pointer-events:none"></div>
 <main class="enjaz-main max-w-7xl mx-auto">
 <div class="enjaz-workspace">
 <div class="enjaz-column enjaz-primary-column">
