@@ -1114,6 +1114,11 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
 .day-subheading span{font-size:12px;color:var(--workspace-muted)}
 .day-date-group{padding:9px 0;border-top:1px solid var(--workspace-line)}
 .day-date-group h3{font-size:13px;font-weight:700;color:var(--workspace-accent);margin-bottom:5px}
+</style><style>
+#tasks-section .day-subheading{margin-bottom:5px!important;gap:8px}
+#day-upcoming-list>.workspace-empty,#list-archive>.workspace-empty{margin:0!important;padding:8px 0!important}
+#tasks-section #day-upcoming-add{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;font-size:21px!important}
+#day-upcoming-back svg,#day-archive-back svg{width:18px;height:18px}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -1167,7 +1172,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
         </div>
         <div id="list-today" class="workspace-list"></div>
     </div>
-    <section id="day-upcoming-view" hidden><div class="day-subheading"><button type="button" id="day-upcoming-back" class="workspace-button day-icon" aria-label="Back to My Day">‹</button><h2>Upcoming</h2><span id="day-upcoming-count"></span><button type="button" id="day-upcoming-add" class="workspace-button accent-button day-icon" aria-label="Add future task">+</button></div><div id="day-upcoming-list" class="workspace-list"></div></section><div id="archive-tasks-view" class="hidden"><div class="day-subheading"><button type="button" id="day-archive-back" class="workspace-button day-icon" aria-label="Back to My Day">‹</button><h2>Archive</h2><span id="day-archive-count"></span></div>
+    <section id="day-upcoming-view" hidden><div class="day-subheading"><button type="button" id="day-upcoming-back" class="workspace-button day-icon" aria-label="Back to My Day"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2>Upcoming</h2><span id="day-upcoming-count"></span><button type="button" id="day-upcoming-add" class="workspace-button accent-button day-icon" aria-label="Add future task">+</button></div><div id="day-upcoming-list" class="workspace-list"></div></section><div id="archive-tasks-view" class="hidden"><div class="day-subheading"><button type="button" id="day-archive-back" class="workspace-button day-icon" aria-label="Back to My Day"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h2>Archive</h2><span id="day-archive-count"></span></div>
         <div id="list-archive" class="workspace-list"></div>
     </div>
     </section>
