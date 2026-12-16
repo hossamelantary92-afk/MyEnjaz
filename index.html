@@ -1193,6 +1193,11 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 #daily-review-dialog .review-metrics{margin-bottom:16px}
 .review-empty{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid var(--workspace-line);border-radius:12px;background:#10283b;color:var(--workspace-muted);font-size:14px}
 .review-empty svg{width:22px;height:22px;color:var(--workspace-accent);flex-shrink:0}
+</style><style>
+#insights-panel [hidden]{display:none!important}.insights-week-navigation{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px}.insights-week-navigation p{font-weight:650;margin:0}.insights-week-navigation button{width:38px;height:38px;font-size:22px}.insights-week-navigation button:disabled{opacity:.35}
+#weekly-performance{padding:14px;margin-bottom:10px;border:1px solid var(--workspace-line);background:var(--workspace-control);border-radius:14px}.weekly-score-row{display:flex;align-items:center;gap:18px;margin-top:12px}.weekly-score-row>div:last-child{flex:1;min-width:0}.weekly-score-row p{font-size:12px;color:var(--workspace-muted);margin:6px 0 0}.weekly-score-row strong{font-size:16px}.weekly-score-row strong[data-trend=up]{color:var(--workspace-accent)}.weekly-score-row strong[data-trend=down]{color:#fbbf24}
+#weekly-score-ring{width:100px;height:100px;flex-shrink:0;padding:5px;border-radius:50%;background:conic-gradient(var(--workspace-accent) var(--week-pct,0%),#294455 0)}#weekly-score-ring>div{height:100%;border-radius:50%;display:grid;place-items:center;background:#102538}#weekly-score-ring strong{font-size:28px;color:var(--workspace-text)}
+#weekly-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.weekly-habit-row{padding:10px 0;border-bottom:1px solid var(--workspace-line)}.weekly-habit-row>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:7px}.weekly-habit-row span{color:var(--workspace-muted)}.weekly-habit-track{height:6px;border-radius:10px;background:#294455;overflow:hidden}.weekly-habit-track i{display:block;height:100%;background:var(--workspace-accent);border-radius:10px}.insights-week-day[data-future=true]{opacity:.4}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -1425,26 +1430,26 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
             <button type="button" data-insights-period="monthly" aria-pressed="false">Monthly</button>
         </div>
         <div class="insights-date-row">
-            <p id="insights-week-range"></p>
+            <div id="insights-week-navigation" class="insights-week-navigation"><button type="button" id="insight-prev-week" class="workspace-button" aria-label="Previous week">‹</button><p id="insights-week-range"></p><button type="button" id="insight-next-week" class="workspace-button" aria-label="Next week">›</button></div>
             <label id="insights-month-control" hidden>Month <select id="calendar-month-select"></select></label>
         </div>
-        <div class="insights-stats" aria-label="Totals for the selected period">
+        <section id="weekly-performance" class="insights-detail weekly-performance"><h3>Weekly performance</h3><div class="weekly-score-row"><div id="weekly-score-ring"><div><strong id="weekly-score">—</strong></div></div><div><strong id="weekly-comparison">No comparison yet</strong><p id="weekly-score-caption"></p></div></div></section><div id="weekly-metrics" class="insights-stats"><div><span>Tasks</span><strong id="weekly-task-count">0/0</strong></div><div><span>Habit goals</span><strong id="weekly-habit-count">0/0</strong></div><div><span>Focus time</span><strong id="weekly-focus-time">0m</strong></div><div><span>Daily reviews</span><strong id="weekly-review-count">0/0</strong></div></div><div id="monthly-metrics" class="insights-stats" aria-label="Totals for the selected period">
             <div><span>Tasks completed</span><strong id="insight-completion">0</strong></div>
             <div><span>Habit check-ins</span><strong id="insight-habits">0</strong></div>
             <div><span>Focus time</span><strong id="insight-focus">0m</strong></div>
             <div><span>Learning time</span><strong id="insight-learning">0m</strong></div>
         </div>
-        <details id="review-history" class="review-history"><summary>Daily reviews <span id="review-history-count">0</span></summary><div id="review-history-list"></div></details><div id="weekly-insights" class="insights-content">
+        <div id="weekly-insights" class="insights-content">
             <section class="insights-detail">
                 <div class="habit-day-summary"><h3>Daily activity</h3><span id="dash-momentum-total"></span></div>
                 <div id="weekly-bars" class="insights-weekly-bars"></div>
             </section>
             <section class="insights-detail">
-                <h3>Habit streaks</h3>
+                <h3>Habit performance</h3>
                 <div id="streak-summary" class="workspace-list"></div>
             </section>
         </div>
-        <section id="monthly-insights" class="insights-detail" hidden>
+        <details id="review-history" class="review-history"><summary>Daily reviews <span id="review-history-count">0</span></summary><div id="review-history-list"></div></details><section id="monthly-insights" class="insights-detail" hidden>
             <h3>Activity calendar</h3>
             <div id="calendar-grid" class="insights-calendar"></div>
             <div id="calendar-detail" class="hidden"></div>
@@ -2296,7 +2301,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         const title = document.getElementById('new-habit-input').value.trim();
         if (!title) return;
         const goal=readNewHabitGoal();if(!goal)return;
-        habits.push({ id: crypto.randomUUID(), title, completedDates: [], ...goal });
+        habits.push({ id: crypto.randomUUID(), title, completedDates: [], createdAt:Date.now(), ...goal });
         habitForm.reset();readNewHabitGoal=goalFields(document.getElementById('new-habit-goal-fields'));
         setDisclosure(habitAdd, habitForm, false);
         saveToLocal();
@@ -2835,6 +2840,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     const insightsTabs = document.querySelectorAll('[data-insights-period]');
     const monthSelect = document.getElementById('calendar-month-select');
     let insightsPeriod = 'weekly';
+    let insightsWeekOffset=0;
     let latestMonth = '';
     let selectedCalendarDay = '';
 
@@ -3032,21 +3038,42 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         }
     };
 
+    const weeklySummary=(offset,limit=7)=>{
+        const dates=getWeekDates(offset).map(dayKey).slice(0,limit).filter(d=>d<=getLocalTodayStr());
+        const taskRecords=new Map();
+        for(const d of dates){
+            for(const t of reviews[d]?.original||[])taskRecords.set(d+':'+t.id,{done:!!t.completed});
+            for(const t of todos.filter(t=>t.dateStr===d))taskRecords.set(d+':'+t.id,{done:!!t.completed&&(!t.completedAt||dayKey(t.completedAt)<=dates[dates.length-1])});
+        }
+        const taskTotal=taskRecords.size,taskDone=[...taskRecords.values()].filter(t=>t.done).length;
+        const habitRows=habits.map(h=>{
+            const a=habitSchedule(h),eligible=dates.filter(d=>(!h.createdAt||dayKey(h.createdAt)<=d)&&habitScheduled(h,d));
+            const target=a.mode==='weekly'?Math.min(a.target,eligible.length):eligible.length;
+            const done=eligible.filter(d=>(h.completedDates||[]).includes(d)).length;
+            return {title:h.title,target,done,capped:Math.min(target,done),weekly:a.mode==='weekly',fullTarget:a.target};
+        }).filter(h=>h.target>0);
+        const habitTarget=habitRows.reduce((n,h)=>n+h.target,0),habitDone=habitRows.reduce((n,h)=>n+h.capped,0);
+        const denominator=taskTotal+habitTarget,numerator=taskDone+habitDone;
+        return {dates,taskTotal,taskDone,habitRows,habitTarget,habitDone,denominator,numerator,score:denominator?Math.round(numerator/denominator*100):null,reviewCount:dates.filter(d=>reviews[d]).length};
+    };
+    document.getElementById('insight-prev-week').addEventListener('click',()=>{insightsWeekOffset--;renderDashboard();});
+    document.getElementById('insight-next-week').addEventListener('click',()=>{insightsWeekOffset=Math.min(0,insightsWeekOffset+1);renderDashboard();});
     const renderDashboard = () => {
         updateMonthChoices();
         const monthly = insightsPeriod === 'monthly';
         updateTabs(insightsTabs, 'insightsPeriod', insightsPeriod);
-        document.getElementById('insights-week-range').hidden = monthly;
+        document.getElementById('insights-week-navigation').hidden = monthly;
+        document.getElementById('weekly-performance').hidden=monthly;document.getElementById('weekly-metrics').hidden=monthly;document.getElementById('monthly-metrics').hidden=!monthly;
         document.getElementById('insights-month-control').hidden = !monthly;
         document.getElementById('weekly-insights').hidden = monthly;
         document.getElementById('monthly-insights').hidden = !monthly;
 
-        const days = monthly ? getMonthDates(monthSelect.value) : getWeekDates();
+        const days = monthly ? getMonthDates(monthSelect.value) : getWeekDates(insightsWeekOffset);
         const activity = getActivityMap();
         const total = { tasks: 0, habits: 0, focusMinutes: 0, learning: 0 };
         days.forEach(day => {
             const record = activity[dayKey(day)];
-            if (!record) return;
+            if (!record || dayKey(day)>getLocalTodayStr()) return;
             Object.keys(total).forEach(key => { total[key] += record[key]; });
         });
         document.getElementById('insight-completion').textContent = total.tasks;
@@ -3055,27 +3082,28 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         document.getElementById('insight-learning').textContent = formatMinutes(total.learning);
 
         if (monthly) {
-            renderCalendar(days, activity);
+            reviewHistory();renderCalendar(days, activity);
         } else {
-            document.getElementById('insights-week-range').textContent = weekRange(days);
-            const counts = days.map(day => {
-                const record = activity[dayKey(day)];
-                return (record?.tasks || 0) + (record?.habits || 0);
-            });
-            const peak = Math.max(1, ...counts);
-            document.getElementById('dash-momentum-total').textContent = `${total.tasks + total.habits} check-ins`;
-            document.getElementById('weekly-bars').innerHTML = counts.map((count, index) => `
-                <div class="insights-week-day" aria-label="${weekdayLabels[index]}, ${count} check-ins">
-                    <span>${count}</span>
-                    <div class="insights-bar-track"><div style="height: ${count * 100 / peak}%"></div></div>
-                    <span>${weekdayLabels[index]}</span>
-                </div>`).join('');
-            const streaks = habits.map(habit => ({
-                title: habit.title, current: getHabitStreak(habit), best: getBestStreak(habit),
-            })).sort((a, b) => b.current - a.current || b.best - a.best).slice(0, 3);
-            document.getElementById('streak-summary').innerHTML = streaks.length
-                ? streaks.map(streak => `<div class="habit-order-row"><span class="habit-name">${escapeHtml(streak.title)}</span><span>${streak.current}d · best ${streak.best}d</span></div>`).join('')
-                : '<p class="workspace-empty">Add habits to track streaks.</p>';
+            document.getElementById('insights-week-range').textContent=weekRange(days)+' '+days[6].getFullYear();
+            document.getElementById('insight-next-week').disabled=insightsWeekOffset===0;
+            const w=weeklySummary(insightsWeekOffset),p=weeklySummary(insightsWeekOffset-1,w.dates.length);
+            document.getElementById('weekly-score').textContent=w.score===null?'—':w.score+'%';
+            document.getElementById('weekly-score-ring').style.setProperty('--week-pct',(w.score||0)+'%');
+            const diff=w.score===null||p.score===null?null:w.score-p.score;
+            const comparison=document.getElementById('weekly-comparison');
+            comparison.textContent=diff===null?'No comparison yet':(diff>0?'+':'')+diff+' points';
+            comparison.dataset.trend=diff===null?'neutral':diff>0?'up':diff<0?'down':'neutral';
+            document.getElementById('weekly-score-caption').textContent=w.denominator?w.numerator+' of '+w.denominator+' planned check-ins · '+(insightsWeekOffset===0?'Week so far':'Full week'):'No planned activities yet';
+            document.getElementById('weekly-task-count').textContent=w.taskDone+'/'+w.taskTotal;
+            document.getElementById('weekly-habit-count').textContent=w.habitDone+'/'+w.habitTarget;
+            document.getElementById('weekly-focus-time').textContent=formatMinutes(total.focusMinutes);
+            document.getElementById('weekly-review-count').textContent=w.reviewCount+'/'+w.dates.length;
+            const counts=days.map(day=>{const d=dayKey(day),r=activity[d];return d>getLocalTodayStr()?null:(r?.tasks||0)+(r?.habits||0);});
+            const peak=Math.max(1,...counts.filter(n=>n!==null));
+            document.getElementById('dash-momentum-total').textContent=counts.reduce((n,v)=>n+(v||0),0)+' check-ins';
+            document.getElementById('weekly-bars').innerHTML=counts.map((n,i)=>'<div class="insights-week-day" data-future="'+(n===null)+'"><span>'+(n===null?'—':n)+'</span><div class="insights-bar-track"><div style="height:'+(n===null?0:n*100/peak)+'%"></div></div><span>'+weekdayLabels[i]+'</span></div>').join('');
+            document.getElementById('streak-summary').innerHTML=w.habitRows.length?w.habitRows.map(h=>'<div class="weekly-habit-row"><div><strong>'+escapeHtml(h.title)+'</strong><span>'+h.done+'/'+(h.weekly?h.fullTarget:h.target)+'</span></div><div class="weekly-habit-track"><i style="width:'+Math.min(100,h.done/(h.weekly?h.fullTarget:h.target)*100)+'%"></i></div></div>').join(''):'<p class="workspace-empty">No scheduled habits for this period.</p>';
+            reviewHistory();
         }
         renderDailyPlanMode();
         maybeMorningPlan();
@@ -3087,13 +3115,13 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     const reviewDialog=document.getElementById('daily-review-dialog'),reviewCard=document.getElementById('daily-review-card');
     let reviewDay='',reviewOriginal=new Map(),reviewMoves=0;
     const reviewMetrics=()=>{const day=reviewDay||getLocalTodayStr();const tasks=[...reviewOriginal.values()];const eligible=habits.filter(h=>habitScheduled(h,day)&&(habitSchedule(h).mode!=='weekly'||habitProgress(h,getWeekDates().map(dayKey).filter(d=>d<=day)).done<habitSchedule(h).target||(h.completedDates||[]).includes(day)));const done=tasks.filter(t=>t.completed).length,habitDone=eligible.filter(h=>(h.completedDates||[]).includes(day)).length,focus=Number(pomoStats.daily?.[day]?.minutes)||0,total=tasks.length+eligible.length;return {tasks:tasks.length,done,habits:eligible.length,habitDone,focus,percent:total?Math.round((done+habitDone)*100/total):null,moved:reviewMoves};};
-    const reviewHistory=()=>{const keys=Object.keys(reviews).sort().reverse();document.getElementById('review-history-count').textContent=keys.length;const host=document.getElementById('review-history-list');host.replaceChildren();for(const key of keys.slice(0,60)){const r=reviews[key],row=document.createElement('div');row.className='review-history-row';const date=document.createElement('strong');date.textContent=shortDate.format(localDateFromKey(key));const detail=document.createElement('span');detail.textContent=(r.percent===null?'—':r.percent+'%')+' · '+r.done+'/'+r.tasks+' tasks · '+r.focus+'m';row.append(date,detail);host.append(row);}if(!keys.length)host.textContent='No completed reviews yet.';};
+    const reviewHistory=()=>{const selectedDays=(insightsPeriod==='monthly'?getMonthDates(monthSelect.value||getLocalTodayStr().slice(0,7)):getWeekDates(insightsWeekOffset)).map(dayKey);const keys=Object.keys(reviews).filter(k=>selectedDays.includes(k)).sort().reverse();document.getElementById('review-history-count').textContent=keys.length;const host=document.getElementById('review-history-list');host.replaceChildren();for(const key of keys.slice(0,60)){const r=reviews[key],row=document.createElement('div');row.className='review-history-row';const date=document.createElement('strong');date.textContent=shortDate.format(localDateFromKey(key));const detail=document.createElement('span');detail.textContent=(r.percent===null?'—':r.percent+'%')+' · '+r.done+'/'+r.tasks+' tasks · '+r.focus+'m';row.append(date,detail);host.append(row);}if(!keys.length)host.textContent='No completed reviews yet.';};
     const updateReviewCard=()=>{const complete=!!reviews[getLocalTodayStr()];document.getElementById('daily-review-status').textContent='';document.getElementById('daily-review-arrow').textContent=complete?'✓':'›';};
     const reviewError=msg=>{const el=document.getElementById('review-error');el.textContent=msg;el.hidden=!msg;};
     const renderReview=()=>{const m=reviewMetrics();document.getElementById('review-date').textContent=shortDate.format(localDateFromKey(reviewDay));document.getElementById('review-percent').textContent=m.percent===null?'—':m.percent+'%';document.getElementById('review-ring').style.setProperty('--review-pct',(m.percent||0)+'%');document.getElementById('review-tasks').textContent=m.done+'/'+m.tasks;document.getElementById('review-habits').textContent=m.habitDone+'/'+m.habits;document.getElementById('review-focus').textContent=m.focus+'m';const open=todos.filter(t=>!t.completed&&t.dateStr===reviewDay);document.getElementById('review-remaining').textContent=open.length+' remaining';document.querySelector('.review-list-heading').hidden=!open.length;const host=document.getElementById('review-list');host.replaceChildren();const move=(task,date)=>{if(!date||date<=reviewDay||date<getLocalTodayStr()){reviewError('Choose a future date.');return;}if(!hasDaySlot(date,taskPriority(task),task)){reviewError('This priority is full on that day. Choose another date.');return;}task.dateStr=date;reviewMoves++;saveTaskChanges();reviewError('');renderReview();};for(const task of open){const row=document.createElement('div');row.className='review-task';const title=document.createElement('strong');title.textContent=task.text;const actions=document.createElement('div');actions.className='review-task-actions';const make=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='workspace-button';b.textContent=label;b.addEventListener('click',fn);return b;};const picker=document.createElement('div');picker.className='review-task-date';picker.hidden=true;const input=document.createElement('input');input.type='date';input.min=nextDayKey();input.value=nextDayKey();picker.append(input,make('Move',()=>move(task,input.value)));actions.append(make('Tomorrow',()=>move(task,nextDayKey())),make('Reschedule',()=>{picker.hidden=!picker.hidden;if(!picker.hidden)input.focus();}),make('Delete',()=>{if(!confirm('Delete this task?'))return;const i=todos.indexOf(task);if(i>=0){todos.splice(i,1);saveTaskChanges();renderReview();}}));row.append(title,actions,picker);host.append(row);}if(!open.length){const p=document.createElement('p');p.className='review-empty';p.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>No unfinished tasks</span>';host.append(p);}};
     reviewCard.addEventListener('click',()=>{refreshToday();reviewDay=getLocalTodayStr();const existing=reviews[reviewDay];reviewOriginal=new Map((existing?.original||[]).map(t=>[String(t.id),t]));for(const t of todos.filter(t=>t.dateStr===reviewDay))reviewOriginal.set(String(t.id),{id:t.id,completed:!!t.completed});reviewMoves=Number(existing?.moved)||0;reviewError('');renderReview();reviewDialog.showModal();document.getElementById('review-title').focus({preventScroll:true});});
     document.getElementById('review-back').addEventListener('click',()=>reviewDialog.close());
-    document.getElementById('review-finish').addEventListener('click',()=>{if(reviewDay!==getLocalTodayStr()){reviewError('A new day has started. Reopen the review.');return;}const m=reviewMetrics(),record={...m,original:[...reviewOriginal.values()],finishedAt:Date.now()};const next={...reviews,[reviewDay]:record};try{localStorage.setItem(REVIEW_KEY,JSON.stringify(next));reviews=next;}catch{reviewError('Could not save review on this device.');return;}updateReviewCard();reviewHistory();reviewDialog.close();});
+    document.getElementById('review-finish').addEventListener('click',()=>{if(reviewDay!==getLocalTodayStr()){reviewError('A new day has started. Reopen the review.');return;}const m=reviewMetrics(),record={...m,original:[...reviewOriginal.values()],finishedAt:Date.now()};const next={...reviews,[reviewDay]:record};try{localStorage.setItem(REVIEW_KEY,JSON.stringify(next));reviews=next;}catch{reviewError('Could not save review on this device.');return;}updateReviewCard();renderDashboard();reviewDialog.close();});
     updateReviewCard();reviewHistory();document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateReviewCard();});
     taskSearch.addEventListener('input', renderTodos);
     taskFilter.addEventListener('change', renderTodos);
