@@ -2707,7 +2707,7 @@ body[data-day-subview=upcoming] #day-agenda,body[data-day-subview=archive] #day-
         for(const priority of ['high','medium','low']){
             const section=document.createElement('section');section.className='day-priority-group';section.dataset.priority=priority;
             const all=due.filter(t=>!isOverdue(t)&&taskPriority(t)===priority);
-            const heading=document.createElement('div');heading.className='day-priority-heading';heading.innerHTML='<span class="day-priority-number">'+dayLimits[priority]+'</span><strong>'+priorityLabel(priority)+'</strong><span class="day-priority-count">'+all.length+'/'+dayLimits[priority]+'</span>';section.append(heading);
+            const heading=document.createElement('div');heading.className='day-priority-heading';heading.innerHTML='<span class="day-priority-number">'+all.length+'</span><strong>'+priorityLabel(priority)+'</strong><span class="day-priority-count">'+all.length+'/'+dayLimits[priority]+'</span>';section.append(heading);
             filtered.filter(t=>!isOverdue(t)&&taskPriority(t)===priority).forEach(t=>section.append(taskRow(t,false)));
             const plus=document.createElement('button');plus.type='button';plus.className='day-group-add';plus.textContent='+';plus.setAttribute('aria-label','Add '+priorityLabel(priority));plus.disabled=all.length>=dayLimits[priority];plus.addEventListener('click',()=>openDayAdd(priority));heading.append(plus);
             todayList.append(section);
