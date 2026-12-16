@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Enjaz — Your daily workspace</title><meta name="enjaz-build" content="rounded-nav9">
+    <title>Enjaz — Your daily workspace</title><meta name="enjaz-build" content="quickadd10">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="180x180" href="./pwa/apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230b1f33%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%2334d399%22%20stroke-width%3D%227%22%2F%3E%3Cpath%20d%3D%22m19%2032%209%209%2018-20%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
@@ -1258,6 +1258,33 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
  body{padding-bottom:calc(106px + env(safe-area-inset-bottom))!important}
  #mini-focus:not([hidden]){bottom:calc(90px + env(safe-area-inset-bottom))}
 }
+
+/* Compact Quick Add sheet, scoped to preserve edit task dialog. */
+#day-add-dialog{background:#14293b!important;border:1px solid #345063!important;box-sizing:border-box}
+#day-add-dialog #add-task-form{gap:9px!important;align-items:stretch}
+#day-add-dialog #day-add-title{display:flex;align-items:center;gap:8px;font-size:22px!important;margin:0 0 2px}
+#day-add-title svg{width:24px;height:24px;color:#49e4ae;flex-shrink:0}
+#day-add-dialog #task-input{min-height:44px!important;padding:10px 12px!important;border-radius:11px!important;background:#102334!important}
+#day-add-dialog .task-metadata{margin:0!important;gap:0!important}
+#day-add-dialog .priority-picker .priority-options{margin-top:0!important}
+#day-add-dialog .quick-field-label{margin:0 0 2px!important;font-size:12px!important}
+#day-add-dialog .priority-options button,#day-add-dialog .quick-schedule button{min-height:40px!important;padding:6px 3px!important;border-radius:10px!important;white-space:nowrap}
+#day-add-dialog [data-priority=high]{--priority-color:#fbbf24}
+#day-add-dialog [data-priority=medium]{--priority-color:#49e4ae}
+#day-add-dialog [data-priority=low]{--priority-color:#a9bece}
+#day-add-dialog .priority-options button[aria-pressed=true]{border-color:var(--priority-color)!important;color:var(--priority-color)!important;background:#1c3845!important}
+#day-add-dialog .priority-dot{width:7px;height:7px}
+#day-add-dialog #task-details-toggle{display:flex!important;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-height:40px!important;padding:8px 10px!important;justify-self:stretch;background:#102334;border:1px solid #304b5e;border-radius:10px}
+#day-add-dialog #task-details-toggle .quick-details-icon{width:18px;height:18px;color:#49e4ae}
+#day-add-dialog #task-details-toggle span{color:var(--workspace-text);font-weight:600}
+#day-add-dialog #task-details-toggle small{margin-left:auto;color:var(--workspace-muted);font-size:11px;font-weight:400}
+#day-add-dialog #task-details-panel{margin:0!important;padding:9px!important;gap:8px!important;background:#102334}
+#day-add-dialog .task-time-frame{min-height:38px}
+#day-add-dialog .task-focus-options label span{min-height:36px;padding:6px}
+#day-add-dialog .day-form-actions{display:grid!important;grid-template-columns:1fr 2fr;gap:8px!important;width:100%;padding-top:9px;border-top:1px solid #304b5e;margin:2px 0 0!important}
+#day-add-dialog .day-form-actions button{min-height:44px!important;border-radius:11px!important;display:flex;align-items:center;justify-content:center;gap:6px}
+#day-add-dialog .day-form-actions svg{width:17px;height:17px}
+@media(max-width:767px){#day-add-dialog{padding:12px 15px calc(14px + env(safe-area-inset-bottom))!important;border-radius:24px 24px 0 0!important}#day-add-dialog::before{margin-bottom:10px!important}}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -1530,9 +1557,9 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 <dialog id="daily-review-dialog" aria-labelledby="review-title"><div class="review-page"><header class="review-header"><button type="button" id="review-back" class="workspace-button" aria-label="Back">‹</button><h2 id="review-title" tabindex="-1" autofocus>Daily Review</h2><span id="review-date"></span></header><main class="review-content"><div class="review-ring" id="review-ring"><div><strong id="review-percent">—</strong><small>Daily progress</small></div></div><div class="review-metrics"><div><strong id="review-tasks">0/0</strong><small>Tasks</small></div><div><strong id="review-habits">0/0</strong><small>Habits</small></div><div><strong id="review-focus">0m</strong><small>Focus</small></div></div><div class="review-list-heading"><h3>Unfinished tasks</h3><span id="review-remaining"></span></div><div id="review-list"></div><p id="review-error" role="status" class="day-error" hidden></p></main><footer class="review-footer"><button type="button" id="review-finish" class="workspace-button accent-button">Finish review</button></footer></div></dialog>
 <dialog id="habit-settings-dialog" class="task-edit-dialog" aria-labelledby="habit-settings-title">
 <form id="habit-settings-form" class="workspace-form"><h2 id="habit-settings-title" tabindex="-1" autofocus>Edit habit</h2><label>Habit name<input id="habit-settings-name" required maxlength="100"></label><div id="habit-settings-goal" class="habit-goal-fields"></div><div class="workspace-actions"><button type="button" id="habit-settings-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button">Save</button></div></form></dialog>
-<dialog id="day-add-dialog" class="task-edit-dialog" aria-labelledby="day-add-title"><form id="add-task-form" class="workspace-form"><h2 id="day-add-title" tabindex="-1" autofocus>Quick add</h2>
+<dialog id="day-add-dialog" class="task-edit-dialog" aria-labelledby="day-add-title"><form id="add-task-form" class="workspace-form"><h2 id="day-add-title" tabindex="-1" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Quick add</h2>
             <div class="day-task-name">
-                <input type="text" id="task-input" required placeholder="Add a task" aria-label="Task name">
+                <input type="text" id="task-input" required placeholder="What do you need to do?" aria-label="Task name">
                 
             </div>
             <div class="task-metadata">
@@ -1545,12 +1572,11 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
                         <button type="button" class="workspace-button" data-priority-choice="low" data-priority="low" aria-pressed="false"><span class="priority-dot" aria-hidden="true"></span>Optional<span class="priority-check" aria-hidden="true">✓</span></button>
                     </div>
                 </div>
- <button type="button" id="task-details-toggle" class="workspace-button" aria-expanded="false" aria-controls="task-details-panel">
-                    Details <svg class="task-details-chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
-                </button>
+
             </div>
             <div class="quick-field-label">Schedule</div><div class="quick-schedule" role="group" aria-label="Task schedule"><button type="button" data-quick-schedule="today" aria-pressed="true">Today</button><button type="button" data-quick-schedule="tomorrow" aria-pressed="false">Tomorrow</button><button type="button" data-quick-schedule="date" aria-pressed="false">Pick date</button></div><label hidden>Schedule <select id="day-task-schedule"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="date">Pick date</option></select></label><label id="day-task-date-wrap" hidden>Date <input type="date" id="day-task-date"></label><p id="day-add-error" role="alert" class="day-error" hidden></p>
-            <div id="task-details-panel" class="task-settings-panel" hidden>
+            <button type="button" id="task-details-toggle" class="workspace-button" aria-expanded="false" aria-controls="task-details-panel"><svg class="quick-details-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4"/></svg><span>More details</span><small>Optional</small><svg class="task-details-chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></button>
+<div id="task-details-panel" class="task-settings-panel" hidden>
                 <div class="task-option-field" data-task-time>
                     <label for="task-due">Due time</label>
                     <div class="task-time-frame">
@@ -1575,7 +1601,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
                     </div>
                 </fieldset>
             </div>
-        <div class="workspace-actions day-form-actions"><button type="button" id="day-add-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button">Add task</button></div></form></dialog>
+        <div class="workspace-actions day-form-actions"><button type="button" id="day-add-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add task</button></div></form></dialog>
 <dialog id="task-edit-dialog" class="task-edit-dialog" aria-labelledby="task-edit-heading">
     <form id="task-edit-form" class="workspace-form">
         <h2 id="task-edit-heading">Edit task</h2>
@@ -2670,7 +2696,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     const showDayError=(el,msg)=>{el.textContent=msg;el.hidden=!msg;};
     addSchedule.addEventListener('change',()=>{document.getElementById('day-task-date-wrap').hidden=addSchedule.value!=='date';addDate.required=addSchedule.value==='date';document.querySelectorAll('[data-quick-schedule]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.quickSchedule===addSchedule.value)));showDayError(addError,'');});
     document.querySelectorAll('[data-quick-schedule]').forEach(b=>b.addEventListener('click',()=>{addSchedule.value=b.dataset.quickSchedule;addSchedule.dispatchEvent(new Event('change'));}));
-    const openDayAdd=(priority='medium',schedule='today')=>{setTaskPriority(priority);addDate.min=getLocalTodayStr();addDate.value=schedule==='tomorrow'?nextDayKey():getLocalTodayStr();addSchedule.value=schedule;addSchedule.dispatchEvent(new Event('change'));addDialog.showModal();document.getElementById('day-add-title').focus({preventScroll:true});};
+    const openDayAdd=(priority='medium',schedule='today')=>{setTaskPriority(priority);setDisclosure(taskDetailsButton,taskDetailsPanel,false);addDate.min=getLocalTodayStr();addDate.value=schedule==='tomorrow'?nextDayKey():getLocalTodayStr();addSchedule.value=schedule;addSchedule.dispatchEvent(new Event('change'));addDialog.showModal();document.getElementById('day-add-title').focus({preventScroll:true});};
     document.getElementById('quick-add-nav').addEventListener('click',()=>openDayAdd());
     addDialog.addEventListener('click',e=>{if(e.target===addDialog){const r=addDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)addDialog.close();}});
     document.getElementById('day-add-cancel').addEventListener('click',()=>addDialog.close());
