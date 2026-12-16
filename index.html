@@ -3268,5 +3268,5 @@ dom('agenda-hide-empty').addEventListener('change',e=>{prefs.hideEmpty=e.target.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});sync();
 })();
 </script>
-<script>if(new URLSearchParams(location.search).has('headercheck')){window.addEventListener('load',()=>{const h=document.getElementById('enjaz-signature'),m=document.getElementById('tasks-section'),w=document.getElementById('enjaz-header-layout');const b=document.createElement('div');b.style.cssText='position:fixed;bottom:100px;left:10px;z-index:9999;background:#081728;color:#fff;padding:8px;border:1px solid #49e4ae;border-radius:8px;font:12px monospace;pointer-events:none';const refresh=()=>{b.textContent='Build 7 | gap '+Math.round(m.getBoundingClientRect().top-h.getBoundingClientRect().bottom)+'px | wrapper '+getComputedStyle(w).paddingBottom;};document.body.append(b);refresh();window.addEventListener('resize',refresh);});}</script></body>
+</body>
 </html>
