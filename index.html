@@ -981,6 +981,23 @@ body { background-color: var(--workspace-bg) !important; }
 #habit-order-list .habit-order-row{flex-wrap:wrap}
 .habit-edit-fields{flex-basis:100%;border-top:1px solid var(--workspace-line)}
 @media(max-width:400px){#habit-section.workspace-panel.card{padding:12px!important}#habit-section .habit-week-check .habit-check-mark{width:20px;height:20px}}
+</style><style>
+#habit-section.workspace-panel.card{padding:12px!important}
+#habit-section>.workspace-heading{margin-bottom:8px!important}
+#habit-section>.workspace-heading .workspace-actions{gap:7px}
+#habit-section>.workspace-heading .icon-button{width:36px!important;min-width:36px!important;min-height:36px!important;height:36px!important;padding:0!important}
+#habit-section>.workspace-heading .icon-button svg{width:17px;height:17px}
+#habit-section .period-picker{margin:0 0 6px!important;gap:6px;padding:0!important}
+#habit-section .period-picker .icon-button{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;font-size:20px}
+#habit-week-range{font-size:13px!important}
+#habit-section .habit-week-table th,#habit-section .habit-week-table td{padding:3px 0}
+#habit-section .habit-week-table tbody th{padding-right:4px}
+#habit-section .habit-week-check{min-height:40px}
+#habit-section .habit-goal-summary{margin-top:8px;padding-top:4px;gap:8px}
+#habit-goals-achieved{margin-inline-start:5px}
+#habit-section .workspace-empty{padding:12px 0}
+.habit-history-link{font-size:12px;color:var(--workspace-muted);text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+#habit-view-tabs[hidden]{display:none!important}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -1193,14 +1210,8 @@ body { background-color: var(--workspace-bg) !important; }
     <div class="workspace-heading">
         <h2>Habits</h2>
         <div class="workspace-actions">
-            <button type="button" id="add-habit-toggle" class="workspace-button accent-button" aria-controls="add-habit-form" aria-expanded="false">+ Add habit</button>
-            <details class="workspace-menu" id="habit-menu">
-                <summary class="workspace-button icon-button" aria-label="Habit options">⋯</summary>
-                <div class="workspace-menu-content">
-                    <button type="button" id="edit-habit-order" class="workspace-button">Edit habits</button>
-                    <button type="button" id="toggle-habit-archive-btn" class="workspace-button" aria-controls="archive-habits-view" aria-expanded="false">History</button>
-                </div>
-            </details>
+            <button type="button" id="edit-habit-order" class="workspace-button icon-button" aria-label="Edit habits" title="Edit habits"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 5 5L8 21H3v-5L16 3Z"/><path d="m13 6 5 5"/></svg></button>
+            <button type="button" id="add-habit-toggle" class="workspace-button accent-button icon-button" aria-controls="add-habit-form" aria-expanded="false" aria-label="Add habit" title="Add habit">+</button>
         </div>
     </div>
 
@@ -1210,10 +1221,7 @@ body { background-color: var(--workspace-bg) !important; }
             <button type="submit" class="workspace-button accent-button">Add</button>
             <div class="habit-goal-fields" id="new-habit-goal-fields"></div>
         </form>
-        <div class="workspace-tabs" id="habit-view-tabs" role="group" aria-label="Habit view">
-            <button type="button" data-habit-view="today" aria-pressed="false">Today</button>
-            <button type="button" data-habit-view="week" aria-pressed="true">Week</button>
-        </div>
+        <div id="habit-view-tabs" hidden></div>
         <div id="habit-today-view">
             <div class="habit-day-summary"><time id="habit-today-date"></time><span id="habits-today-progress" aria-live="polite"></span></div>
             <div id="habits-today-list" class="workspace-list"></div>
@@ -1228,7 +1236,7 @@ body { background-color: var(--workspace-bg) !important; }
                 <thead><tr id="habit-days-header"></tr></thead>
                 <tbody id="habits-list"></tbody>
             </table>
-            <p class="workspace-empty" id="habit-week-empty" hidden>No habits yet.</p><div class="habit-day-summary habit-goal-summary"><span>Weekly goals achieved</span><strong id="habit-goals-achieved"></strong></div>
+            <p class="workspace-empty" id="habit-week-empty" hidden>No habits yet.</p><div class="habit-day-summary habit-goal-summary"><span>Weekly goals <strong id="habit-goals-achieved"></strong></span><button type="button" id="toggle-habit-archive-btn" class="habit-history-link" aria-controls="archive-habits-view" aria-expanded="false">History</button></div>
         </div>
         <div id="habit-edit-view" hidden>
             <div class="habit-day-summary">
@@ -1883,7 +1891,6 @@ body { background-color: var(--workspace-bg) !important; }
 
     // ==== HABITS ====
     const habitTabs = document.querySelectorAll('[data-habit-view]');
-    const habitMenu = document.getElementById('habit-menu');
     const habitForm = document.getElementById('add-habit-form');
     const habitAdd = document.getElementById('add-habit-toggle');
     const habitHistoryButton = document.getElementById('toggle-habit-archive-btn');
@@ -1984,7 +1991,7 @@ body { background-color: var(--workspace-bg) !important; }
         habitHistoryButton.setAttribute('aria-expanded', String(habitHistory));
         habitOrderButton.disabled = !habits.length || editing;
         habitAdd.disabled = editing;
-        document.getElementById('habit-view-tabs').hidden = editing;
+        document.getElementById('habit-view-tabs').hidden = true;
         document.getElementById('habit-today-view').hidden = editing || habitView !== 'today';
         document.getElementById('habit-week-view').hidden = editing || habitView !== 'week';
         document.getElementById('habit-edit-view').hidden = !editing;
@@ -2020,7 +2027,7 @@ body { background-color: var(--workspace-bg) !important; }
         const dates = week.map(dayKey);
         document.getElementById('habit-week-range').textContent = weekRange(week);
         habitNext.disabled = habitWeekOffset >= 0;
-        document.getElementById('habit-days-header').innerHTML = '<th scope="col"><span class="sr-only">Habit</span></th>' +
+        document.getElementById('habit-days-header').innerHTML = '<th scope="col">Habit</th>' +
             dates.map((date, index) => `<th scope="col" ${date === todayStr ? 'class="habit-current-day" aria-current="date"' : ''}>${weekdayLabels[index][0]+weekdayLabels[index].slice(1).toLowerCase()}<small class="habit-date-num">${week[index].getDate()}</small></th>`).join('');
         const list = document.getElementById('habits-list');
         list.innerHTML = habits.map((habit, index) => {const p=habitProgress(habit,dates);const a=habitSchedule(habit);return `<tr><th scope="row">${escapeHtml(habit.title)}<small class="habit-target ${p.done>=p.target?'achieved':''}">${p.done}/${p.target} · ${a.mode==='daily'?'Daily':a.mode==='weekly'?'Weekly':'Days'}</small></th>` +
@@ -2057,7 +2064,6 @@ body { background-color: var(--workspace-bg) !important; }
         habitAdd.focus();
     });
     habitHistoryButton.addEventListener('click', () => {
-        habitMenu.open = false;
         habitHistory = !habitHistory;
         renderHabits();
     });
@@ -2066,7 +2072,6 @@ body { background-color: var(--workspace-bg) !important; }
         renderHabits();
     });
     habitOrderButton.addEventListener('click', () => {
-        habitMenu.open = false;
         habitHistory = false;
         habitGoalDraft.clear();
         habitOrderDraft = habits.map(habit => habit.id);
