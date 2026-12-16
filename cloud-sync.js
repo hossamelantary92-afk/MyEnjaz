@@ -1,0 +1,59 @@
+// MyEnjaz cloud sync: revision-checked personal snapshots; local data remains authoritative offline.
+const keys=['productivityDashData','productivityDashPomoStats','productivityDashDailyPlan','productivityDashPomoConfig','productivityDashPomoBackground','productivityDashLearningLog','productivityDashFocusSessions','enjaz.dailyReviews.v1','enjaz-agenda-sources'];
+const ownerKey='enjaz.cloud.owner.v1',baseKey='enjaz.cloud.base.v1',backupKey='enjaz.cloud.backup.v1';
+const el=id=>document.getElementById(id), dialog=el('cloud-account-dialog');
+const snapshot=()=>JSON.stringify(Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])));
+const readBase=()=>{try{return JSON.parse(localStorage.getItem(baseKey)||'null')}catch{return null}};
+const writeBase=(uid,rev,payload)=>localStorage.setItem(baseKey,JSON.stringify({uid,rev,payload}));
+const valid=p=>{try{const o=JSON.parse(p);return !!o&&keys.every(k=>Object.hasOwn(o,k)&&(o[k]===null||typeof o[k]==='string'))}catch{return false}};
+let auth,db,F,A,user=null,busy=false,conflict=false;
+const status=(s)=>{el('cloud-message').textContent=s;el('cloud-account-btn').title=s;el('cloud-account-btn').setAttribute('aria-label','Account: '+s)};
+function view(){el('cloud-login-form').hidden=!!user;el('cloud-signed-in').hidden=!user;el('cloud-email-display').textContent=user?.email||'';el('cloud-conflict').hidden=!conflict}
+el('cloud-account-btn').addEventListener('click',()=>dialog.showModal());
+el('cloud-close').addEventListener('click',()=>dialog.close());
+function applyRemote(payload,rev,uid){if(!valid(payload))throw Error('Invalid cloud snapshot');const previous=snapshot();localStorage.setItem(backupKey,previous);const o=JSON.parse(payload);try{for(const k of keys){if(o[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,o[k])}writeBase(uid,rev,payload)}catch(e){const old=JSON.parse(previous);for(const k of keys){if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k])}throw e}location.reload()}
+async function sync(mode='auto'){
+ if(!user||busy||!navigator.onLine)return;
+ if(conflict&&mode==='auto')return;
+ busy=true;const uid=user.uid,ref=F.doc(db,'users',uid,'sync','state');
+ try{
+ const local=snapshot(),base=readBase();
+ const result=await F.runTransaction(db,async tx=>{
+ const doc=await tx.get(ref),remote=doc.exists()?doc.data():null;
+ if(auth.currentUser?.uid!==uid)throw Error('Account changed');
+ if(remote&&(!valid(remote.payload)||!Number.isSafeInteger(remote.revision)))throw Error('Invalid cloud snapshot');
+ const rev=remote?.revision||0;
+ if(mode==='cloud'){if(!remote)throw Error('No cloud copy');return {action:'pull',rev,payload:remote.payload}}
+ if(remote?.payload===local)return {action:'same',rev,payload:local};
+ if(mode!=='device'&&remote){
+ if(!base||base.uid!==uid){return {action:'conflict'}}
+ if(rev!==base.rev){if(local===base.payload)return {action:'remote'};return {action:'conflict'}}
+ }
+ if(mode==='device'&&remote){tx.set(F.doc(db,'users',uid,'sync','previous'),remote)}
+ if(!remote||mode==='device'||local!==base?.payload){if(new TextEncoder().encode(local).length>800000)throw Error('Snapshot too large');tx.set(ref,{payload:local,revision:rev+1,updatedAt:F.serverTimestamp()});return {action:'same',rev:rev+1,payload:local}}
+ return {action:'same',rev,payload:local};
+ });
+ if(auth.currentUser?.uid!==uid)return;
+ if(result.action==='conflict'||result.action==='remote'){conflict=true;status(result.action==='remote'?'Cloud has newer data. Choose Use cloud copy.':'Different data found. Choose which copy to keep.');view();return}
+ if(result.action==='pull'){if(snapshot()!==local)throw Error('Local data changed; try again');applyRemote(result.payload,result.rev,uid);return}
+ writeBase(uid,result.rev,result.payload);conflict=false;status('Synced');view();
+ }catch(e){status('Not synced: '+(e.code||e.message||'Connection error'))}
+ finally{busy=false}
+}
+el('cloud-sync-now').addEventListener('click',()=>sync());
+el('cloud-use-device').addEventListener('click',()=>{if(confirm('Replace the cloud copy with this device? Previous cloud copy will be backed up.'))sync('device')});
+el('cloud-use-remote').addEventListener('click',()=>{if(confirm('Load cloud data? This device copy will be backed up and the page will reload.'))sync('cloud')});
+el('cloud-sign-out').addEventListener('click',async()=>{try{await A.signOut(auth)}catch(e){status(e.code||e.message)}});
+el('cloud-login-form').addEventListener('submit',async e=>{e.preventDefault();if(!auth)return;try{status('Signing in…');await A.signInWithEmailAndPassword(auth,el('cloud-email').value.trim(),el('cloud-password').value);el('cloud-password').value=''}catch(e){status(e.code||e.message)}});
+async function init(){
+ try{
+ const url='https://www.gstatic.com/firebasejs/13.5.1/';
+ const [app,Amod,Fmod]=await Promise.all([import(url+'firebase-app.js'),import(url+'firebase-auth.js'),import(url+'firebase-firestore.js')]);A=Amod;F=Fmod;
+ const instance=app.initializeApp({apiKey:"AIzaSyBjeP3qHAsVy79LsnVDt6NsIeDG5XIPRic",authDomain:"myenjaz-2cd21.firebaseapp.com",projectId:"myenjaz-2cd21",storageBucket:"myenjaz-2cd21.firebasestorage.app",messagingSenderId:"196070565792",appId:"1:196070565792:web:8323130040142d1c94a6c5"});
+ auth=A.getAuth(instance);db=F.getFirestore(instance);
+ A.onAuthStateChanged(auth,async u=>{user=null;conflict=false;if(u){const owner=localStorage.getItem(ownerKey);if(owner&&owner!==u.uid){await A.signOut(auth);status('This device belongs to a different account.');return}localStorage.setItem(ownerKey,u.uid);user=u;status('Checking cloud…');view();await sync()}else{status('Local mode');view()}});
+ setInterval(()=>{if(user&&!busy&&!conflict&&snapshot()!==readBase()?.payload)sync()},5000);
+ window.addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+ }catch(e){status('Cloud unavailable: '+(e.code||e.message))}
+}
+view();init();
