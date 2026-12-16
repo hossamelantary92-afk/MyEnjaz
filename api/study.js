@@ -19,17 +19,21 @@ module.exports = async function handler(req,res) {
         const p=row.properties||{};
         const str=n=>p[n]?.formula?.string||'';
         const rich=(n,type)=>(p[n]?.[type]||[]).map(x=>x.plain_text||'').join('');
-        const status=str('Status'), review=str('Revision Status');
+        const review=str('Revision Status');
         const course=(p.Course?.multi_select||[]).map(c=>c.name).join(', ');
-        const title=rich('Topic','rich_text')||rich('Lecture','title')||'Lecture';
-        const base={id:row.id,title,course,url:row.url};
+        const lecture=rich('Lecture','title');
+        const topic=rich('Topic','rich_text').replace(/<br\s*\/?>/gi,' ').trim();
+        const title=topic||('Lecture '+lecture).trim();
+        const base={id:row.id,title,lecture,course,url:row.url};
         const start=p['Start Date']?.date?.start?.slice(0,10);
-        if(!p.Completed?.checkbox && start && start<=today && /In Progress|Studying/i.test(status)) tasks.push({...base,kind:'study'});
-        if(/Due Today|Overdue/i.test(review) && !(p.Course?.multi_select||[]).some(c=>['Makeup','Medical Supplies','Soft Skills'].includes(c.name))) tasks.push({...base,kind:'review',overdue:/Overdue/i.test(review)});
+        const due=p['Due Date']?.date?.start?.slice(0,10);
+        if(str('Active Course')==='Active' && !p.Completed?.checkbox && start && start<=today) tasks.push({...base,kind:'study',overdue:!!due&&due<today});
+        if(['Due Today','Overdue'].includes(review) && str('Review Queue')==='Selected' && !(p.Course?.multi_select||[]).some(c=>['Makeup','Medical Supplies','Soft Skills'].includes(c.name))) tasks.push({...base,kind:'review',overdue:review==='Overdue',nextReview:p['Next Review']?.formula?.date?.start||null});
       }
       cursor=data.has_more?data.next_cursor:null;
       if(++pages>=20 && cursor) throw Error('Pagination limit');
     }while(cursor);
+    tasks.sort((a,b)=>a.kind.localeCompare(b.kind)||(a.kind==='review'?String(a.nextReview||'').localeCompare(String(b.nextReview||'')):a.course.localeCompare(b.course)||a.lecture.localeCompare(b.lecture,undefined,{numeric:true})));
     return res.status(200).json({date:today,tasks});
   }catch(e){return res.status(502).json({error:'Unable to load study tasks'});}
 };
