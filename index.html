@@ -1198,6 +1198,29 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 #weekly-performance{padding:14px;margin-bottom:10px;border:1px solid var(--workspace-line);background:var(--workspace-control);border-radius:14px}.weekly-score-row{display:flex;align-items:center;gap:18px;margin-top:12px}.weekly-score-row>div:last-child{flex:1;min-width:0}.weekly-score-row p{font-size:12px;color:var(--workspace-muted);margin:6px 0 0}.weekly-score-row strong{font-size:16px}.weekly-score-row strong[data-trend=up]{color:var(--workspace-accent)}.weekly-score-row strong[data-trend=down]{color:#fbbf24}
 #weekly-score-ring{width:100px;height:100px;flex-shrink:0;padding:5px;border-radius:50%;background:conic-gradient(var(--workspace-accent) var(--week-pct,0%),#294455 0)}#weekly-score-ring>div{height:100%;border-radius:50%;display:grid;place-items:center;background:#102538}#weekly-score-ring strong{font-size:28px;color:var(--workspace-text)}
 #weekly-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.weekly-habit-row{padding:10px 0;border-bottom:1px solid var(--workspace-line)}.weekly-habit-row>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:7px}.weekly-habit-row span{color:var(--workspace-muted)}.weekly-habit-track{height:6px;border-radius:10px;background:#294455;overflow:hidden}.weekly-habit-track i{display:block;height:100%;background:var(--workspace-accent);border-radius:10px}.insights-week-day[data-future=true]{opacity:.4}
+</style><style>
+#insights-panel.card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#weekly-performance{padding:12px!important;margin-bottom:8px!important}
+.weekly-score-row{gap:12px!important;margin-top:8px!important}
+#weekly-score-ring{width:78px!important;height:78px!important;padding:4px!important}#weekly-score-ring strong{font-size:23px!important}
+#weekly-comparison-note{display:block;font-size:11px;color:var(--workspace-muted);margin-top:3px}
+.weekly-score-row p{font-size:11px!important;margin-top:5px!important}
+#weekly-metrics>div{padding:9px 10px!important;min-height:0!important}
+#weekly-metrics strong{font-size:20px!important;margin-top:5px!important}
+.weekly-metric-label{display:flex!important;align-items:center;gap:6px;font-size:12px}
+.weekly-metric-label svg{width:15px;height:15px;color:var(--workspace-accent);flex-shrink:0}
+#weekly-insights .insights-detail{padding:12px!important;margin-bottom:8px!important}
+#weekly-bars .insights-week-day{grid-template-rows:auto 48px auto!important;gap:4px}
+#weekly-bars .insights-week-day[data-today=true]{color:var(--workspace-accent);font-weight:750}
+#weekly-bars .insights-week-day[data-today=true] .insights-bar-track{outline:1px solid var(--workspace-accent)}
+.weekly-habit-row{padding:8px 0!important}.weekly-habit-row:last-child{border-bottom:0!important;padding-bottom:2px!important}
+#review-history{padding:12px!important;margin-top:8px!important}
+#review-history summary{display:flex;align-items:center;gap:8px;list-style:none}
+#review-history summary::-webkit-details-marker{display:none}
+#review-history summary strong{flex:1;font-size:14px}
+#review-history summary svg{width:17px;height:17px;color:var(--workspace-accent);flex-shrink:0}
+#review-history summary .review-history-chevron{color:var(--workspace-muted);transition:transform .15s}
+#review-history[open] .review-history-chevron{transform:rotate(90deg)}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -1433,7 +1456,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
             <div id="insights-week-navigation" class="insights-week-navigation"><button type="button" id="insight-prev-week" class="workspace-button" aria-label="Previous week">‹</button><p id="insights-week-range"></p><button type="button" id="insight-next-week" class="workspace-button" aria-label="Next week">›</button></div>
             <label id="insights-month-control" hidden>Month <select id="calendar-month-select"></select></label>
         </div>
-        <section id="weekly-performance" class="insights-detail weekly-performance"><h3>Weekly performance</h3><div class="weekly-score-row"><div id="weekly-score-ring"><div><strong id="weekly-score">—</strong></div></div><div><strong id="weekly-comparison">No comparison yet</strong><p id="weekly-score-caption"></p></div></div></section><div id="weekly-metrics" class="insights-stats"><div><span>Tasks</span><strong id="weekly-task-count">0/0</strong></div><div><span>Habit goals</span><strong id="weekly-habit-count">0/0</strong></div><div><span>Focus time</span><strong id="weekly-focus-time">0m</strong></div><div><span>Daily reviews</span><strong id="weekly-review-count">0/0</strong></div></div><div id="monthly-metrics" class="insights-stats" aria-label="Totals for the selected period">
+        <section id="weekly-performance" class="insights-detail weekly-performance"><h3>Weekly performance</h3><div class="weekly-score-row"><div id="weekly-score-ring"><div><strong id="weekly-score">—</strong></div></div><div><strong id="weekly-comparison">No comparison yet</strong><small id="weekly-comparison-note"></small><p id="weekly-score-caption"></p></div></div></section><div id="weekly-metrics" class="insights-stats"><div><span class="weekly-metric-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 2 2 3-4M4 13l2 2 3-4M12 6h8M12 13h8M12 20h8"/></svg>Tasks</span><strong id="weekly-task-count">0/0</strong></div><div><span class="weekly-metric-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H6l3-3M4 17h14l-3 3M20 7v5M4 17v-5"/></svg>Habit goals</span><strong id="weekly-habit-count">0/0</strong></div><div><span class="weekly-metric-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Focus time</span><strong id="weekly-focus-time">0m</strong></div><div><span class="weekly-metric-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M8 13l3 3 5-6"/></svg>Daily reviews</span><strong id="weekly-review-count">0/0</strong></div></div><div id="monthly-metrics" class="insights-stats" aria-label="Totals for the selected period">
             <div><span>Tasks completed</span><strong id="insight-completion">0</strong></div>
             <div><span>Habit check-ins</span><strong id="insight-habits">0</strong></div>
             <div><span>Focus time</span><strong id="insight-focus">0m</strong></div>
@@ -1449,7 +1472,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
                 <div id="streak-summary" class="workspace-list"></div>
             </section>
         </div>
-        <details id="review-history" class="review-history"><summary>Daily reviews <span id="review-history-count">0</span></summary><div id="review-history-list"></div></details><section id="monthly-insights" class="insights-detail" hidden>
+        <details id="review-history" class="review-history"><summary><svg class="review-history-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2-5.3L3 10m0-5v5h5M12 8v4l3 2"/></svg><strong>Daily reviews</strong><span id="review-history-count">0</span><svg class="review-history-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary><div id="review-history-list"></div></details><section id="monthly-insights" class="insights-detail" hidden>
             <h3>Activity calendar</h3>
             <div id="calendar-grid" class="insights-calendar"></div>
             <div id="calendar-detail" class="hidden"></div>
@@ -3050,8 +3073,9 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
             const a=habitSchedule(h),eligible=dates.filter(d=>(!h.createdAt||dayKey(h.createdAt)<=d)&&habitScheduled(h,d));
             const target=a.mode==='weekly'?Math.min(a.target,eligible.length):eligible.length;
             const done=eligible.filter(d=>(h.completedDates||[]).includes(d)).length;
-            return {title:h.title,target,done,capped:Math.min(target,done),weekly:a.mode==='weekly',fullTarget:a.target};
-        }).filter(h=>h.target>0);
+            const elapsedTarget=a.mode==='weekly'&&dates.length<7?Math.min(target,done):target;
+            return {title:h.title,target:elapsedTarget,displayTarget:target,done,capped:Math.min(elapsedTarget,done),weekly:a.mode==='weekly',fullTarget:a.target};
+        }).filter(h=>h.displayTarget>0);
         const habitTarget=habitRows.reduce((n,h)=>n+h.target,0),habitDone=habitRows.reduce((n,h)=>n+h.capped,0);
         const denominator=taskTotal+habitTarget,numerator=taskDone+habitDone;
         return {dates,taskTotal,taskDone,habitRows,habitTarget,habitDone,denominator,numerator,score:denominator?Math.round(numerator/denominator*100):null,reviewCount:dates.filter(d=>reviews[d]).length};
@@ -3091,7 +3115,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
             document.getElementById('weekly-score-ring').style.setProperty('--week-pct',(w.score||0)+'%');
             const diff=w.score===null||p.score===null?null:w.score-p.score;
             const comparison=document.getElementById('weekly-comparison');
-            comparison.textContent=diff===null?'No comparison yet':(diff>0?'+':'')+diff+' points';
+            comparison.textContent=diff===null?'No comparison yet':diff===0?'No change':(diff>0?'+':'')+diff+' points';document.getElementById('weekly-comparison-note').textContent=diff===null?'Not enough recorded activity':'vs. previous week'+(insightsWeekOffset===0?' · same days':'');
             comparison.dataset.trend=diff===null?'neutral':diff>0?'up':diff<0?'down':'neutral';
             document.getElementById('weekly-score-caption').textContent=w.denominator?w.numerator+' of '+w.denominator+' planned check-ins · '+(insightsWeekOffset===0?'Week so far':'Full week'):'No planned activities yet';
             document.getElementById('weekly-task-count').textContent=w.taskDone+'/'+w.taskTotal;
@@ -3101,8 +3125,8 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
             const counts=days.map(day=>{const d=dayKey(day),r=activity[d];return d>getLocalTodayStr()?null:(r?.tasks||0)+(r?.habits||0);});
             const peak=Math.max(1,...counts.filter(n=>n!==null));
             document.getElementById('dash-momentum-total').textContent=counts.reduce((n,v)=>n+(v||0),0)+' check-ins';
-            document.getElementById('weekly-bars').innerHTML=counts.map((n,i)=>'<div class="insights-week-day" data-future="'+(n===null)+'"><span>'+(n===null?'—':n)+'</span><div class="insights-bar-track"><div style="height:'+(n===null?0:n*100/peak)+'%"></div></div><span>'+weekdayLabels[i]+'</span></div>').join('');
-            document.getElementById('streak-summary').innerHTML=w.habitRows.length?w.habitRows.map(h=>'<div class="weekly-habit-row"><div><strong>'+escapeHtml(h.title)+'</strong><span>'+h.done+'/'+(h.weekly?h.fullTarget:h.target)+'</span></div><div class="weekly-habit-track"><i style="width:'+Math.min(100,h.done/(h.weekly?h.fullTarget:h.target)*100)+'%"></i></div></div>').join(''):'<p class="workspace-empty">No scheduled habits for this period.</p>';
+            document.getElementById('weekly-bars').innerHTML=counts.map((n,i)=>'<div class="insights-week-day" data-future="'+(n===null)+'" data-today="'+(dayKey(days[i])===getLocalTodayStr())+'"><span>'+(n===null?'—':n)+'</span><div class="insights-bar-track"><div style="height:'+(n===null?0:n*100/peak)+'%"></div></div><span>'+weekdayLabels[i]+'</span></div>').join('');
+            document.getElementById('streak-summary').innerHTML=w.habitRows.length?w.habitRows.map(h=>'<div class="weekly-habit-row"><div><strong>'+escapeHtml(h.title)+'</strong><span>'+h.done+'/'+(h.weekly?h.fullTarget:h.displayTarget)+'</span></div><div class="weekly-habit-track"><i style="width:'+Math.min(100,h.done/(h.weekly?h.fullTarget:h.displayTarget)*100)+'%"></i></div></div>').join(''):'<p class="workspace-empty">No scheduled habits for this period.</p>';
             reviewHistory();
         }
         renderDailyPlanMode();
