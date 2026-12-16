@@ -1009,7 +1009,18 @@ body { background-color: var(--workspace-bg) !important; }
 #habit-section .workspace-empty{padding:8px 0!important;margin:0!important}
 #habit-section #add-habit-form[hidden]{display:none!important;margin:0!important}
 </style>
-</head>
+<style>
+#habit-order-list .compact-habit-edit{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--workspace-line)}
+.habit-edit-name{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.25}
+.habit-edit-name small{display:block;font-size:11px;color:var(--workspace-muted);margin-top:4px;font-weight:400}
+.habit-drag-handle,.habit-row-action{display:grid;place-items:center;flex:0 0 36px;width:36px;height:40px;border:0;background:transparent;color:var(--workspace-muted);border-radius:8px}
+.habit-drag-handle{touch-action:none;cursor:grab}.habit-dragging{opacity:.6;background:var(--workspace-control)}
+.habit-row-action.danger-button{color:var(--workspace-danger)}
+.habit-drag-handle svg,.habit-row-action svg{width:19px;height:19px}
+#habit-settings-dialog{max-width:min(92vw,380px)}
+#habit-settings-dialog .habit-goal-fields{padding:0}
+#habit-settings-dialog .workspace-actions{justify-content:flex-end;width:100%}
+</style></head>
 <body class="p-4 md:p-8">
 
 <!-- HEADER -->
@@ -1254,7 +1265,7 @@ body { background-color: var(--workspace-bg) !important; }
                 <h3>Edit habits</h3>
                 <div class="workspace-actions">
                     <button type="button" id="cancel-habit-order" class="workspace-button">Cancel</button>
-                    <button type="button" id="save-habit-order" class="workspace-button accent-button">Save</button>
+                    <button type="button" id="save-habit-order" class="workspace-button accent-button">Done</button>
                 </div>
             </div>
             <div id="habit-order-list" class="workspace-list"></div>
@@ -1314,6 +1325,8 @@ body { background-color: var(--workspace-bg) !important; }
 </nav>
 <div id="mini-focus" hidden><span id="mini-focus-time">25:00</span><button type="button" id="mini-focus-toggle">Start</button><button type="button" id="mini-focus-open" aria-label="Show focus timer">↗</button></div>
 
+<dialog id="habit-settings-dialog" class="task-edit-dialog" aria-labelledby="habit-settings-title">
+<form id="habit-settings-form" class="workspace-form"><h2 id="habit-settings-title">Edit habit</h2><label>Habit name<input id="habit-settings-name" required maxlength="100"></label><div id="habit-settings-goal" class="habit-goal-fields"></div><div class="workspace-actions"><button type="button" id="habit-settings-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button">Save</button></div></form></dialog>
 <dialog id="task-edit-dialog" class="task-edit-dialog" aria-labelledby="task-edit-heading">
     <form id="task-edit-form" class="workspace-form">
         <h2 id="task-edit-heading">Edit task</h2>
@@ -1954,45 +1967,46 @@ body { background-color: var(--workspace-bg) !important; }
         document.getElementById(button.id)?.focus();
     };
 
+    const habitSettingsDialog=document.getElementById('habit-settings-dialog');
+    const habitSettingsName=document.getElementById('habit-settings-name');
+    let editingHabitId=null,readHabitSettings=null;
+    const pendingHabitDeletes=new Set();
+    const iconHabit=(path)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
+    const openHabitSettings=(habit,id)=>{
+        editingHabitId=id;
+        const data={...habit,...habitGoalDraft.get(id)};
+        habitSettingsName.value=data.title;
+        readHabitSettings=goalFields(document.getElementById('habit-settings-goal'),data);
+        habitSettingsDialog.showModal();
+    };
+    document.getElementById('habit-settings-cancel').addEventListener('click',()=>habitSettingsDialog.close());
+    habitSettingsDialog.addEventListener('click',e=>{if(e.target!==habitSettingsDialog)return;const r=habitSettingsDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)habitSettingsDialog.close();});
+    document.getElementById('habit-settings-form').addEventListener('submit',e=>{
+        e.preventDefault();const title=habitSettingsName.value.trim();if(!title){habitSettingsName.focus();return;}
+        const goal=readHabitSettings?.();if(!goal||editingHabitId===null)return;
+        habitGoalDraft.set(editingHabitId,{title,...goal});habitSettingsDialog.close();renderHabitOrder();
+    });
     const renderHabitOrder = () => {
-        const orderList = document.getElementById('habit-order-list');
-        orderList.replaceChildren();
-        const records = new Map(habits.map(habit => [habit.id, habit]));
-        habitOrderDraft.forEach((id, index) => {
-            const habit = records.get(id);
-            if (!habit) return;
-            const row = document.createElement('div');
-            row.className = 'habit-order-row';
-            row.innerHTML = `<span class="habit-name">${escapeHtml(habit.title)}</span>
-                <div class="workspace-actions">
-                    <button type="button" class="workspace-button icon-button" data-step="-1" aria-label="Move ${escapeHtml(habit.title)} up" ${index === 0 ? 'disabled' : ''}>↑</button>
-                    <button type="button" class="workspace-button icon-button" data-step="1" aria-label="Move ${escapeHtml(habit.title)} down" ${index === habitOrderDraft.length - 1 ? 'disabled' : ''}>↓</button>
-                    <button type="button" class="workspace-button danger-button" data-remove>Delete</button>
-                </div>`;
-            const goalHost=document.createElement('div');goalHost.className='habit-goal-fields habit-edit-fields';row.append(goalHost);
-            const read=goalFields(goalHost,habitGoalDraft.get(id)||habit);
-            goalHost.addEventListener('change',()=>{const value=read();if(value)habitGoalDraft.set(id,value);});
-            row.dataset.habitId=String(id);
-            row.readGoal=read;
-            row.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => {
-                const next = index + Number(button.dataset.step);
-                [habitOrderDraft[index], habitOrderDraft[next]] = [habitOrderDraft[next], habitOrderDraft[index]];
-                renderHabitOrder();
-                const target = orderList.children[next];
-                (target.querySelector(`[data-step="${button.dataset.step}"]:not(:disabled)`) || target.querySelector('[data-step]:not(:disabled)'))?.focus();
-            }));
-            row.querySelector('[data-remove]').addEventListener('click', () => {
-                openModal('Delete habit', `Remove “${habit.title}”?`, () => {
-                    habits = habits.filter(record => record !== habit);
-                    habitOrderDraft = habitOrderDraft?.filter(record => record !== id) ?? null;
-                    if (!habitOrderDraft?.length) habitOrderDraft = null;
-                    saveToLocal();
-                    renderHabits();
-                    renderDashboard();
-                });
-            });
-            orderList.appendChild(row);
+        const orderList=document.getElementById('habit-order-list');orderList.replaceChildren();
+        const records=new Map(habits.map(h=>[h.id,h]));
+        const move=(from,to)=>{if(from<0||to<0||from>=habitOrderDraft.length||to>=habitOrderDraft.length||from===to)return;const [id]=habitOrderDraft.splice(from,1);habitOrderDraft.splice(to,0,id);renderHabitOrder();};
+        habitOrderDraft.forEach((id,index)=>{
+            const habit=records.get(id);if(!habit)return;
+            const data={...habit,...habitGoalDraft.get(id)},a=habitSchedule(data);
+            const summary=a.mode==='daily'?'Every day':a.mode==='weekly'?a.target+' times / week':a.days.map(i=>['Sat','Sun','Mon','Tue','Wed','Thu','Fri'][i]).join(', ');
+            const row=document.createElement('div');row.className='habit-order-row compact-habit-edit';row.dataset.index=index;
+            row.innerHTML=`<button type="button" class="habit-drag-handle" aria-label="Reorder ${escapeHtml(data.title)}; use arrow keys" title="Drag to reorder">${iconHabit('<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/>')}</button><div class="habit-edit-name"><strong>${escapeHtml(data.title)}</strong><small>${escapeHtml(summary)}</small></div><button type="button" class="habit-row-action" data-edit aria-label="Edit ${escapeHtml(data.title)}">${iconHabit('<path d="m16 3 5 5L8 21H3v-5L16 3Z"/><path d="m13 6 5 5"/>')}</button><button type="button" class="habit-row-action danger-button" data-remove aria-label="Delete ${escapeHtml(data.title)}">${iconHabit('<path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/>')}</button>`;
+            const handle=row.querySelector('.habit-drag-handle');
+            handle.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const next=index+(e.key==='ArrowUp'?-1:1);move(index,next);orderList.children[next]?.querySelector('.habit-drag-handle')?.focus();}});
+            handle.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();handle.setPointerCapture(e.pointerId);row.classList.add('habit-dragging');});
+            handle.addEventListener('pointerup',e=>{if(!handle.hasPointerCapture(e.pointerId))return;handle.releasePointerCapture(e.pointerId);row.classList.remove('habit-dragging');const dest=document.elementFromPoint(e.clientX,e.clientY)?.closest('.compact-habit-edit');if(dest&&orderList.contains(dest))move(index,Number(dest.dataset.index));});
+            handle.addEventListener('pointercancel',()=>row.classList.remove('habit-dragging'));
+            handle.addEventListener('lostpointercapture',()=>row.classList.remove('habit-dragging'));
+            row.querySelector('[data-edit]').addEventListener('click',()=>openHabitSettings(habit,id));
+            row.querySelector('[data-remove]').addEventListener('click',()=>openModal('Delete habit', 'Remove “'+data.title+'” when you save changes?',()=>{pendingHabitDeletes.add(id);habitOrderDraft=habitOrderDraft.filter(x=>x!==id);renderHabitOrder();}));
+            orderList.append(row);
         });
+        if(!habitOrderDraft.length)orderList.innerHTML='<p class="workspace-empty">No habits remaining. Save to confirm or cancel.</p>';
     };
 
     const renderHabits = () => {
@@ -2084,7 +2098,7 @@ body { background-color: var(--workspace-bg) !important; }
     });
     habitOrderButton.addEventListener('click', () => {
         habitHistory = false;
-        habitGoalDraft.clear();
+        habitGoalDraft.clear();pendingHabitDeletes.clear();
         habitOrderDraft = habits.map(habit => habit.id);
         setDisclosure(habitAdd, habitForm, false);
         renderHabits();
@@ -2094,13 +2108,13 @@ body { background-color: var(--workspace-bg) !important; }
         renderHabits();
     });
     document.getElementById('save-habit-order').addEventListener('click', () => {
-        for(const row of document.getElementById('habit-order-list').children){const value=row.readGoal?.();if(!value)return;habitGoalDraft.set(row.dataset.habitId,value);}
-        habits.forEach(h=>{const value=habitGoalDraft.get(String(h.id));if(value)Object.assign(h,value);});
+        habits=habits.filter(h=>!pendingHabitDeletes.has(h.id));
+        habits.forEach(h=>{const value=habitGoalDraft.get(h.id);if(value)Object.assign(h,value);});
         const order = new Map(habitOrderDraft.map((id, index) => [id, index]));
         habits.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
-        habitOrderDraft = null;
+        habitOrderDraft = null;habitGoalDraft.clear();pendingHabitDeletes.clear();
         saveToLocal();
-        renderHabits();
+        renderHabits();renderDashboard();
     });
 
     // ==== COURSES ====
