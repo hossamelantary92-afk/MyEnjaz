@@ -1,13 +1,11 @@
 // Private read-only bridge. Never expose the Notion token to browser code.
-const crypto = require('node:crypto');
+const authorize=require('../lib/agenda-auth');
 module.exports = async function handler(req,res) {
   res.setHeader('Cache-Control','private, no-store');
   if(req.method !== 'GET') return res.status(405).json({error:'Method not allowed'});
   const token=process.env.NOTION_TOKEN, key=process.env.ENJAZ_ACCESS_KEY;
-  if(!token || !key || key.length<24) return res.status(503).json({error:'Study connection not configured'});
-  const supplied=String(req.headers.authorization||'');
-  const digest=s=>crypto.createHash('sha256').update(s).digest();
-  if(!crypto.timingSafeEqual(digest(supplied),digest('Bearer '+key))) return res.status(401).json({error:'Access denied'});
+  if(!token) return res.status(503).json({error:'Study connection not configured'});
+  if(!await authorize(req)) return res.status(401).json({error:'Access denied'});
   try {
     const tasks=[]; let cursor; let pages=0;
     const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());

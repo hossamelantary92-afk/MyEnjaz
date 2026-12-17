@@ -3253,22 +3253,23 @@ let generation=0;const counts={study:null,reminders:null};const sourceStates={st
 const sources=[{id:'study',label:'Study & Reviews',url:'https://app.notion.com/p/408cbfe8780980a8bf6bfa45b8cd53e7'},{id:'reminders',label:'Daily reminders',url:'https://mi3ad.vercel.app/'}];
 const dom=id=>document.getElementById(id);
 function key(){return sessionStorage.getItem(keyName)||'';}
+async function credential(){if(key())return 'Bearer '+key();try{const token=await window.enjazAgendaToken?.();return token?'Firebase '+token:''}catch{return ''}}
 function update(){
  for(const source of sources){dom('agenda-'+source.id+'-enabled').checked=!!prefs[source.id];dom('agenda-'+source.id).hidden=!prefs[source.id]||(prefs.hideEmpty&&counts[source.id]===0&&sourceStates[source.id]==='Connected');}
- dom('agenda-hide-empty').checked=!!prefs.hideEmpty;const enabled=sources.filter(x=>prefs[x.id]);const empty=dom('agenda-empty');empty.hidden=enabled.some(x=>!dom('agenda-'+x.id).hidden);empty.textContent=enabled.length?'Nothing due today':'No sources enabled';configStatus.textContent=(key()?'Access key set for this session':'Not connected')+' · PharmAcademy: '+sourceStates.study+' · MI3AD: '+sourceStates.reminders;
+ dom('agenda-hide-empty').checked=!!prefs.hideEmpty;const enabled=sources.filter(x=>prefs[x.id]);const empty=dom('agenda-empty');empty.hidden=enabled.some(x=>!dom('agenda-'+x.id).hidden);empty.textContent=enabled.length?'Nothing due today':'No sources enabled';configStatus.textContent=(key()?'Access key set':'Firebase account connection')+' · PharmAcademy: '+sourceStates.study+' · MI3AD: '+sourceStates.reminders;
 }
-function clear(source,msg){counts[source.id]=null;sourceStates[source.id]=msg;const stem=source.id==='study'?'study':'reminder';dom(stem+'-sync-status').textContent='';const list=dom(stem+'-sync-list');list.replaceChildren();list.hidden=true;}
+function clear(source,msg){counts[source.id]=null;sourceStates[source.id]=msg;const stem=source.id==='study'?'study':'reminder';dom(stem+'-sync-status').textContent=msg;const list=dom(stem+'-sync-list');list.replaceChildren();list.hidden=true;}
 async function sync(){
- const ticket=++generation,access=key();dom('agenda-last-sync').hidden=true;update();
+ const ticket=++generation,access=await credential();if(ticket!==generation)return;dom('agenda-last-sync').hidden=true;update();
  if(!access){sources.forEach(x=>clear(x,'Not connected'));update();return;}
  if(location.hostname.endsWith('github.io')){sources.forEach(x=>clear(x,'Live sync requires Vercel'));update();return;}
  await Promise.all(sources.map(async source=>{
  if(!prefs[source.id]){clear(source,source.label);return;}
  const stem=source.id==='study'?'study':'reminder',status=dom(stem+'-sync-status'),list=dom(stem+'-sync-list');status.textContent='Syncing…';
  try{
- const r=await fetch('./api/'+source.id,{headers:{Authorization:'Bearer '+access},cache:'no-store'});
+ const r=await fetch('./api/'+source.id,{headers:{Authorization:access},cache:'no-store'});
  if(ticket!==generation)return;
- if(r.status===401)throw Error('Access key rejected');if(r.status===503)throw Error('Connection not configured');if(!r.ok)throw Error('Sync unavailable');
+ if(r.status===401)throw Error('Verify account or connect access key');if(r.status===503)throw Error('Connection not configured');if(!r.ok)throw Error('Sync unavailable');
  const data=await r.json();if(ticket!==generation)return;if(!Array.isArray(data.tasks))throw Error('Invalid response');
  list.replaceChildren();
  for(const task of data.tasks){
@@ -3278,19 +3279,19 @@ async function sync(){
  const copy=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');title.textContent=task.title;meta.textContent=source.id==='study'?[task.kind==='review'?(task.overdue?'Overdue review':'Review'):'Study',task.course].filter(Boolean).join(' · '):(task.overdue?'Overdue':'Today');copy.append(title,meta);link.append(copy);list.append(link);
  }
  list.hidden=!data.tasks.length;counts[source.id]=data.tasks.length;sourceStates[source.id]='Connected';status.textContent=data.tasks.length?data.tasks.length+' due':'Nothing due today';
- }catch(e){if(ticket===generation)clear(source,e.message==='Access key rejected'||e.message==='Connection not configured'?e.message:'Sync unavailable');}
+ }catch(e){if(ticket===generation)clear(source,e.message==='Verify account or connect access key'||e.message==='Connection not configured'?e.message:'Sync unavailable');}
  }));
  if(ticket===generation){update();const active=sources.filter(x=>prefs[x.id]);const last=dom('agenda-last-sync');if(active.length&&active.every(x=>sourceStates[x.id]==='Connected')){last.textContent='Last synced · '+new Intl.DateTimeFormat('en',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'}).format(new Date());last.hidden=false;}}
 }
 dom('agenda-settings').addEventListener('click',()=>{update();settings.showModal();});
-dom('agenda-refresh').addEventListener('click',()=>{if(!key())settings.showModal();else sync();});
+dom('agenda-refresh').addEventListener('click',()=>sync());
 dom('agenda-connect').addEventListener('click',()=>{if(location.hostname.endsWith('github.io')){configStatus.textContent='Use the Vercel version to connect securely.';return;}const v=prompt('Enter your Enjaz access key');if(!v||!v.trim())return;sessionStorage.setItem(keyName,v.trim());sync();});
 dom('agenda-disconnect').addEventListener('click',()=>{sessionStorage.removeItem(keyName);sync();});
 for(const source of sources)dom('agenda-'+source.id+'-enabled').addEventListener('change',e=>{prefs[source.id]=e.target.checked;try{localStorage.setItem(prefsName,JSON.stringify(prefs))}catch{}sync();});
 dom('agenda-hide-empty').addEventListener('change',e=>{prefs.hideEmpty=e.target.checked;try{localStorage.setItem(prefsName,JSON.stringify(prefs))}catch{}update();});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});sync();
+window.addEventListener('enjaz:agenda-auth',sync);window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});sync();
 })();
 </script>
-<script type="module" src="./cloud-sync.js?v=5"></script>
+<script type="module" src="./cloud-sync.js?v=6"></script>
 </body>
 </html>
