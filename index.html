@@ -3274,46 +3274,59 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 (()=>{
 const settings=document.getElementById('agenda-dialog'),configStatus=document.getElementById('agenda-config-status'),keyName='enjaz-study-access',prefsName='enjaz-agenda-sources';
 let prefs={study:true,reminders:true,hideEmpty:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(prefsName)||'{}')}}catch{}
-let generation=0;const counts={study:null,reminders:null};const sourceStates={study:"Not connected",reminders:"Not connected"};
+let generation=0,running=false,pending=false,lastRequest=0,currentScope=null,loadedDay=null;const counts={study:null,reminders:null};const sourceStates={study:"Not connected",reminders:"Not connected"};
 const sources=[{id:'study',label:'Study & Reviews',url:'https://app.notion.com/p/408cbfe8780980a8bf6bfa45b8cd53e7'},{id:'reminders',label:'Daily reminders',url:'https://mi3ad.vercel.app/'}];
 const dom=id=>document.getElementById(id);
 function key(){return sessionStorage.getItem(keyName)||'';}
+const cachePrefix='enjaz.agenda.cache.v2.';
+const dayKey=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+function cacheRead(scope,id){if(!scope)return null;try{const x=JSON.parse(localStorage.getItem(cachePrefix+scope+'.'+id)||'null');return x?.day===dayKey()&&Array.isArray(x.tasks)&&Number.isFinite(x.at)?x:null}catch{return null}}
+function cacheWrite(scope,id,tasks,day){if(!scope||day!==dayKey())return;try{localStorage.setItem(cachePrefix+scope+'.'+id,JSON.stringify({day,at:Date.now(),tasks}))}catch{}}
+function cachePurge(scope){if(!scope)return;for(const source of sources)try{localStorage.removeItem(cachePrefix+scope+'.'+source.id)}catch{}}
 async function credential(){try{const token=await window.enjazAgendaToken?.();if(token)return 'Firebase '+token}catch{}return key()?'Bearer '+key():''}
 function update(){
  for(const source of sources){dom('agenda-'+source.id+'-enabled').checked=!!prefs[source.id];dom('agenda-'+source.id).hidden=!prefs[source.id]||(prefs.hideEmpty&&counts[source.id]===0&&sourceStates[source.id]==='Connected');}
  dom('agenda-hide-empty').checked=!!prefs.hideEmpty;const enabled=sources.filter(x=>prefs[x.id]);const empty=dom('agenda-empty');empty.hidden=enabled.some(x=>!dom('agenda-'+x.id).hidden);empty.textContent=enabled.length?'Nothing due today':'No sources enabled';configStatus.textContent=(key()?'Access key set':'Firebase account connection')+' · PharmAcademy: '+sourceStates.study+' · MI3AD: '+sourceStates.reminders;
 }
 function clear(source,msg){counts[source.id]=null;sourceStates[source.id]=msg;const stem=source.id==='study'?'study':'reminder';dom(stem+'-sync-status').textContent=msg;delete dom(stem+'-sync-status').dataset.due;const list=dom(stem+'-sync-list');list.replaceChildren();list.hidden=true;}
-async function sync(){
- const ticket=++generation,access=await credential();if(ticket!==generation)return;dom('agenda-last-sync').hidden=true;update();
- if(!access){sources.forEach(x=>clear(x,'Not connected'));update();return;}
- if(location.hostname.endsWith('github.io')){sources.forEach(x=>clear(x,'Live sync requires Vercel'));update();return;}
- await Promise.all(sources.map(async source=>{
- if(!prefs[source.id]){clear(source,source.label);return;}
- const stem=source.id==='study'?'study':'reminder',status=dom(stem+'-sync-status'),list=dom(stem+'-sync-list');status.textContent='Syncing…';delete status.dataset.due;
- try{
- const r=await fetch('./api/'+source.id,{headers:{Authorization:access},cache:'no-store'});
- if(ticket!==generation)return;
- if(r.status===401)throw Error('Check account verification');if(!r.ok){const err=await r.json().catch(()=>({}));const code=typeof err.code==='string'&&/^(STATS_HTTP_\d{3}|LECTURES_HTTP_\d{3}|MI3AD_HTTP_\d{3}|STUDY_READ_FAILED|MI3AD_READ_FAILED)$/.test(err.code)?err.code:'';const messages={STATS_HTTP_404:'Academy Stats not shared',STATS_HTTP_403:'Academy Stats access denied',LECTURES_HTTP_404:'Lecture Tracker not shared',LECTURES_HTTP_403:'Lecture Tracker access denied',MI3AD_HTTP_401:'MI3AD connection key rejected',MI3AD_HTTP_404:'MI3AD account or endpoint not found',MI3AD_HTTP_503:'MI3AD connection not configured',MI3AD_HTTP_502:'MI3AD database read failed'};throw Error(code?(messages[code]||'Source error')+' ('+code+')':r.status===503?'Connection not configured':'Sync unavailable (HTTP '+r.status+')');}
- const data=await r.json();if(ticket!==generation)return;if(!Array.isArray(data.tasks))throw Error('Invalid response');
- list.replaceChildren();
- for(const task of data.tasks){
+function renderTasks(source,tasks){const stem=source.id==='study'?'study':'reminder',status=dom(stem+'-sync-status'),list=dom(stem+'-sync-list'); list.replaceChildren();
+ for(const task of tasks){
  const link=document.createElement('a');link.className='agenda-task-link';let url=source.url;
  if(source.id==='study'){try{const u=new URL(task.url);if(u.protocol==='https:'&&['www.notion.so','notion.so','app.notion.com'].includes(u.hostname))url=u.href;}catch{}}
  link.href=url;link.target='_blank';link.rel='noopener noreferrer';
  const copy=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');title.textContent=task.title;copy.dir=/^[\s\p{P}\p{N}]*[\p{Script=Arabic}]/u.test(task.title)?'rtl':'ltr';title.dir='auto';meta.dir='ltr';meta.textContent=source.id==='study'?[task.kind==='review'?(task.overdue?'Overdue review':'Review'):'Study',task.course].filter(Boolean).join(' · '):(task.overdue?'Overdue':'Today');copy.append(title,meta);link.append(copy);list.append(link);
  }
- list.hidden=!data.tasks.length;counts[source.id]=data.tasks.length;sourceStates[source.id]='Connected';status.textContent=data.tasks.length?data.tasks.length+' due':'Nothing due today';status.dataset.due=String(data.tasks.length>0);
- }catch(e){if(ticket===generation)clear(source,e.message==='Check account verification'||e.message==='Connection not configured'||/\((?:STATS_HTTP_|LECTURES_HTTP_|MI3AD_HTTP_|STUDY_READ_FAILED|MI3AD_READ_FAILED|HTTP )/.test(e.message)?e.message:'Sync unavailable');}
+ list.hidden=!tasks.length;counts[source.id]=tasks.length;sourceStates[source.id]='Connected';status.textContent=tasks.length?tasks.length+' due':'Nothing due today';status.dataset.due=String(tasks.length>0);
+}
+async function sync(force=false){
+ const scope=window.enjazAgendaScope?.()||null,day=dayKey();
+ if(scope!==currentScope||day!==loadedDay){generation++;if(currentScope&&scope!==currentScope)cachePurge(currentScope);currentScope=scope;loadedDay=day;for(const source of sources)clear(source,'Connecting…');dom('agenda-last-sync').hidden=true;lastRequest=0;}
+ if(running){pending=true;return;}if(!force&&Date.now()-lastRequest<3000)return;
+ running=true;const ticket=++generation;try{
+ if(scope&&!location.hostname.endsWith('github.io')){for(const source of sources){const saved=cacheRead(scope,source.id);if(prefs[source.id]&&counts[source.id]===null&&saved){renderTasks(source,saved.tasks);sourceStates[source.id]='Cached';const stem=source.id==='study'?'study':'reminder';dom(stem+'-sync-status').textContent=saved.tasks.length+' saved · updating';}}}update();
+ const access=await credential();if(ticket!==generation)return;lastRequest=Date.now();
+ if(!access){sources.forEach(x=>clear(x,'Not connected'));update();return;}
+ if(location.hostname.endsWith('github.io')){sources.forEach(x=>clear(x,'Live sync requires Vercel'));update();return;}
+ await Promise.all(sources.map(async source=>{
+ if(!prefs[source.id]){clear(source,source.label);return;}
+ const stem=source.id==='study'?'study':'reminder',status=dom(stem+'-sync-status'),list=dom(stem+'-sync-list');if(counts[source.id]===null){status.textContent='Syncing…';delete status.dataset.due;}
+ try{
+ const r=await fetch('./api/'+source.id,{headers:{Authorization:access},cache:'no-store',signal:AbortSignal.timeout(18000)});
+ if(ticket!==generation)return;
+ if(r.status===401)throw Error('Check account verification');if(!r.ok){const err=await r.json().catch(()=>({}));const code=typeof err.code==='string'&&/^(STATS_HTTP_\d{3}|LECTURES_HTTP_\d{3}|MI3AD_HTTP_\d{3}|STUDY_READ_FAILED|MI3AD_READ_FAILED)$/.test(err.code)?err.code:'';const messages={STATS_HTTP_404:'Academy Stats not shared',STATS_HTTP_403:'Academy Stats access denied',LECTURES_HTTP_404:'Lecture Tracker not shared',LECTURES_HTTP_403:'Lecture Tracker access denied',MI3AD_HTTP_401:'MI3AD connection key rejected',MI3AD_HTTP_404:'MI3AD account or endpoint not found',MI3AD_HTTP_503:'MI3AD connection not configured',MI3AD_HTTP_502:'MI3AD database read failed'};throw Error(code?(messages[code]||'Source error')+' ('+code+')':r.status===503?'Connection not configured':'Sync unavailable (HTTP '+r.status+')');}
+ const data=await r.json();if(ticket!==generation||day!==dayKey())return;if(!Array.isArray(data.tasks))throw Error('Invalid response');
+ renderTasks(source,data.tasks);cacheWrite(scope,source.id,data.tasks,day);update();
+ }catch(e){if(ticket===generation){if(counts[source.id]!==null&&scope&&e.message!=='Check account verification'){sourceStates[source.id]='Cached · refresh failed';status.textContent=counts[source.id]+' saved · refresh failed';delete status.dataset.due;}else{if(e.message==='Check account verification')cachePurge(scope);clear(source,e.message==='Check account verification'||e.message==='Connection not configured'||/\((?:STATS_HTTP_|LECTURES_HTTP_|MI3AD_HTTP_|STUDY_READ_FAILED|MI3AD_READ_FAILED|HTTP )/.test(e.message)?e.message:'Sync unavailable');}}}
  }));
  if(ticket===generation){update();const active=sources.filter(x=>prefs[x.id]);const last=dom('agenda-last-sync');if(active.length&&active.every(x=>sourceStates[x.id]==='Connected')){last.textContent='Last synced · '+new Intl.DateTimeFormat('en',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'}).format(new Date());last.hidden=false;}}
+ }finally{running=false;if(pending){pending=false;queueMicrotask(()=>sync(true));}}
 }
 dom('agenda-settings').addEventListener('click',()=>{update();settings.showModal();});
 dom('agenda-account').addEventListener('click',()=>{settings.close();dom('cloud-account-btn').click()});
-dom('agenda-refresh').addEventListener('click',()=>sync());
-dom('agenda-connect').addEventListener('click',()=>{if(location.hostname.endsWith('github.io')){configStatus.textContent='Use the Vercel version to connect securely.';return;}const v=prompt('Enter your Enjaz access key');if(!v||!v.trim())return;sessionStorage.setItem(keyName,v.trim());sync();});
-dom('agenda-disconnect').addEventListener('click',()=>{sessionStorage.removeItem(keyName);sync();});
-for(const source of sources)dom('agenda-'+source.id+'-enabled').addEventListener('change',e=>{prefs[source.id]=e.target.checked;try{localStorage.setItem(prefsName,JSON.stringify(prefs))}catch{}sync();});
+dom('agenda-refresh').addEventListener('click',()=>sync(true));
+dom('agenda-connect').addEventListener('click',()=>{if(location.hostname.endsWith('github.io')){configStatus.textContent='Use the Vercel version to connect securely.';return;}const v=prompt('Enter your Enjaz access key');if(!v||!v.trim())return;sessionStorage.setItem(keyName,v.trim());sync(true);});
+dom('agenda-disconnect').addEventListener('click',()=>{sessionStorage.removeItem(keyName);sync(true);});
+for(const source of sources)dom('agenda-'+source.id+'-enabled').addEventListener('change',e=>{prefs[source.id]=e.target.checked;try{localStorage.setItem(prefsName,JSON.stringify(prefs))}catch{}sync(true);});
 dom('agenda-hide-empty').addEventListener('change',e=>{prefs.hideEmpty=e.target.checked;try{localStorage.setItem(prefsName,JSON.stringify(prefs))}catch{}update();});
 window.addEventListener('enjaz:agenda-auth',sync);window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});sync();
 })();
@@ -3329,6 +3342,6 @@ window.addEventListener('enjaz:agenda-auth',sync);window.addEventListener('onlin
  dialog.addEventListener('close',()=>{outsideStart=false});
 }})();
 </script>
-<script type="module" src="./cloud-sync.js?v=8"></script>
+<script type="module" src="./cloud-sync.js?v=9"></script>
 </body>
 </html>
