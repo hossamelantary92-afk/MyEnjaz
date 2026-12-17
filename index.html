@@ -1352,6 +1352,16 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 .pomo-confirm-actions button{min-height:44px;border-radius:10px;font-size:14px;font-weight:650;border:1px solid var(--workspace-line)}
 #pomo-reset-accept{background:#e6b85e;color:#172436;border-color:transparent}
 </style>
+<style id="focus-safe-area-polish">
+#pomo-section.focus-screen{background-image:var(--focus-photo,none)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;box-sizing:border-box}
+#pomo-section:not(.focus-screen){background-image:none!important}
+#pomo-quick-toggle[data-running="true"]{background:#e6b85e!important;color:#172436!important;border-color:transparent!important}
+@media(max-width:640px){
+#enjaz-signature{padding-top:calc(10px + env(safe-area-inset-top))!important}
+@media(display-mode:standalone){#enjaz-signature{padding-top:calc(10px + max(env(safe-area-inset-top), 20px))!important}}
+body.focus-open{overflow:hidden!important}
+}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
@@ -1881,7 +1891,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     });
 
     const POMO_BG_KEY='productivityDashPomoBackground';
-    const applyPomoBackground=(url)=>{ const sec=document.getElementById('pomo-section'); if(!sec)return; if(url){sec.style.setProperty('background-image',`linear-gradient(rgba(9,28,44,.76),rgba(9,28,44,.86)),url("${url}")`,'important');sec.style.backgroundSize='cover';sec.style.backgroundPosition='center';localStorage.setItem(POMO_BG_KEY,url);}else{sec.style.removeProperty('background-image');localStorage.removeItem(POMO_BG_KEY);} document.querySelectorAll('.pomo-bg-choice').forEach(b=>b.classList.toggle('selected',b.dataset.bg===url)); };
+    const applyPomoBackground=(url)=>{ const sec=document.getElementById('pomo-section'); if(!sec)return; if(url){sec.style.setProperty('--focus-photo',`linear-gradient(rgba(9,28,44,.76),rgba(9,28,44,.86)),url("${url}")`);localStorage.setItem(POMO_BG_KEY,url);}else{sec.style.removeProperty('--focus-photo');localStorage.removeItem(POMO_BG_KEY);} document.querySelectorAll('.pomo-bg-choice').forEach(b=>b.classList.toggle('selected',b.dataset.bg===url)); };
     applyPomoBackground(localStorage.getItem(POMO_BG_KEY));
     document.getElementById('pomo-bg-btn')?.addEventListener('click',()=>document.getElementById('pomo-bg-panel')?.classList.remove('hidden'));
     document.getElementById('pomo-bg-close')?.addEventListener('click',()=>document.getElementById('pomo-bg-panel')?.classList.add('hidden'));
@@ -1945,8 +1955,9 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     const focusSelect=document.getElementById('focus-task-select'),focusProgress=document.getElementById('focus-task-progress'),focusSection=document.getElementById('pomo-section');
     const refreshFocusChoice=()=>{const options=todos.filter(t=>!t.completed&&t.dateStr<=getLocalTodayStr());focusSelect.replaceChildren(new Option('Free Focus',''));for(const t of options)focusSelect.add(new Option(t.text,String(t.id)));if(focusTaskId&&!options.some(t=>String(t.id)===focusTaskId))focusSelect.add(new Option(focusTaskTitle||'Linked task',focusTaskId));focusSelect.value=focusTaskId;const onlyFree=options.length===0&&!focusTaskId;focusSelect.hidden=onlyFree;document.getElementById('focus-free-label').hidden=!onlyFree;const task=todos.find(t=>String(t.id)===focusTaskId);focusProgress.textContent=task?((Number(task.focusCompleted)||0)+' sessions'+(task.focusBlocks?' / '+task.focusBlocks:'')):'';};
     const chooseFocus=(id='',title='')=>{focusTaskId=String(id||'');focusTaskTitle=title;refreshFocusChoice();savePomoState();};
-    const showFocus=()=>{refreshFocusChoice();focusSection.classList.add('pomo-expanded','focus-screen');pomoQuickMore.setAttribute('aria-expanded','true');};
-    const hideFocus=()=>{closeFocusSettings();document.getElementById('pomo-bg-panel').classList.add('hidden');focusSection.classList.remove('focus-screen','pomo-expanded');pomoQuickMore.setAttribute('aria-expanded','false');};
+    let focusReturnY=0;
+    const showFocus=()=>{focusReturnY=window.scrollY;document.body.classList.add('focus-open');refreshFocusChoice();focusSection.classList.add('pomo-expanded','focus-screen');pomoQuickMore.setAttribute('aria-expanded','true');};
+    const hideFocus=()=>{closeFocusSettings();document.getElementById('pomo-bg-panel').classList.add('hidden');focusSection.classList.remove('focus-screen','pomo-expanded');pomoQuickMore.setAttribute('aria-expanded','false');document.body.classList.remove('focus-open');requestAnimationFrame(()=>{window.scrollTo(0,focusReturnY);});};
     focusSelect.addEventListener('change',()=>chooseFocus(focusSelect.value,focusSelect.selectedOptions[0]?.textContent||''));
     document.getElementById('focus-minimize').addEventListener('click',hideFocus);
     document.getElementById('focus-end').addEventListener('click',()=>{if((isPomoRunning||pomoTimeLeft<currentTotalTime)&&!confirm('End this session?'))return;currentCycle=1;focusSessionId='';chooseFocus();resetPomoState('work');});
@@ -1997,6 +2008,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         if (!pomoStartBtn) return;
         pomoStartBtn.textContent = running ? 'Pause' : (pomoTimeLeft < currentTotalTime ? 'Resume' : 'Start');
         pomoQuickToggle.textContent = pomoStartBtn.textContent;
+        pomoQuickToggle.dataset.running=String(running);
         focusSelect.disabled=running||pomoTimeLeft<currentTotalTime||pomoState!=='work';
         document.getElementById('focus-end').hidden=!(running||pomoTimeLeft<currentTotalTime||pomoState!=='work');
         pomoSkipBtn.hidden=pomoState==='work';
