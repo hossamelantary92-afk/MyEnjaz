@@ -1520,7 +1520,26 @@ body[data-panel=insights] .insights-shell{display:block!important}
 #cloud-account-dialog [hidden]{display:none!important}
 .cloud-recovery{border-top:1px solid rgba(148,163,184,.25);padding-top:12px}
 .cloud-recovery>button{align-self:flex-start}
-</style></head>
+</style><style id="cloud-account-polish">
+#cloud-account-dialog[data-auth="signed-in"]{width:min(400px,calc(100vw - 32px));padding:22px;box-sizing:border-box;border-radius:20px}
+#cloud-account-dialog[data-auth="signed-in"]> .workspace-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+#cloud-account-dialog[data-auth="signed-in"] .cloud-heading{display:contents}
+#cloud-account-dialog[data-auth="signed-in"] #cloud-title{grid-column:1;grid-row:1;font-size:20px}
+#cloud-account-dialog[data-auth="signed-in"] .cloud-x{grid-column:2;grid-row:1;width:32px;height:32px;min-height:32px;font-size:20px}
+#cloud-account-dialog[data-auth="signed-in"] #cloud-message{grid-column:1/-1;justify-self:start;padding:5px 10px;border-radius:20px;font-size:12px}
+#cloud-signed-in{grid-column:1/-1;gap:12px!important}
+#cloud-account-dialog #cloud-email-display{font-size:14px;font-weight:600;color:var(--workspace-text);overflow-wrap:anywhere}
+#cloud-verification:has(#cloud-verify-state[data-verified="true"]){border:0;padding:0;gap:0;margin-top:-8px}
+#cloud-verify-state[data-verified="true"]{font-size:12px}
+#cloud-verify-state[data-verified="true"]::before{content:"✓ ";font-weight:700}
+#cloud-verification:has(#cloud-verify-state[data-verified="true"]) #cloud-verify-note{display:none}
+#cloud-signed-in>.cloud-actions button{min-height:44px;border-radius:10px;font-size:14px}
+#cloud-signed-in>small{font-size:11px;opacity:.8;margin-top:-5px}
+#cloud-signed-in .cloud-recovery{padding-top:8px;gap:8px}
+#cloud-signed-in .cloud-recovery>button{width:100%;text-align:left;background:transparent;border:0;min-height:40px;padding:8px 0;font-size:13px;color:var(--workspace-muted)}
+#cloud-signed-in .cloud-recovery>button::after{content:"›";float:right;font-size:18px}
+</style>
+</head>
 <body class="p-4 md:p-8">
 
 <!-- HEADER -->
