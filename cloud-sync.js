@@ -36,7 +36,7 @@ function showConflict(remote,local){const base=readBase();conflictCopy={rev:remo
 const recovery=document.createElement('div');recovery.className='workspace-form';
 const recoveryButton=document.createElement('button');recoveryButton.type='button';recoveryButton.className='workspace-button';recoveryButton.textContent='Data Recovery';
 const recoveryList=document.createElement('div');recoveryList.hidden=true;recoveryList.className='workspace-form';
-recovery.append(recoveryButton,recoveryList);el('cloud-signed-in').after(recovery);
+recovery.append(recoveryButton,recoveryList);el('cloud-signed-in').append(recovery);recovery.classList.add('cloud-recovery');
 function recoveryRow(label,payload){
  const row=document.createElement('div');const title=document.createElement('strong');title.textContent=label;row.append(title);
  const p=document.createElement('p');p.textContent=payload&&valid(payload)?counts(payload):'No readable copy';row.append(p);
@@ -51,11 +51,11 @@ function requestSync(){if(busy){queued=true;return}sync()}
 
 
 let closeAfterLogin=false, closeTimer=null;
-const status=(s)=>{clearTimeout(closeTimer);if(s==='Synced'&&closeAfterLogin&&dialog.open&&user?.emailVerified){closeTimer=setTimeout(()=>{if(closeAfterLogin&&dialog.open&&!conflict&&el('cloud-message').textContent==='Synced'){closeAfterLogin=false;dialog.close()}},650)}el('cloud-message').textContent=s;el('cloud-message').dataset.state=s==='Synced'?'ok':s.startsWith('Offline')?'offline':s.startsWith('Different')||s.startsWith('Cloud has')?'conflict':'neutral';el('cloud-account-btn').title=s;el('cloud-account-btn').setAttribute('aria-label','Account: '+s);el('cloud-account-btn').dataset.syncState=el('cloud-message').dataset.state};
+const status=(s)=>{clearTimeout(closeTimer);if(s==='Synced'&&closeAfterLogin&&dialog.open&&user?.emailVerified){closeTimer=setTimeout(()=>{if(closeAfterLogin&&dialog.open&&!conflict&&el('cloud-message').textContent==='Synced'){closeAfterLogin=false;dialog.close()}},650)}el('cloud-message').textContent=s;el('cloud-message').dataset.quiet=String(s==='Local mode');el('cloud-message').dataset.state=s==='Synced'?'ok':s.startsWith('Offline')?'offline':s.startsWith('Different')||s.startsWith('Cloud has')?'conflict':'neutral';el('cloud-account-btn').title=s;el('cloud-account-btn').setAttribute('aria-label','Account: '+s);el('cloud-account-btn').dataset.syncState=el('cloud-message').dataset.state};
 function verificationView(){const verified=!!user?.emailVerified;el('cloud-verify-state').textContent=verified?'Email verified':'Verify email to connect Daily Agenda';el('cloud-verify-state').dataset.verified=String(verified);el('cloud-verify-actions').hidden=verified;}
 let checkingEmail=false,lastEmailCheck=0;
 async function checkEmail(force=false){const u=auth?.currentUser;if(!u||checkingEmail||!navigator.onLine||(!force&&(u.emailVerified||Date.now()-lastEmailCheck<5000)))return;checkingEmail=true;lastEmailCheck=Date.now();try{const was=u.emailVerified;await A.reload(u);if(auth.currentUser?.uid!==u.uid)return;user=auth.currentUser;verificationView();if(u.emailVerified){if(force||!was){await u.getIdToken(true);window.dispatchEvent(new Event('enjaz:agenda-auth'))}el('cloud-verify-note').textContent='Email verified. Daily Agenda is reconnecting.'}else if(force)el('cloud-verify-note').textContent='Not verified yet. Open the link in your email.'}catch{if(force)el('cloud-verify-note').textContent='Could not check verification. Try again.'}finally{checkingEmail=false}}
-function view(){if(!user||conflict)setAccountDataReady(false);el('cloud-login-form').hidden=!!user;el('cloud-signed-in').hidden=!user;el('cloud-email-display').textContent=user?.email||'';el('cloud-conflict').hidden=!conflict;verificationView()}
+function view(){dialog.dataset.auth=user?'signed-in':'login';el('cloud-title').textContent=user?'Cloud Sync':'Sign in';if(!user){recoveryList.hidden=true;recoveryList.replaceChildren();}if(!user||conflict)setAccountDataReady(false);el('cloud-login-form').hidden=!!user;el('cloud-signed-in').hidden=!user;el('cloud-email-display').textContent=user?.email||'';el('cloud-conflict').hidden=!conflict;verificationView()}
 el('cloud-account-btn').addEventListener('click',()=>{closeAfterLogin=!user;dialog.showModal();checkEmail()});
 dialog.addEventListener('close',()=>{closeAfterLogin=false;clearTimeout(closeTimer)});
 el('cloud-close').addEventListener('click',()=>dialog.close());
