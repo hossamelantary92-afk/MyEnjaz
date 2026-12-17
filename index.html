@@ -1490,19 +1490,22 @@ body[data-panel=insights] .insights-shell{display:block!important}
 .enjaz-primary-column>#courses-section:not(.fullscreen-active):not(.dashboard-fullscreen){grid-column:1}
 .enjaz-primary-column>#daily-review-card{grid-column:2;align-self:start}
 #courses-section:not(.fullscreen-active):not(.dashboard-fullscreen)>.workspace-heading{flex-wrap:wrap;gap:6px!important}
-#pomo-section:not(.focus-screen):not(.fullscreen-active):not(.dashboard-fullscreen) #pomo-expanded>div.flex.flex-col.items-center{display:grid!important;grid-template-columns:128px minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:4px 14px;align-items:center}
-#pomo-section:not(.focus-screen) .ring-container{grid-column:1;grid-row:1/4}
-#pomo-section:not(.focus-screen) .focus-choice{grid-column:2;grid-row:1;margin:0!important;width:100%}
-#pomo-section:not(.focus-screen) #pomo-mode-text{grid-column:2;grid-row:2;margin:0!important}
-#pomo-section:not(.focus-screen) #pomo-cycle-text{grid-column:2;grid-row:3;margin:0!important}
-#pomo-section:not(.focus-screen) .pomo-actions{grid-column:2;grid-row:4;margin:0!important}
-#pomo-section:not(.focus-screen) .focus-today-stats{grid-column:1/-1;grid-row:5;margin-top:6px!important;padding-top:8px!important}
 #desktop-weekly-habits{margin:0!important;min-width:0}
 #desktop-weekly-habits #habit-week-cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:none!important;overflow:visible}
 #desktop-weekly-habits #habit-week-view[hidden]{display:none!important}
 }
 </style>
 <style id="desktop-fullwidth-courses-review">@media(min-width:1024px){.enjaz-primary-column{display:flex!important;flex-direction:column}.enjaz-main>#courses-section,.enjaz-main>#daily-review-card{width:100%;box-sizing:border-box}body[data-panel=insights] .enjaz-main>#courses-section,body[data-panel=insights] .enjaz-main>#daily-review-card{display:none!important}.enjaz-main>#courses-section:not(.fullscreen-active):not(.dashboard-fullscreen)>.workspace-heading{flex-wrap:nowrap}.enjaz-main>#courses-section:not(.fullscreen-active):not(.dashboard-fullscreen){min-height:0!important}}</style>
+<style id="desktop-scroll-timer-fix">
+@media(min-width:1024px){
+#habit-section #habits-today-list,#habit-section #habit-week-cards,#desktop-weekly-habits #habit-week-cards{max-height:none!important;overflow:visible!important;overscroll-behavior:auto!important}
+#pomo-section:not(.focus-screen) .ring-container{width:128px!important;height:128px!important;margin:8px auto!important}
+#pomo-section:not(.focus-screen) .focus-choice{margin:0 auto 6px!important}
+#pomo-section:not(.focus-screen) #pomo-cycle-text{margin-bottom:6px!important}
+#pomo-section:not(.focus-screen) .pomo-actions{margin:6px auto!important;width:min(100%,360px)}
+#pomo-section:not(.focus-screen) .focus-today-stats{margin-top:8px!important;padding-top:8px!important}
+}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
@@ -1690,7 +1693,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
                     <button type="button" id="save-habit-order" class="workspace-button accent-button">حفظ</button>
                 </div>
             </div>
-            <button type="button" id="habit-presets" class="workspace-button">إضافة العادات المتفق عليها</button><div id="habit-order-list" class="workspace-list"></div>
+            <button type="button" id="habit-presets" hidden aria-hidden="true" tabindex="-1" style="display:none!important"></button><div id="habit-order-list" class="workspace-list"></div>
         </div>
     </div>
     <div id="archive-habits-view" class="hidden">
