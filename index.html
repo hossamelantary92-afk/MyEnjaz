@@ -3509,7 +3509,10 @@ window.addEventListener('enjaz:agenda-auth',()=>sync(true));window.addEventListe
  dialog.addEventListener('close',()=>{outsideStart=false});
 }})();
 </script>
-<script type="module" src="./cloud-sync.js?v=13"></script>
+<script>
+(()=>{const protectedArea='#habit-section,#tasks-section,#courses-section,#pomo-section,#daily-planning-mode,#daily-review-card,#daily-review-dialog';const allowed=()=>window.enjazCanEdit?.()===true;function block(e){if(allowed()||!e.target.closest?.(protectedArea))return;if(!e.target.closest('button,input,select,textarea,summary,[role="button"],[contenteditable]')&&e.type!=='submit')return;e.preventDefault();e.stopImmediatePropagation();if(e.type==='click'||e.type==='submit'){const d=document.getElementById('cloud-account-dialog');if(d&&!d.open)document.getElementById('cloud-account-btn')?.click();}}for(const type of ['click','beforeinput','change','submit','keydown','pointerdown'])document.addEventListener(type,e=>{if(type==='keydown'&&!['Enter',' ','Backspace','Delete'].includes(e.key)&&e.key.length!==1)return;block(e)},true);})();
+</script>
+<script type="module" src="./cloud-sync.js?v=14"></script>
 
 </body>
 </html>
