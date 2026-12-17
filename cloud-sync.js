@@ -7,9 +7,10 @@ const readBase=()=>{try{return JSON.parse(localStorage.getItem(baseKey)||'null')
 const writeBase=(uid,rev,payload)=>localStorage.setItem(baseKey,JSON.stringify({uid,rev,payload}));
 const valid=p=>{try{const o=JSON.parse(p);return !!o&&keys.every(k=>Object.hasOwn(o,k)&&(o[k]===null||typeof o[k]==='string'))}catch{return false}};
 let auth,db,F,A,user=null,busy=false,conflict=false,remoteUnsubscribe=null, queued=false, conflictCopy=null, lastAttempt=0, reconnecting=false, retryTimer=null, retryDelay=1500, localTimer=null, externalChange=false;
-function scheduleLocalSync(){clearTimeout(localTimer);localTimer=setTimeout(()=>{localTimer=null;requestSync()},350)}
+function scheduleLocalSync(){clearTimeout(localTimer);localTimer=null;requestSync()}
 function resumePage(){if(user&&!conflict)retryDelay=1500;if(externalChange&&!document.hidden){location.reload();return}requestSync()}
 window.addEventListener('enjaz:local-save',scheduleLocalSync);
+window.addEventListener('pagehide',()=>{if(user&&!conflict&&snapshot()!==readBase()?.payload)requestSync()});
 window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&(keys.includes(e.key)||e.key===null)){externalChange=true;if(!document.hidden){clearTimeout(localTimer);localTimer=setTimeout(()=>location.reload(),250)}}});
 function retrySync(){clearTimeout(retryTimer);if(!user||!navigator.onLine||conflict)return;retryTimer=setTimeout(()=>{retryTimer=null;requestSync()},retryDelay);retryDelay=Math.min(retryDelay*2,15000)}
 function reconnect(){if(!user||!navigator.onLine)return;status('Reconnecting…');retryDelay=1500;requestSync();retrySync();F.enableNetwork(db).then(requestSync).catch(()=>retrySync())}
