@@ -1482,6 +1482,26 @@ body[data-panel=insights] .insights-shell{display:block!important}
 #habit-section:not(.fullscreen-active):not(.dashboard-fullscreen) #habit-week-cards{max-height:180px;overflow-y:auto;overscroll-behavior:contain}
 }
 </style>
+<style id="desktop-balanced-dashboard">
+@media(min-width:1024px){
+.enjaz-header{padding-block:10px!important}
+.enjaz-primary-column{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.enjaz-primary-column>*{grid-column:1/-1}
+.enjaz-primary-column>#courses-section:not(.fullscreen-active):not(.dashboard-fullscreen){grid-column:1}
+.enjaz-primary-column>#daily-review-card{grid-column:2;align-self:start}
+#courses-section:not(.fullscreen-active):not(.dashboard-fullscreen)>.workspace-heading{flex-wrap:wrap;gap:6px!important}
+#pomo-section:not(.focus-screen):not(.fullscreen-active):not(.dashboard-fullscreen) #pomo-expanded>div.flex.flex-col.items-center{display:grid!important;grid-template-columns:128px minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:4px 14px;align-items:center}
+#pomo-section:not(.focus-screen) .ring-container{grid-column:1;grid-row:1/4}
+#pomo-section:not(.focus-screen) .focus-choice{grid-column:2;grid-row:1;margin:0!important;width:100%}
+#pomo-section:not(.focus-screen) #pomo-mode-text{grid-column:2;grid-row:2;margin:0!important}
+#pomo-section:not(.focus-screen) #pomo-cycle-text{grid-column:2;grid-row:3;margin:0!important}
+#pomo-section:not(.focus-screen) .pomo-actions{grid-column:2;grid-row:4;margin:0!important}
+#pomo-section:not(.focus-screen) .focus-today-stats{grid-column:1/-1;grid-row:5;margin-top:6px!important;padding-top:8px!important}
+#desktop-weekly-habits{margin:0!important;min-width:0}
+#desktop-weekly-habits #habit-week-cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:none!important;overflow:visible}
+#desktop-weekly-habits #habit-week-view[hidden]{display:none!important}
+}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
@@ -3547,12 +3567,15 @@ window.addEventListener('enjaz:agenda-auth',()=>sync(true));window.addEventListe
 }})();
 </script>
 <script>
-(()=>{const protectedArea='#habit-section,#tasks-section,#courses-section,#pomo-section,#daily-planning-mode,#daily-review-card,#daily-review-dialog,#habit-settings-dialog,#day-add-dialog,#task-edit-dialog,#pomo-reset-confirm';const allowed=()=>window.enjazCanEdit?.()===true;function block(e){if(allowed()||!e.target.closest?.(protectedArea))return;if(!e.target.closest('button,input,select,textarea,summary,[role="button"],[contenteditable]')&&e.type!=='submit')return;e.preventDefault();e.stopImmediatePropagation();if(e.type==='click'||e.type==='submit'){const d=document.getElementById('cloud-account-dialog');if(d&&!d.open)document.getElementById('cloud-account-btn')?.click();}}for(const type of ['click','beforeinput','change','submit','keydown','pointerdown'])document.addEventListener(type,e=>{if(type==='pointerdown')return;if(type==='keydown'&&!['Enter',' ','Backspace','Delete'].includes(e.key)&&e.key.length!==1)return;block(e)},true);})();
+(()=>{const protectedArea='#desktop-weekly-habits,#habit-section,#tasks-section,#courses-section,#pomo-section,#daily-planning-mode,#daily-review-card,#daily-review-dialog,#habit-settings-dialog,#day-add-dialog,#task-edit-dialog,#pomo-reset-confirm';const allowed=()=>window.enjazCanEdit?.()===true;function block(e){if(allowed()||!e.target.closest?.(protectedArea))return;if(!e.target.closest('button,input,select,textarea,summary,[role="button"],[contenteditable]')&&e.type!=='submit')return;e.preventDefault();e.stopImmediatePropagation();if(e.type==='click'||e.type==='submit'){const d=document.getElementById('cloud-account-dialog');if(d&&!d.open)document.getElementById('cloud-account-btn')?.click();}}for(const type of ['click','beforeinput','change','submit','keydown','pointerdown'])document.addEventListener(type,e=>{if(type==='pointerdown')return;if(type==='keydown'&&!['Enter',' ','Backspace','Delete'].includes(e.key)&&e.key.length!==1)return;block(e)},true);})();
 </script>
 <script type="module" src="./cloud-sync.js?v=14"></script>
 
 <script>
 (()=>{const mq=matchMedia('(min-width:1024px)'),review=document.getElementById('daily-review-card'),primary=document.querySelector('.enjaz-primary-column'),original=document.createComment('review-position');review.before(original);const insights=document.getElementById('open-insights-btn');function layout(){if(mq.matches){primary.append(review);}else{original.after(review);}label();}function label(){if(mq.matches)insights.textContent=document.body.dataset.panel==='insights'?'Today':'Insights';else insights.textContent='Insights';}insights.addEventListener('click',e=>{if(mq.matches&&document.body.dataset.panel==='insights'){e.stopImmediatePropagation();document.querySelector('.mobile-nav [data-panel="today"]').click();window.scrollTo(0,0);}},true);new MutationObserver(label).observe(document.body,{attributes:true,attributeFilter:['data-panel']});mq.addEventListener('change',layout);layout();})();
+</script>
+<script>
+(()=>{const mq=matchMedia('(min-width:1024px)'),habit=document.getElementById('habit-section'),week=document.getElementById('habit-week-view'),anchor=document.createComment('weekly-original'),workspace=document.querySelector('.enjaz-workspace'),host=document.createElement('section');host.id='desktop-weekly-habits';host.className='card workspace-panel';host.hidden=true;week.before(anchor);workspace.after(host);function layout(){const desktop=mq.matches&&document.body.dataset.panel!=='insights'&&document.body.dataset.panel!=='courses'&&!habit.classList.contains('fullscreen-active')&&!habit.classList.contains('dashboard-fullscreen')&&document.fullscreenElement!==habit;if(desktop){if(week.parentNode!==host)host.append(week);}else if(week.parentNode===host)anchor.after(week);host.hidden=!desktop||week.hidden;}new MutationObserver(layout).observe(habit,{attributes:true,attributeFilter:['class']});new MutationObserver(layout).observe(week,{attributes:true,attributeFilter:['hidden']});new MutationObserver(layout).observe(document.body,{attributes:true,attributeFilter:['data-panel']});mq.addEventListener('change',layout);document.addEventListener('fullscreenchange',layout);layout();document.addEventListener('click',e=>{if(host.contains(e.target)&&window.enjazCanEdit?.()!==true){e.preventDefault();e.stopImmediatePropagation();document.getElementById('cloud-account-btn')?.click();}},true);})();
 </script>
 </body>
 </html>
