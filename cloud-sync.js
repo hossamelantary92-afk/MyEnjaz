@@ -17,6 +17,21 @@ function reconnect(){if(!user||!navigator.onLine)return;status('Reconnecting…'
 const counts=p=>{try{const o=JSON.parse(p),d=JSON.parse(o.productivityDashData||'{}');return [d.todos,d.habits,d.courses].map(a=>Array.isArray(a)?a.length:0).join(' tasks · ').replace(/ tasks · (\d+) tasks · /,' tasks · $1 habits · ')+' courses'}catch{return 'Records unavailable'}};
 const describe=(payload,date)=>counts(payload)+'\n'+(date?'Updated '+new Date(date).toLocaleString():'Last edit time unknown');
 function showConflict(remote,local){conflictCopy={rev:remote?.revision,payload:remote?.payload,local};el('cloud-local-summary').textContent=describe(local,null);el('cloud-remote-summary').textContent=describe(remote?.payload,remote?.updatedAt?.toMillis?.());}
+// Read-only recovery inspection. No cloud or local records are replaced.
+const recovery=document.createElement('div');recovery.className='workspace-form';
+const recoveryButton=document.createElement('button');recoveryButton.type='button';recoveryButton.className='workspace-button';recoveryButton.textContent='Data Recovery';
+const recoveryList=document.createElement('div');recoveryList.hidden=true;recoveryList.className='workspace-form';
+recovery.append(recoveryButton,recoveryList);el('cloud-signed-in').after(recovery);
+function recoveryRow(label,payload){
+ const row=document.createElement('div');const title=document.createElement('strong');title.textContent=label;row.append(title);
+ const p=document.createElement('p');p.textContent=payload&&valid(payload)?counts(payload):'No readable copy';row.append(p);
+ if(payload&&valid(payload)){const b=document.createElement('button');b.type='button';b.className='workspace-button';b.textContent='Export backup';b.onclick=()=>{const url=URL.createObjectURL(new Blob([payload],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='enjaz-backup-'+label.toLowerCase().replace(/[^a-z]+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};row.append(b)}
+ recoveryList.append(row);
+}
+recoveryButton.onclick=async()=>{recoveryList.hidden=false;recoveryList.replaceChildren();recoveryRow('Current device',snapshot());recoveryRow('Local backup',localStorage.getItem(backupKey));recoveryRow('Last synced copy',readBase()?.payload);
+ if(!user){const p=document.createElement('p');p.textContent='Sign in to inspect cloud copies.';recoveryList.append(p);return}
+ const uid=user.uid;for(const [id,label] of [['state','Current cloud'],['previous','Previous cloud']]){try{const d=await F.getDocFromServer(F.doc(db,'users',uid,'sync',id));if(user?.uid!==uid)return;recoveryRow(label,d.exists()?d.data().payload:null)}catch(e){const p=document.createElement('p');p.textContent=label+': '+(e.code||'Unavailable');recoveryList.append(p)}}
+};
 function requestSync(){if(busy){queued=true;return}sync()}
 
 const status=(s)=>{el('cloud-message').textContent=s;el('cloud-message').dataset.state=s==='Synced'?'ok':s.startsWith('Offline')?'offline':s.startsWith('Different')||s.startsWith('Cloud has')?'conflict':'neutral';el('cloud-account-btn').title=s;el('cloud-account-btn').setAttribute('aria-label','Account: '+s)};
@@ -43,6 +58,7 @@ async function sync(mode='auto'){
  if(rev!==base.rev){if(local===base.payload)return {action:'remote',remote};return {action:'conflict',remote}}
  }
  if(mode==='device'&&remote){tx.set(F.doc(db,'users',uid,'sync','previous'),remote)}
+ if(mode==='auto'&&remote&&valid(remote.payload)){const getCounts=p=>{try{const d=JSON.parse(JSON.parse(p).productivityDashData||'{}');return ['todos','habits','courses'].map(k=>Array.isArray(d[k])?d[k].length:0)}catch{return [0,0,0]}};const lc=getCounts(local),rc=getCounts(remote.payload);if(lc.some((n,i)=>n===0&&rc[i]>0))return {action:'conflict',remote};}
  if(!remote||mode==='device'||local!==base?.payload){if(new TextEncoder().encode(local).length>800000)throw Error('Snapshot too large');tx.set(ref,{payload:local,revision:rev+1,updatedAt:F.serverTimestamp()});return {action:'same',rev:rev+1,payload:local}}
  return {action:'same',rev,payload:local};
  });
