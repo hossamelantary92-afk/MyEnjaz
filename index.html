@@ -1337,6 +1337,21 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 }
 @media(max-width:370px){#pomo-section .pomo-quick-title{font-size:15px!important;gap:3px}#pomo-section #pomo-quick-time{font-size:18px;min-width:65px;padding:6px}#pomo-section>.pomo-quick{gap:5px!important}#pomo-section #pomo-quick-toggle{padding-inline:10px}}
 </style>
+<style id="focus-settings-polish">
+#pomo-section.focus-screen #pomo-start-btn[class*="warning"]{background:#e6b85e!important;color:#172436!important;box-shadow:none}
+#pomo-section.focus-screen #pomo-display{font-variant-numeric:tabular-nums;text-shadow:0 2px 12px #0004}
+.focus-settings-sheet{gap:8px;padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.focus-settings-sheet>.flex{min-height:36px;gap:10px}
+.focus-settings-sheet label{font-size:14px;color:var(--workspace-text)}
+.focus-settings-sheet input{width:64px;min-height:36px;background:var(--workspace-control);border:1px solid var(--workspace-line)}
+#pomo-reset-confirm{box-sizing:border-box;width:min(90vw,360px);max-width:360px;border:1px solid var(--workspace-line);border-radius:18px;background:#102539;color:#eef5ff;padding:20px;box-shadow:0 16px 48px #0006;margin:auto}
+#pomo-reset-confirm::backdrop{background:#020a14a6;backdrop-filter:blur(4px)}
+#pomo-reset-confirm h3{font-size:18px;font-weight:700;margin:0 0 8px}
+#pomo-reset-confirm p{font-size:14px;line-height:1.5;color:#b5c7d6;margin:0 0 18px}
+.pomo-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pomo-confirm-actions button{min-height:44px;border-radius:10px;font-size:14px;font-weight:650;border:1px solid var(--workspace-line)}
+#pomo-reset-accept{background:#e6b85e;color:#172436;border-color:transparent}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
@@ -1458,6 +1473,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
                 </div>
 
                 <!-- Settings Panel -->
+                <dialog id="pomo-reset-confirm" aria-labelledby="pomo-reset-heading" aria-describedby="pomo-reset-copy"><h3 id="pomo-reset-heading">Reset current timer?</h3><p id="pomo-reset-copy">Changing timer settings will restart the current phase. Your completed sessions are kept.</p><div class="pomo-confirm-actions"><button type="button" id="pomo-reset-cancel" autofocus>Cancel</button><button type="button" id="pomo-reset-accept">Reset timer</button></div></dialog>
                 <div id="pomo-settings-panel" class="hidden"><div class="focus-settings-sheet" role="dialog" aria-modal="true" aria-labelledby="focus-settings-heading">
                     <div class="focus-settings-grip" aria-hidden="true"></div><h3 id="focus-settings-heading" class="text-white font-bold mb-2 text-center">Timer Settings</h3>
                     <div class="flex justify-between items-center px-6">
@@ -1865,7 +1881,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     });
 
     const POMO_BG_KEY='productivityDashPomoBackground';
-    const applyPomoBackground=(url)=>{ const sec=document.getElementById('pomo-section'); if(!sec)return; if(url){sec.style.setProperty('background-image',`linear-gradient(rgba(9,28,44,.62),rgba(9,28,44,.78)),url("${url}")`,'important');sec.style.backgroundSize='cover';sec.style.backgroundPosition='center';localStorage.setItem(POMO_BG_KEY,url);}else{sec.style.removeProperty('background-image');localStorage.removeItem(POMO_BG_KEY);} document.querySelectorAll('.pomo-bg-choice').forEach(b=>b.classList.toggle('selected',b.dataset.bg===url)); };
+    const applyPomoBackground=(url)=>{ const sec=document.getElementById('pomo-section'); if(!sec)return; if(url){sec.style.setProperty('background-image',`linear-gradient(rgba(9,28,44,.76),rgba(9,28,44,.86)),url("${url}")`,'important');sec.style.backgroundSize='cover';sec.style.backgroundPosition='center';localStorage.setItem(POMO_BG_KEY,url);}else{sec.style.removeProperty('background-image');localStorage.removeItem(POMO_BG_KEY);} document.querySelectorAll('.pomo-bg-choice').forEach(b=>b.classList.toggle('selected',b.dataset.bg===url)); };
     applyPomoBackground(localStorage.getItem(POMO_BG_KEY));
     document.getElementById('pomo-bg-btn')?.addEventListener('click',()=>document.getElementById('pomo-bg-panel')?.classList.remove('hidden'));
     document.getElementById('pomo-bg-close')?.addEventListener('click',()=>document.getElementById('pomo-bg-panel')?.classList.add('hidden'));
@@ -2176,17 +2192,22 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         return Number.isFinite(v) && v >= 1 ? Math.min(v, 240) : current;
     };
 
-    document.getElementById('pomo-save-settings')?.addEventListener('click', () => {
-        if((isPomoRunning||pomoTimeLeft<currentTotalTime)&&!confirm('Changing timer settings will reset the current phase. Continue?'))return;
-        config.work = readMinutes('pomo-work-input', config.work);
-        config.short = readMinutes('pomo-short-input', config.short);
-        config.long = readMinutes('pomo-long-input', config.long);
-        config.maxCycles=Math.min(12,readMinutes('pomo-cycles-input',config.maxCycles));currentCycle=Math.min(currentCycle,config.maxCycles);
-        try { localStorage.setItem(POMO_KEY, JSON.stringify(config)); } catch (e) {}
-        syncPomoInputs();
-        closeFocusSettings();
-        resetPomoState(pomoState);
+    const resetDialog=document.getElementById('pomo-reset-confirm');
+    let pendingTimerSettings=null;
+    function commitTimerSettings(next){
+        Object.assign(config,next);currentCycle=Math.min(currentCycle,config.maxCycles);
+        try{localStorage.setItem(POMO_KEY,JSON.stringify(config));window.dispatchEvent(new Event('enjaz:local-save'));}catch{}
+        syncPomoInputs();closeFocusSettings();resetPomoState(pomoState);
+    }
+    document.getElementById('pomo-save-settings')?.addEventListener('click',()=>{
+        const next={work:readMinutes('pomo-work-input',config.work),short:readMinutes('pomo-short-input',config.short),long:readMinutes('pomo-long-input',config.long),maxCycles:Math.min(12,readMinutes('pomo-cycles-input',config.maxCycles))};
+        if(Object.keys(next).every(k=>next[k]===config[k])){closeFocusSettings();return;}
+        if(isPomoRunning||pomoTimeLeft<currentTotalTime){pendingTimerSettings=next;resetDialog.showModal();return;}
+        commitTimerSettings(next);
     });
+    document.getElementById('pomo-reset-cancel').addEventListener('click',()=>resetDialog.close());
+    document.getElementById('pomo-reset-accept').addEventListener('click',()=>{const next=pendingTimerSettings;resetDialog.close();if(next)commitTimerSettings(next)});
+    resetDialog.addEventListener('close',()=>{pendingTimerSettings=null});
 
     pomoStartBtn?.addEventListener('click', async (e) => {
         e.preventDefault();
@@ -3355,5 +3376,6 @@ window.addEventListener('enjaz:agenda-auth',()=>sync(true));window.addEventListe
 }})();
 </script>
 <script type="module" src="./cloud-sync.js?v=12"></script>
+
 </body>
 </html>
