@@ -1301,6 +1301,9 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 #cloud-account-dialog #cloud-conflict{padding:10px;border:1px solid #b99b58;border-radius:12px}
 
 #cloud-account-dialog .cloud-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}#cloud-account-dialog .cloud-heading h2{margin:0;font-size:22px}#cloud-account-dialog .cloud-x{font-size:25px;width:36px;height:36px;border:1px solid #315461;border-radius:12px;color:inherit;background:transparent}#cloud-account-dialog #cloud-message{margin:0;padding:8px 10px;border-radius:10px;background:#173747}#cloud-account-dialog #cloud-message[data-state=ok]{color:#49e4ae;background:#153c38}#cloud-account-dialog #cloud-message[data-state=conflict]{color:#e8c77c}#cloud-account-dialog .cloud-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#cloud-account-dialog .cloud-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}#cloud-account-dialog .cloud-compare>div{min-width:0;border:1px solid #315461;border-radius:10px;padding:9px;background:#102838}#cloud-account-dialog .cloud-compare p{white-space:pre-line;margin:6px 0 0;font-size:12px}#cloud-account-dialog #cloud-conflict button{width:100%}#cloud-account-dialog #cloud-email-display{margin:0;font-size:12px}
+</style><style id="habit-daily-redesign">
+#habit-section #habits-today-list,#habit-week-cards{display:grid;gap:8px;max-height:none!important}
+.habit-new-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.habit-new-summary>div,.habit-new-row{border:1px solid var(--workspace-line,#344158);border-radius:13px;padding:10px;background:var(--workspace-surface,transparent)}.habit-new-summary>div{display:grid;gap:6px;text-align:center}.habit-new-summary strong{font-size:24px;color:var(--workspace-accent)}.habit-new-summary small{font-size:12px}.habit-new-line{display:flex;align-items:center;gap:8px;font-size:13px}.habit-new-line strong{flex:1;min-width:0;font-size:14px}.habit-new-line>span:last-of-type{font-size:12px;color:var(--workspace-muted);white-space:nowrap}.habit-new-icon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--workspace-accent);background:#34d39912;flex-shrink:0}.habit-new-icon svg{width:22px;height:22px}.habit-new-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0}.habit-new-days button,.habit-new-controls button,.habit-new-check{border:1px solid var(--workspace-line,#344158);border-radius:8px;min-height:35px;font-size:11px;padding:4px;color:var(--workspace-text)}.habit-new-days button small{display:block;font-size:10px}.habit-new-days button[aria-pressed=true],.habit-new-controls button[aria-pressed=true],.habit-new-check[aria-pressed=true]{background:#34d39924;color:var(--workspace-accent);border-color:var(--workspace-accent)}.habit-new-days button:disabled{opacity:.3}.habit-new-controls{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}.habit-new-controls button{flex:1;min-width:42px}.habit-new-controls input{width:82px;min-width:0;text-align:center}.habit-new-check{width:35px;height:35px;display:grid;place-items:center}.habit-new-check svg{width:19px;height:19px}.habit-new-track{height:5px;background:var(--workspace-line,#344158);border-radius:10px;overflow:hidden;margin-top:6px}.habit-new-track i{display:block;height:100%;background:var(--workspace-accent,#34d399);border-radius:10px}.habit-new-heading,#habit-today-date{font-weight:700;color:var(--workspace-text);font-size:15px;margin:12px 0 4px}.habit-goal-fields input,.habit-goal-fields select{width:100%}#habit-order-list .habit-row-action{width:auto;min-width:48px;font-size:11px}#habit-section [hidden]{display:none!important}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -1462,25 +1465,25 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 <button type="button" id="daily-review-card" class="card workspace-panel review-entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 14a8 8 0 0 1-9-9 8 8 0 1 0 9 9Z"/><path d="m15 4 1 2 2 1-2 1-1 2-1-2-2-1 2-1Z"/></svg><span><strong>Daily Review</strong><small id="daily-review-status" hidden></small></span><span id="daily-review-arrow" aria-hidden="true">›</span></button>
 <section id="habit-section" class="card workspace-panel">
     <div class="workspace-heading">
-        <h2>Habits</h2>
+        <h2>العادات</h2>
         <div class="workspace-actions">
-            <button type="button" id="edit-habit-order" class="workspace-button icon-button" aria-label="Edit habits" title="Edit habits"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 5 5L8 21H3v-5L16 3Z"/><path d="m13 6 5 5"/></svg></button>
+            <button type="button" id="edit-habit-order" class="workspace-button icon-button" aria-label="إدارة العادات" title="إدارة العادات"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 5 5L8 21H3v-5L16 3Z"/><path d="m13 6 5 5"/></svg></button>
             <button type="button" id="add-habit-toggle" class="workspace-button accent-button icon-button" aria-controls="add-habit-form" aria-expanded="false" aria-label="Add habit" title="Add habit">+</button>
         </div>
     </div>
 
     <div id="active-habits-view">
         <form id="add-habit-form" class="task-entry" hidden>
-            <input type="text" id="new-habit-input" required aria-label="Habit name" placeholder="Add a habit">
+            <input type="text" id="new-habit-input" required aria-label="اسم العادة" placeholder="اسم العادة">
             <button type="submit" class="workspace-button accent-button">Add</button>
             <div class="habit-goal-fields" id="new-habit-goal-fields"></div>
         </form>
         <div id="habit-view-tabs" hidden></div>
-        <div id="habit-today-view">
+        <div id="habit-today-view"><div id="habit-new-summary" class="habit-new-summary"></div><div class="habit-new-days" id="habit-new-days" dir="ltr"></div>
             <div class="habit-day-summary"><time id="habit-today-date"></time><span id="habits-today-progress" aria-live="polite"></span></div>
             <div id="habits-today-list" class="workspace-list"></div>
         </div>
-        <div id="habit-week-view" hidden>
+        <div id="habit-week-view" hidden><h3 class="habit-new-heading">العادات الأسبوعية</h3>
             <div class="period-picker">
                 <button type="button" class="workspace-button icon-button" id="habit-prev-week" aria-label="Previous week">‹</button>
                 <span id="habit-week-range" aria-live="polite"></span>
@@ -1500,7 +1503,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
                     <button type="button" id="save-habit-order" class="workspace-button accent-button">Done</button>
                 </div>
             </div>
-            <div id="habit-order-list" class="workspace-list"></div>
+            <button type="button" id="habit-presets" class="workspace-button">إضافة العادات المتفق عليها</button><div id="habit-order-list" class="workspace-list"></div>
         </div>
     </div>
     <div id="archive-habits-view" class="hidden">
@@ -1560,7 +1563,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 
 <dialog id="daily-review-dialog" aria-labelledby="review-title"><div class="review-page"><header class="review-header"><button type="button" id="review-back" class="workspace-button" aria-label="Back">‹</button><h2 id="review-title" tabindex="-1" autofocus>Daily Review</h2><span id="review-date"></span></header><main class="review-content"><div class="review-ring" id="review-ring"><div><strong id="review-percent">—</strong><small>Daily progress</small></div></div><div class="review-metrics"><div><strong id="review-tasks">0/0</strong><small>Tasks</small></div><div><strong id="review-habits">0/0</strong><small>Habits</small></div><div><strong id="review-focus">0m</strong><small>Focus</small></div></div><div class="review-list-heading"><h3>Unfinished tasks</h3><span id="review-remaining"></span></div><div id="review-list"></div><p id="review-error" role="status" class="day-error" hidden></p></main><footer class="review-footer"><button type="button" id="review-finish" class="workspace-button accent-button">Finish review</button></footer></div></dialog>
 <dialog id="habit-settings-dialog" class="task-edit-dialog" aria-labelledby="habit-settings-title">
-<form id="habit-settings-form" class="workspace-form"><h2 id="habit-settings-title" tabindex="-1" autofocus>Edit habit</h2><label>Habit name<input id="habit-settings-name" required maxlength="100"></label><div id="habit-settings-goal" class="habit-goal-fields"></div><div class="workspace-actions"><button type="button" id="habit-settings-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button">Save</button></div></form></dialog>
+<form id="habit-settings-form" class="workspace-form"><h2 id="habit-settings-title" tabindex="-1" autofocus>تعديل العادة</h2><label>اسم العادة<input id="habit-settings-name" required maxlength="100"></label><div id="habit-settings-goal" class="habit-goal-fields"></div><div class="workspace-actions"><button type="button" id="habit-settings-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button">Save</button></div></form></dialog>
 <dialog id="day-add-dialog" class="task-edit-dialog" aria-labelledby="day-add-title"><form id="add-task-form" class="workspace-form"><h2 id="day-add-title" tabindex="-1" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Quick add</h2>
             <div class="day-task-name">
                 <input type="text" id="task-input" required placeholder="What do you need to do?" aria-label="Task name">
@@ -2238,21 +2241,42 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     const habitPrev = document.getElementById('habit-prev-week');
     const habitNext = document.getElementById('habit-next-week');
     let habitView = 'week';
+    let habitSelectedDate = null;
     let habitWeekOffset = 0;
     let habitHistory = false;
     let habitOrderDraft = null;
 
-    // Existing habits default to daily; schedule changes never remove logged dates.
+    const habitDefaults=[
+      ['الصلاة','prayer','daily','parts',5,'',['الفجر','الظهر','العصر','المغرب','العشاء'],'5 صلوات في وقتها'],
+      ['الورد القرآني','quran','daily','simple',1,'',[],'إتمام الورد'],
+      ['الأذكار','sun','daily','parts',2,'',['الصباح','المساء'],'أذكار الصباح والمساء'],
+      ['المياه','water','daily','quantity',2500,'مل',[],'2.5 لتر'],
+      ['النوم','sleep','daily','quantity',7,'ساعة',[],'7 ساعات على الأقل'],
+      ['المشي','walk','daily','quantity',6000,'خطوة',[],'6000 خطوة'],
+      ['التغذية الصحية','food','daily','simple',1,'',[],'الالتزام بالنظام الغذائي'],
+      ['القراءة','book','daily','simple',1,'',[],'20 دقيقة'],
+      ['المصروفات','wallet','daily','simple',1,'',[],'تسجيل جميع العمليات'],
+      ['المذاكرة الصيدلانية','pharmacy','weekly','simple',5,'',[],'30–45 دقيقة'],
+      ['الإنجليزية','language','weekly','simple',5,'',[],'15 دقيقة'],
+      ['التمرين','workout','weekly','simple',3,'',[],'45 دقيقة مقاومة وكارديو'],
+      ['الشطرنج','chess','weekly','simple',3,'',[],'15 دقيقة'],
+      ['تصفية الذهن','reset','weekly','simple',3,'',[],'10 دقائق']
+    ];
+    const habitActive=(h,d)=>{if(h.createdAt&&dayKey(h.createdAt)>d)return false;let active=true;for(const event of (h.visibilityLog||[]).slice().sort((a,b)=>a.date.localeCompare(b.date))){if(event.date<=d)active=event.active;}return active;};
+    const habitConfig=(h,d)=>{let cfg=h;for(const event of (h.goalHistory||[]).slice().sort((a,b)=>a.date.localeCompare(b.date))){if(d<event.date){cfg={...h,...event.before};break;}}return cfg;};
     const habitSchedule = h => ({mode:['daily','weekly','specific'].includes(h.frequency)?h.frequency:'daily',target:Math.max(1,Math.min(7,Math.round(Number(h.weeklyTarget)||3))),days:Array.isArray(h.selectedDays)&&h.selectedDays.length?[...new Set(h.selectedDays.filter(n=>Number.isInteger(n)&&n>=0&&n<7))]:[0,2,4]});
-    const habitScheduled = (h,date) => {const a=habitSchedule(h);return a.mode!=='specific'||a.days.includes((localDateFromKey(date).getDay()+1)%7);};
-    const habitProgress = (h,dates) => {const a=habitSchedule(h);return {done:dates.filter(d=>habitScheduled(h,d)&&(h.completedDates||[]).includes(d)).length,target:a.mode==='weekly'?a.target:a.mode==='specific'?a.days.length:7};};
+    const habitScheduled = (h,date) => {const a=habitSchedule(habitConfig(h,date));return habitActive(h,date)&&(a.mode!=='specific'||a.days.includes((localDateFromKey(date).getDay()+1)%7));};
+    const habitFraction=(h,d)=>{const c=habitConfig(h,d),v=h.values?.[d];if(v===undefined)return (h.completedDates||[]).includes(d)?1:0;if(c.trackType==='parts')return Math.min(1,(Array.isArray(v)?v.filter(Boolean).length:0)/Math.max(1,(c.parts||[]).length));return Math.min(1,Math.max(0,Number(v)||0)/Math.max(.01,Number(c.amountGoal)||1));};
+    const habitProgress = (h,dates) => {const eligible=dates.filter(d=>habitScheduled(h,d)),a=habitSchedule(habitConfig(h,dates[dates.length-1]||todayStr));return {done:eligible.filter(d=>d<=todayStr).reduce((n,d)=>n+habitFraction(h,d),0),target:a.mode==='weekly'?Math.min(eligible.length,Math.ceil(a.target*eligible.length/7)):eligible.length};};
+    const habitPaths={prayer:'<path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-5a3 3 0 0 1 6 0v5M12 4V2"/>',quran:'<path d="M12 6v15M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2Z"/><path d="M6 8h3m6 0h3M6 12h3m6 0h3"/>',sun:'<path d="M3 19h18M6 16a6 6 0 0 1 12 0M12 3v3M4 7l2 2m14-2-2 2M2 13h2m16 0h2"/>',water:'<path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z M8 15a4 4 0 0 0 4 4"/>',sleep:'<path d="M3 18V7m18 11v-7H3m0 4h18M7 11V7h5a3 3 0 0 1 3 3v1M3 18v3m18-3v3"/>',walk:'<circle cx="13" cy="4" r="2"/><path d="m7 11 4-4 4 3 4 1m-8-4-2 7 5 3 1 5m-6-8-4 8"/>',food:'<path d="M3 3v7a3 3 0 0 0 6 0V3M6 3v19M20 3c-5 2-5 10 0 10v9M20 3v10"/>',book:'<path d="M12 5v16M3 3h5l4 2 4-2h5v16h-5l-4 2-4-2H3Z"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 8l14-5v2m4 6h-6v5h6m-3-2.5h.01"/>',pharmacy:'<path d="M3 12h18a9 9 0 0 1-18 0Zm4 9h10M12 12l6-9 3 2-5 7"/>',language:'<path d="m3 17 5-12 5 12M5 13h6m4-3h6m-5-3v3m1 0c0 4 2 7 5 9m-1-9c0 4-2 7-6 9"/>',workout:'<path d="M2 9v6m4-9v12m12-12v12m4-9v6M6 12h12M2 12h4m12 0h4"/>',chess:'<path d="M5 21h14l-1-4H7Zm3-4 2-5-5 1 1-5 6-5 5 3 2 8-1 3M11 8h.01"/>',reset:'<path d="M12 21c-7 0-10-4-10-10 4 0 7 2 10 6 3-4 6-6 10-6 0 6-3 10-10 10Zm0-4c-5-5-4-9 0-14 4 5 5 9 0 14Z"/>',default:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'};
+    const habitSvg=h=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(habitPaths[h.icon]||habitPaths.default)+'</svg>';
     const goalFields = (host,h={}) => {
-        const a=habitSchedule(h);
-        host.innerHTML='<label>Frequency<select data-frequency><option value="daily">Every day</option><option value="weekly">Times per week</option><option value="specific">Specific days</option></select></label><label data-weekly>Weekly target<select data-target>'+[1,2,3,4,5,6,7].map(n=>'<option>'+n+'</option>').join('')+'</select></label><fieldset data-specific><legend>Days</legend><div class="habit-day-options">'+['Sat','Sun','Mon','Tue','Wed','Thu','Fri'].map((d,i)=>'<label><input type="checkbox" value="'+i+'">'+d+'</label>').join('')+'</div></fieldset>';
-        const mode=host.querySelector('[data-frequency]'),target=host.querySelector('[data-target]'),checks=[...host.querySelectorAll('input[type=checkbox]')];
-        mode.value=a.mode;target.value=a.target;checks.forEach((c,i)=>c.checked=a.days.includes(i));
-        const refresh=()=>{host.querySelector('[data-weekly]').hidden=mode.value!=='weekly';host.querySelector('[data-specific]').hidden=mode.value!=='specific';checks.forEach(c=>c.setCustomValidity(''));};mode.addEventListener('change',refresh);checks.forEach(c=>c.addEventListener('change',()=>checks.forEach(x=>x.setCustomValidity(''))));refresh();
-        return ()=>{const days=checks.filter(c=>c.checked).map(c=>Number(c.value));if(mode.value==='specific'&&!days.length){checks[0].setCustomValidity('Select at least one day');checks[0].reportValidity();return null;}return {frequency:mode.value,weeklyTarget:Number(target.value),selectedDays:days};};
+      const a=habitSchedule(h);
+      host.innerHTML='<label>التكرار<select data-frequency><option value="daily">يومي</option><option value="weekly">أسبوعي</option><option value="specific">أيام محددة</option></select></label><label data-weekly>عدد الأيام في الأسبوع<select data-target>'+[1,2,3,4,5,6,7].map(n=>'<option>'+n+'</option>').join('')+'</select></label><fieldset data-specific><legend>الأيام</legend><div class="habit-day-options" dir="ltr">'+['Sat','Sun','Mon','Tue','Wed','Thu','Fri'].map((d,i)=>'<label><input type="checkbox" value="'+i+'">'+d+'</label>').join('')+'</div></fieldset><label data-type-label>طريقة المتابعة<select data-type><option value="simple">تم / لم يتم</option><option value="parts">بعدد</option><option value="quantity">بكمية</option></select></label><label data-parts-label>الأجزاء (افصل بينها بفاصلة)<input data-parts placeholder="صباح، مساء"></label><label data-amount-label>الكمية المطلوبة<input type="number" min="0.01" step="any" data-amount></label><label data-unit-label>الوحدة<input data-unit placeholder="ساعة أو مل أو خطوة"></label><label>الهدف<input data-description placeholder="مثلاً: 20 دقيقة"></label><label>الرمز<select data-icon>'+Object.keys(habitPaths).map(k=>'<option value="'+k+'">'+escapeHtml(habitDefaults.find(d=>d[1]===k)?.[0]||'عام')+'</option>').join('')+'</select></label>';
+      const q=x=>host.querySelector(x),mode=q('[data-frequency]'),target=q('[data-target]'),type=q('[data-type]'),checks=[...host.querySelectorAll('input[type=checkbox]')];
+      mode.value=a.mode;target.value=a.target;type.value=h.trackType||'simple';q('[data-parts]').value=(h.parts||[]).join('، ');q('[data-amount]').value=h.amountGoal||1;q('[data-unit]').value=h.unit||'';q('[data-description]').value=h.goalDescription||'';q('[data-icon]').value=h.icon||'default';checks.forEach((c,i)=>c.checked=a.days.includes(i));
+      const refresh=()=>{q('[data-weekly]').hidden=mode.value!=='weekly';q('[data-specific]').hidden=mode.value!=='specific';q('[data-type-label]').hidden=mode.value==='weekly';if(mode.value==='weekly')type.value='simple';q('[data-parts-label]').hidden=type.value!=='parts';q('[data-amount-label]').hidden=q('[data-unit-label]').hidden=type.value!=='quantity';};mode.addEventListener('change',refresh);type.addEventListener('change',refresh);refresh();
+      return ()=>{const days=checks.filter(c=>c.checked).map(c=>Number(c.value)),parts=q('[data-parts]').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean),amount=Number(q('[data-amount]').value);if(mode.value==='specific'&&!days.length||type.value==='parts'&&!parts.length||type.value==='quantity'&&!(amount>0)){alert('أكمل الهدف والأيام المطلوبة');return null;}return {frequency:mode.value,weeklyTarget:Number(target.value),selectedDays:days,trackType:type.value,parts,amountGoal:type.value==='quantity'?amount:1,unit:q('[data-unit]').value.trim(),goalDescription:q('[data-description]').value.trim(),icon:q('[data-icon]').value};};
     };
     let readNewHabitGoal=goalFields(document.getElementById('new-habit-goal-fields'));
     const habitGoalDraft=new Map();
@@ -2287,6 +2311,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     const habitSettingsName=document.getElementById('habit-settings-name');
     let editingHabitId=null,readHabitSettings=null;
     const pendingHabitDeletes=new Set();
+    const pendingHabitVisibility=new Map();
     const iconHabit=(path)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
     const openHabitSettings=(habit,id)=>{
         editingHabitId=id;
@@ -2310,7 +2335,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         habitOrderDraft.forEach((id,index)=>{
             const habit=records.get(id);if(!habit)return;
             const data={...habit,...habitGoalDraft.get(id)},a=habitSchedule(data);
-            const summary=a.mode==='daily'?'Every day':a.mode==='weekly'?a.target+' times / week':a.days.map(i=>['Sat','Sun','Mon','Tue','Wed','Thu','Fri'][i]).join(', ');
+            const summary=a.mode==='daily'?'يومي':a.mode==='weekly'?a.target+' أيام أسبوعيًا':a.days.map(i=>['Sat','Sun','Mon','Tue','Wed','Thu','Fri'][i]).join(', ');
             const row=document.createElement('div');row.className='habit-order-row compact-habit-edit';row.dataset.index=index;
             row.innerHTML=`<button type="button" class="habit-drag-handle" aria-label="Reorder ${escapeHtml(data.title)}; use arrow keys" title="Drag to reorder">${iconHabit('<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/>')}</button><div class="habit-edit-name"><strong>${escapeHtml(data.title)}</strong><small>${escapeHtml(summary)}</small></div><button type="button" class="habit-row-action" data-edit aria-label="Edit ${escapeHtml(data.title)}">${iconHabit('<path d="m16 3 5 5L8 21H3v-5L16 3Z"/><path d="m13 6 5 5"/>')}</button><button type="button" class="habit-row-action danger-button" data-remove aria-label="Delete ${escapeHtml(data.title)}">${iconHabit('<path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/>')}</button>`;
             const handle=row.querySelector('.habit-drag-handle');
@@ -2320,65 +2345,51 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
             handle.addEventListener('pointercancel',()=>row.classList.remove('habit-dragging'));
             handle.addEventListener('lostpointercapture',()=>row.classList.remove('habit-dragging'));
             row.querySelector('[data-edit]').addEventListener('click',()=>openHabitSettings(habit,id));
-            row.querySelector('[data-remove]').addEventListener('click',()=>openModal('Delete habit', 'Remove “'+data.title+'” when you save changes?',()=>{pendingHabitDeletes.add(id);habitOrderDraft=habitOrderDraft.filter(x=>x!==id);renderHabitOrder();}));
+            const visibility=row.querySelector('[data-remove]');const active=pendingHabitVisibility.get(id)??habitActive(habit,getLocalTodayStr());visibility.classList.remove('danger-button');visibility.textContent=active?'إخفاء':'إظهار';visibility.setAttribute('aria-label',visibility.textContent+' '+data.title);visibility.addEventListener('click',()=>{pendingHabitVisibility.set(id,!active);renderHabitOrder();});
             orderList.append(row);
         });
         if(!habitOrderDraft.length)orderList.innerHTML='<p class="workspace-empty">No habits remaining. Save to confirm or cancel.</p>';
     };
 
+    const habitNumber=n=>String(Math.round(n*100)/100);
+    const habitSet=(h,d,v)=>{if(d>getLocalTodayStr()||!habitScheduled(h,d))return;const c=habitConfig(h,d);h.values={...(h.values||{}),[d]:v};const dates=new Set(h.completedDates||[]);if(habitFraction(h,d)>=1)dates.add(d);else dates.delete(d);h.completedDates=[...dates];saveToLocal();renderHabits();renderDashboard();};
+    const habitBar=f=>'<div class="habit-new-track"><i style="width:'+Math.min(100,Math.max(0,f*100))+'%"></i></div>';
     const renderHabits = () => {
-        const editing = Boolean(habitOrderDraft);
-        document.getElementById('active-habits-view').hidden = habitHistory;
-        document.getElementById('archive-habits-view').classList.toggle('hidden', !habitHistory);
-        habitHistoryButton.setAttribute('aria-expanded', String(habitHistory));
-        habitOrderButton.disabled = !habits.length || editing;
-        habitAdd.disabled = editing;
-        document.getElementById('habit-view-tabs').hidden = true;
-        document.getElementById('habit-today-view').hidden = editing || habitView !== 'today';
-        document.getElementById('habit-week-view').hidden = editing || habitView !== 'week';
-        document.getElementById('habit-edit-view').hidden = !editing;
-        updateTabs(habitTabs, 'habitView', habitView);
-
-        if (habitHistory) {
-            document.getElementById('archive-habits-list').innerHTML = habits.length
-                ? habits.map(habit => `<div class="habit-order-row"><span class="habit-name">${escapeHtml(habit.title)}</span><span>${new Set(habit.completedDates || []).size} days logged</span></div>`).join('')
-                : '<p class="workspace-empty">No habits yet.</p>';
-            return;
-        }
-        if (editing) {
-            renderHabitOrder();
-            return;
-        }
-
-        if (habitView === 'today') {
-            const date = document.getElementById('habit-today-date');
-            date.dateTime = todayStr;
-            date.textContent = shortDate.format(localDateFromKey(todayStr));
-            const eligible=habits.filter(h=>habitScheduled(h,todayStr)&&(habitSchedule(h).mode!=='weekly'||habitProgress(h,getWeekDates().map(dayKey)).done<habitSchedule(h).target||(h.completedDates||[]).includes(todayStr)));
-            const done=eligible.filter(h=>(h.completedDates||[]).includes(todayStr)).length;
-            document.getElementById('habits-today-progress').textContent = `${done} of ${eligible.length} done`;
-            const list = document.getElementById('habits-today-list');
-            list.innerHTML = habits.length
-                ? habits.map((habit, index) => eligible.includes(habit)?makeHabitCheck(habit, index, todayStr, true):'').join('') || '<p class="workspace-empty">No habits due today.</p>'
-                : '<p class="workspace-empty">No habits yet.</p>';
-            list.querySelectorAll('[data-habit-date]').forEach(button => button.addEventListener('click', () => toggleHabitDay(button)));
-            return;
-        }
-
-        const week = getWeekDates(habitWeekOffset);
-        const dates = week.map(dayKey);
-        document.getElementById('habit-week-range').textContent = weekRange(week);
-        habitNext.disabled = habitWeekOffset >= 0;
-        document.getElementById('habit-days-header').innerHTML = '<th scope="col">Habit</th>' +
-            dates.map((date, index) => `<th scope="col" ${date === todayStr ? 'class="habit-current-day" aria-current="date"' : ''}>${weekdayLabels[index][0]+weekdayLabels[index].slice(1).toLowerCase()}<small class="habit-date-num">${week[index].getDate()}</small></th>`).join('');
-        const list = document.getElementById('habits-list');
-        list.innerHTML = habits.map((habit, index) => {const p=habitProgress(habit,dates);const a=habitSchedule(habit);return `<tr><th scope="row">${escapeHtml(habit.title)}<small class="habit-target ${p.done>=p.target?'achieved':''}">${p.done}/${p.target} · ${a.mode==='daily'?'Daily':a.mode==='weekly'?'Weekly':'Days'}</small></th>` +
-            dates.map(date => `<td ${date === todayStr ? 'class="habit-current-day"' : ''}>${makeHabitCheck(habit, index, date, false)}</td>`).join('') + '</tr>';}).join('');
-        document.getElementById('habit-goals-achieved').textContent=habits.filter(h=>{const p=habitProgress(h,dates);return p.done>=p.target;}).length+'/'+habits.length;
-        list.querySelectorAll('[data-habit-date]').forEach(button => button.addEventListener('click', () => toggleHabitDay(button)));
-        document.getElementById('habit-week-empty').hidden = !!habits.length;
+      const editing=Boolean(habitOrderDraft),q=id=>document.getElementById(id);
+      q('active-habits-view').hidden=habitHistory;q('archive-habits-view').classList.toggle('hidden',!habitHistory);
+      habitHistoryButton.setAttribute('aria-expanded',String(habitHistory));habitOrderButton.disabled=editing;habitAdd.disabled=editing;
+      q('habit-today-view').hidden=editing;q('habit-week-view').hidden=editing;q('habit-edit-view').hidden=!editing;
+      if(habitHistory){q('archive-habits-list').innerHTML=habits.map(h=>'<div class="habit-order-row"><span>'+escapeHtml(h.title)+'</span><span>'+new Set(h.completedDates||[]).size+' يوم</span></div>').join('');return;}
+      if(editing){renderHabitOrder();return;}
+      const week=getWeekDates(habitWeekOffset),dates=week.map(dayKey),now=getLocalTodayStr(),d=dates.includes(habitSelectedDate)?habitSelectedDate:(dates.includes(now)?now:dates[6]);habitSelectedDate=d;
+      habitNext.disabled=habitWeekOffset>=0;q('habit-week-range').textContent=weekRange(week);
+      const daily=habits.filter(h=>habitScheduled(h,d)&&habitSchedule(habitConfig(h,d)).mode!=='weekly');
+      const weekly=habits.filter(h=>habitSchedule(habitConfig(h,d)).mode==='weekly'&&habitActive(h,d));
+      const dp=daily.length?Math.round(daily.reduce((n,h)=>n+habitFraction(h,d),0)*100/daily.length):null;
+      const wp=weekly.map(h=>habitProgress(h,dates)).filter(p=>p.target>0);
+      const w=wp.length?Math.round(wp.reduce((n,p)=>n+Math.min(1,p.done/p.target),0)*100/wp.length):null;
+      q('habit-new-summary').innerHTML=[['التزام اليوم',dp],['التزام الأسبوع',w]].map(([label,p])=>'<div><small>'+label+'</small><strong>'+(p===null?'—':p+'%')+'</strong>'+habitBar((p||0)/100)+'</div>').join('');
+      q('habit-new-days').innerHTML=dates.map((x,i)=>'<button type="button" data-select-day="'+x+'" '+(x>now?'disabled':'')+' aria-pressed="'+(x===d)+'">'+['Sat','Sun','Mon','Tue','Wed','Thu','Fri'][i]+'<small>'+week[i].getDate()+'</small></button>').join('');
+      q('habit-new-days').querySelectorAll('button').forEach(b=>b.onclick=()=>{habitSelectedDate=b.dataset.selectDay;renderHabits();});
+      q('habit-today-date').textContent='العادات اليومية';q('habits-today-progress').textContent='';
+      const list=q('habits-today-list');list.innerHTML='';
+      for(const h of daily){const c=habitConfig(h,d),fraction=habitFraction(h,d),row=document.createElement('article');row.className='habit-new-row';row.dir='rtl';
+        const raw=h.values?.[d],parts=c.parts||[],value=raw===undefined?(fraction===1?Number(c.amountGoal)||1:0):raw;
+        const summary=c.trackType==='parts'?Math.round(fraction*parts.length)+' / '+parts.length:c.trackType==='quantity'?habitNumber(value)+' / '+habitNumber(c.amountGoal)+' '+escapeHtml(c.unit||''):fraction===1?'تم':'';
+        row.innerHTML='<div class="habit-new-line"><span class="habit-new-icon">'+habitSvg(h)+'</span><strong>'+escapeHtml(h.title)+'</strong><span dir="auto">'+summary+'</span></div>';
+        if(c.trackType==='parts'){const states=Array.isArray(raw)?raw:parts.map(()=>fraction===1);const bar=document.createElement('div');bar.className='habit-new-controls';parts.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=p;b.setAttribute('aria-pressed',String(!!states[i]));b.onclick=()=>habitSet(h,d,parts.map((_,j)=>j===i?!states[j]:!!states[j]));bar.append(b);});row.append(bar);}
+        else if(c.trackType==='quantity'){row.insertAdjacentHTML('beforeend',habitBar(fraction));const bar=document.createElement('div');bar.className='habit-new-controls';const input=document.createElement('input');input.type='number';input.min='0';input.step='any';input.value=Number(value)||0;input.setAttribute('aria-label','الكمية المحققة');input.onchange=()=>habitSet(h,d,Math.max(0,Number(input.value)||0));bar.append(input);const increments=c.unit==='مل'?[250,500]:c.unit==='ساعة'?[.5,1]:c.unit==='خطوة'?[500,1000]:[1];for(const n of increments){const b=document.createElement('button');b.type='button';b.textContent='+'+n;b.onclick=()=>habitSet(h,d,Math.max(0,Number(value)||0)+n);bar.append(b);}row.append(bar);}
+        else{const b=document.createElement('button');b.type='button';b.className='habit-new-check';b.setAttribute('aria-pressed',String(fraction===1));b.setAttribute('aria-label',escapeHtml(h.title));b.innerHTML=fraction===1?habitCheckIcon:'○';b.onclick=()=>habitSet(h,d,fraction===1?0:1);row.firstChild.append(b);}
+        list.append(row);
+      }
+      if(!daily.length)list.innerHTML='<p class="workspace-empty">لا توجد عادات يومية ظاهرة</p>';
+      q('habit-days-header').innerHTML='';q('habits-list').innerHTML='';const table=q('habits-list').closest('table');table.hidden=true;
+      let host=q('habit-week-cards');if(!host){host=document.createElement('div');host.id='habit-week-cards';table.after(host);}
+      host.innerHTML='';for(const h of weekly){const p=habitProgress(h,dates),row=document.createElement('article');row.className='habit-new-row';row.dir='rtl';row.innerHTML='<div class="habit-new-line"><span class="habit-new-icon">'+habitSvg(h)+'</span><strong>'+escapeHtml(h.title)+'</strong><span dir="ltr">'+habitNumber(p.done)+' / '+p.target+'</span></div>'+habitBar(p.target?p.done/p.target:0);
+      const bar=document.createElement('div');bar.className='habit-new-days';bar.dir='ltr';dates.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.textContent=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'][i];b.disabled=x>now||!habitScheduled(h,x);b.setAttribute('aria-pressed',String(habitFraction(h,x)>=1));b.onclick=()=>habitSet(h,x,habitFraction(h,x)>=1?0:1);bar.append(b);});row.append(bar);host.append(row);}
+      q('habit-goals-achieved').textContent=wp.filter(p=>p.done>=p.target).length+'/'+wp.length;q('habit-week-empty').hidden=!!weekly.length;
     };
-
+    document.getElementById('habit-presets').addEventListener('click',()=>{const date=getLocalTodayStr();for(const [title,icon,frequency,trackType,goal,unit,parts,goalDescription] of habitDefaults){if(habits.some(h=>h.icon===icon||h.title.trim()===title))continue;const h={id:crypto.randomUUID(),title,icon,frequency,trackType,weeklyTarget:frequency==='weekly'?goal:3,amountGoal:trackType==='quantity'?goal:1,unit,parts,goalDescription,completedDates:[],createdAt:Date.now(),visibilityLog:icon==='food'?[{date,active:false}]:[]};habits.push(h);habitOrderDraft.push(h.id);}saveToLocal();renderHabitOrder();renderDashboard();});
     habitTabs.forEach(button => button.addEventListener('click', () => {
         habitView = button.dataset.habitView;
         if (habitView === 'today') habitWeekOffset = 0;
@@ -2415,7 +2426,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     });
     habitOrderButton.addEventListener('click', () => {
         habitHistory = false;
-        habitGoalDraft.clear();pendingHabitDeletes.clear();
+        habitGoalDraft.clear();pendingHabitDeletes.clear();pendingHabitVisibility.clear();
         habitOrderDraft = habits.map(habit => habit.id);
         setDisclosure(habitAdd, habitForm, false);
         renderHabits();
@@ -2426,7 +2437,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     });
     document.getElementById('save-habit-order').addEventListener('click', () => {
         habits=habits.filter(h=>!pendingHabitDeletes.has(h.id));
-        habits.forEach(h=>{const value=habitGoalDraft.get(h.id);if(value)Object.assign(h,value);});
+        habits.forEach(h=>{const date=getLocalTodayStr(),value=habitGoalDraft.get(h.id);if(value){const keys=['frequency','weeklyTarget','selectedDays','trackType','parts','amountGoal','unit','goalDescription','icon'];const before=Object.fromEntries(keys.map(k=>[k,h[k]??null]));if(!h.goalHistory?.some(x=>x.date===date))h.goalHistory=[...(h.goalHistory||[]),{date,before}];Object.assign(h,value);}if(pendingHabitVisibility.has(h.id)){h.visibilityLog=[...(h.visibilityLog||[]).filter(e=>e.date!==date),{date,active:pendingHabitVisibility.get(h.id)}];}});pendingHabitVisibility.clear();
         const order = new Map(habitOrderDraft.map((id, index) => [id, index]));
         habits.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
         habitOrderDraft = null;habitGoalDraft.clear();pendingHabitDeletes.clear();
@@ -3126,12 +3137,12 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         const taskTotal=taskRecords.size,taskDone=[...taskRecords.values()].filter(t=>t.done).length;
         const habitRows=habits.map(h=>{
             const a=habitSchedule(h),eligible=dates.filter(d=>(!h.createdAt||dayKey(h.createdAt)<=d)&&habitScheduled(h,d));
-            const target=a.mode==='weekly'?Math.min(a.target,eligible.length):eligible.length;
-            const done=eligible.filter(d=>(h.completedDates||[]).includes(d)).length;
+            const target=a.mode==='weekly'?habitProgress(h,getWeekDates(offset).map(dayKey)).target:eligible.length;
+            const done=eligible.reduce((n,d)=>n+habitFraction(h,d),0);
             const elapsedTarget=a.mode==='weekly'&&dates.length<7?Math.min(target,done):target;
             return {title:h.title,target:elapsedTarget,displayTarget:target,done,capped:Math.min(elapsedTarget,done),weekly:a.mode==='weekly',fullTarget:a.target};
         }).filter(h=>h.displayTarget>0);
-        const habitTarget=habitRows.reduce((n,h)=>n+h.target,0),habitDone=habitRows.reduce((n,h)=>n+h.capped,0);
+        const habitTarget=habitRows.reduce((n,h)=>n+h.target,0),habitDone=Math.round(habitRows.reduce((n,h)=>n+h.capped,0)*100)/100;
         const denominator=taskTotal+habitTarget,numerator=taskDone+habitDone;
         return {dates,taskTotal,taskDone,habitRows,habitTarget,habitDone,denominator,numerator,score:denominator?Math.round(numerator/denominator*100):null,reviewCount:dates.filter(d=>reviews[d]).length};
     };
@@ -3181,7 +3192,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
             const peak=Math.max(1,...counts.filter(n=>n!==null));
             document.getElementById('dash-momentum-total').textContent=counts.reduce((n,v)=>n+(v||0),0)+' check-ins';
             document.getElementById('weekly-bars').innerHTML=counts.map((n,i)=>'<div class="insights-week-day" data-future="'+(n===null)+'" data-today="'+(dayKey(days[i])===getLocalTodayStr())+'"><span>'+(n===null?'—':n)+'</span><div class="insights-bar-track"><div style="height:'+(n===null?0:n*100/peak)+'%"></div></div><span>'+weekdayLabels[i]+'</span></div>').join('');
-            document.getElementById('streak-summary').innerHTML=w.habitRows.length?w.habitRows.map(h=>'<div class="weekly-habit-row"><div><strong>'+escapeHtml(h.title)+'</strong><span>'+h.done+'/'+(h.weekly?h.fullTarget:h.displayTarget)+'</span></div><div class="weekly-habit-track"><i style="width:'+Math.min(100,h.done/(h.weekly?h.fullTarget:h.displayTarget)*100)+'%"></i></div></div>').join(''):'<p class="workspace-empty">No scheduled habits for this period.</p>';
+            document.getElementById('streak-summary').innerHTML=w.habitRows.length?w.habitRows.map(h=>'<div class="weekly-habit-row"><div><strong>'+escapeHtml(h.title)+'</strong><span>'+habitNumber(h.done)+'/'+h.displayTarget+'</span></div><div class="weekly-habit-track"><i style="width:'+Math.min(100,h.done/h.displayTarget*100)+'%"></i></div></div>').join(''):'<p class="workspace-empty">No scheduled habits for this period.</p>';
             reviewHistory();
         }
         renderDailyPlanMode();
@@ -3193,7 +3204,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     let reviews={};try{reviews=JSON.parse(localStorage.getItem(REVIEW_KEY)||'{}')||{}}catch{}
     const reviewDialog=document.getElementById('daily-review-dialog'),reviewCard=document.getElementById('daily-review-card');
     let reviewDay='',reviewOriginal=new Map(),reviewMoves=0;
-    const reviewMetrics=()=>{const day=reviewDay||getLocalTodayStr();const tasks=[...reviewOriginal.values()];const eligible=habits.filter(h=>habitScheduled(h,day)&&(habitSchedule(h).mode!=='weekly'||habitProgress(h,getWeekDates().map(dayKey).filter(d=>d<=day)).done<habitSchedule(h).target||(h.completedDates||[]).includes(day)));const done=tasks.filter(t=>t.completed).length,habitDone=eligible.filter(h=>(h.completedDates||[]).includes(day)).length,focus=Number(pomoStats.daily?.[day]?.minutes)||0,total=tasks.length+eligible.length;return {tasks:tasks.length,done,habits:eligible.length,habitDone,focus,percent:total?Math.round((done+habitDone)*100/total):null,moved:reviewMoves};};
+    const reviewMetrics=()=>{const day=reviewDay||getLocalTodayStr();const tasks=[...reviewOriginal.values()];const eligible=habits.filter(h=>habitScheduled(h,day)&&(habitSchedule(h).mode!=='weekly'||habitProgress(h,getWeekDates().map(dayKey).filter(d=>d<=day)).done<habitSchedule(h).target||(h.completedDates||[]).includes(day)));const done=tasks.filter(t=>t.completed).length,habitDone=eligible.reduce((n,h)=>n+habitFraction(h,day),0),focus=Number(pomoStats.daily?.[day]?.minutes)||0,total=tasks.length+eligible.length;return {tasks:tasks.length,done,habits:eligible.length,habitDone,focus,percent:total?Math.round((done+habitDone)*100/total):null,moved:reviewMoves};};
     const reviewHistory=()=>{const selectedDays=(insightsPeriod==='monthly'?getMonthDates(monthSelect.value||getLocalTodayStr().slice(0,7)):getWeekDates(insightsWeekOffset)).map(dayKey);const keys=Object.keys(reviews).filter(k=>selectedDays.includes(k)).sort().reverse();document.getElementById('review-history-count').textContent=keys.length;const host=document.getElementById('review-history-list');host.replaceChildren();for(const key of keys.slice(0,60)){const r=reviews[key],row=document.createElement('div');row.className='review-history-row';const date=document.createElement('strong');date.textContent=shortDate.format(localDateFromKey(key));const detail=document.createElement('span');detail.textContent=(r.percent===null?'—':r.percent+'%')+' · '+r.done+'/'+r.tasks+' tasks · '+r.focus+'m';row.append(date,detail);host.append(row);}if(!keys.length)host.textContent='No completed reviews yet.';};
     const updateReviewCard=()=>{const complete=!!reviews[getLocalTodayStr()];document.getElementById('daily-review-status').textContent='';document.getElementById('daily-review-arrow').textContent=complete?'✓':'›';};
     const reviewError=msg=>{const el=document.getElementById('review-error');el.textContent=msg;el.hidden=!msg;};
