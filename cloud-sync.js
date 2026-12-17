@@ -7,6 +7,10 @@ const readBase=()=>{try{return JSON.parse(localStorage.getItem(baseKey)||'null')
 const writeBase=(uid,rev,payload)=>localStorage.setItem(baseKey,JSON.stringify({uid,rev,payload}));
 const valid=p=>{try{const o=JSON.parse(p);return !!o&&keys.every(k=>Object.hasOwn(o,k)&&(o[k]===null||typeof o[k]==='string'))}catch{return false}};
 let auth,db,F,A,user=null,busy=false,conflict=false,remoteUnsubscribe=null, queued=false, conflictCopy=null, lastAttempt=0, reconnecting=false, retryTimer=null, retryDelay=1500, localTimer=null, externalChange=false;
+let accountDataReady=false;
+function setAccountDataReady(value){accountDataReady=!!value;document.documentElement.dataset.accountDataReady=String(accountDataReady);window.dispatchEvent(new Event('enjaz:account-data-ready'))}
+window.enjazCanEdit=()=>!!user&&accountDataReady&&!conflict;
+setAccountDataReady(false);
 const pendingKey='enjaz.cloud.pending.v1';
 function readPending(){try{return JSON.parse(localStorage.getItem(pendingKey)||'null')}catch{return null}}
 function markPending(){try{localStorage.setItem(pendingKey,JSON.stringify({uid:user?.uid||localStorage.getItem(ownerKey),payload:snapshot()}))}catch{}}
@@ -51,7 +55,7 @@ const status=(s)=>{clearTimeout(closeTimer);if(s==='Synced'&&closeAfterLogin&&di
 function verificationView(){const verified=!!user?.emailVerified;el('cloud-verify-state').textContent=verified?'Email verified':'Verify email to connect Daily Agenda';el('cloud-verify-state').dataset.verified=String(verified);el('cloud-verify-actions').hidden=verified;}
 let checkingEmail=false,lastEmailCheck=0;
 async function checkEmail(force=false){const u=auth?.currentUser;if(!u||checkingEmail||!navigator.onLine||(!force&&(u.emailVerified||Date.now()-lastEmailCheck<5000)))return;checkingEmail=true;lastEmailCheck=Date.now();try{const was=u.emailVerified;await A.reload(u);if(auth.currentUser?.uid!==u.uid)return;user=auth.currentUser;verificationView();if(u.emailVerified){if(force||!was){await u.getIdToken(true);window.dispatchEvent(new Event('enjaz:agenda-auth'))}el('cloud-verify-note').textContent='Email verified. Daily Agenda is reconnecting.'}else if(force)el('cloud-verify-note').textContent='Not verified yet. Open the link in your email.'}catch{if(force)el('cloud-verify-note').textContent='Could not check verification. Try again.'}finally{checkingEmail=false}}
-function view(){el('cloud-login-form').hidden=!!user;el('cloud-signed-in').hidden=!user;el('cloud-email-display').textContent=user?.email||'';el('cloud-conflict').hidden=!conflict;verificationView()}
+function view(){if(!user||conflict)setAccountDataReady(false);el('cloud-login-form').hidden=!!user;el('cloud-signed-in').hidden=!user;el('cloud-email-display').textContent=user?.email||'';el('cloud-conflict').hidden=!conflict;verificationView()}
 el('cloud-account-btn').addEventListener('click',()=>{closeAfterLogin=!user;dialog.showModal();checkEmail()});
 dialog.addEventListener('close',()=>{closeAfterLogin=false;clearTimeout(closeTimer)});
 el('cloud-close').addEventListener('click',()=>dialog.close());
@@ -86,7 +90,7 @@ async function sync(mode='auto'){
  if(result.action==='remote'&&snapshot()===local&&local===base?.payload){const latest=await F.getDocFromServer(ref);if(auth.currentUser?.uid!==uid)return;if(latest.exists()&&snapshot()===local){const data=latest.data();if(valid(data.payload)&&Number.isSafeInteger(data.revision)){applyRemote(data.payload,data.revision,uid);return}}}
  if(result.action==='conflict'||result.action==='remote'){conflict=true;showConflict(result.remote,snapshot());status(result.action==='remote'?'Cloud has newer data. Choose Use cloud copy.':'Different data found. Choose which copy to keep.');view();return}
  if(result.action==='pull'){if(snapshot()!==local)throw Error('Local data changed; try again');applyRemote(result.payload,result.rev,uid);return}
- writeBase(uid,result.rev,result.payload);clearPending(uid,result.payload);clearTimeout(retryTimer);retryTimer=null;retryDelay=1500;conflict=false;conflictCopy=null;status(snapshot()===result.payload?'Synced':'Local changes pending');view();
+ writeBase(uid,result.rev,result.payload);clearPending(uid,result.payload);clearTimeout(retryTimer);retryTimer=null;retryDelay=1500;conflict=false;conflictCopy=null;setAccountDataReady(true);status(snapshot()===result.payload?'Synced':'Local changes pending');view();
  }catch(e){status('Not synced: '+(e.code||e.message||'Connection error'));retrySync()}
  finally{busy=false;if(queued){queued=false;queueMicrotask(requestSync)}}
 }
@@ -110,7 +114,7 @@ async function init(){
  window.enjazAgendaToken=async()=>auth.currentUser?.emailVerified?await auth.currentUser.getIdToken():null;
  A.onIdTokenChanged(auth,()=>{window.enjazAgendaAuthReady=true;window.dispatchEvent(new Event('enjaz:agenda-auth'));});
  F=await firestorePromise;db=F.getFirestore(instance);
- A.onAuthStateChanged(auth,async u=>{if(remoteUnsubscribe){remoteUnsubscribe();remoteUnsubscribe=null}user=null;conflict=false;if(u){const owner=localStorage.getItem(ownerKey);if(owner&&owner!==u.uid){await A.signOut(auth);status('This device belongs to a different account.');return}localStorage.setItem(ownerKey,u.uid);user=u;status('Checking cloud…');view();await sync();if(auth.currentUser?.uid===u.uid){remoteUnsubscribe=F.onSnapshot(F.doc(db,'users',u.uid,'sync','state'),{includeMetadataChanges:true},doc=>{if(doc.metadata.hasPendingWrites||doc.metadata.fromCache||!doc.exists()||conflict)return;if(doc.data().revision!==readBase()?.rev)requestSync()},e=>status('Cloud listener: '+(e.code||e.message)))}}else{status('Local mode');view()}});
+ A.onAuthStateChanged(auth,async u=>{if(remoteUnsubscribe){remoteUnsubscribe();remoteUnsubscribe=null}user=null;conflict=false;setAccountDataReady(false);if(u){const owner=localStorage.getItem(ownerKey);if(owner&&owner!==u.uid){await A.signOut(auth);status('This device belongs to a different account.');return}localStorage.setItem(ownerKey,u.uid);user=u;const cachedBase=readBase();if(!navigator.onLine&&cachedBase?.uid===u.uid)setAccountDataReady(true);status('Checking cloud…');view();await sync();if(auth.currentUser?.uid===u.uid){remoteUnsubscribe=F.onSnapshot(F.doc(db,'users',u.uid,'sync','state'),{includeMetadataChanges:true},doc=>{if(doc.metadata.hasPendingWrites||doc.metadata.fromCache||!doc.exists()||conflict)return;if(doc.data().revision!==readBase()?.rev)requestSync()},e=>status('Cloud listener: '+(e.code||e.message)))}}else{status('Local mode');view()}});
  setInterval(()=>{if(user&&!busy&&!conflict&&navigator.onLine&&(snapshot()!==readBase()?.payload||Date.now()-lastAttempt>30000))requestSync()},5000);
  window.addEventListener('offline',()=>{clearTimeout(retryTimer);retryTimer=null;if(user)status('Offline — changes saved on this device')});window.addEventListener('online',()=>{if(user){reconnect();checkEmail()}});window.addEventListener('focus',()=>{resumePage();checkEmail()});window.addEventListener('pageshow',resumePage);document.addEventListener('visibilitychange',()=>{if(!document.hidden){resumePage();checkEmail()}});
  }catch(e){status('Cloud unavailable: '+(e.code||e.message))}
