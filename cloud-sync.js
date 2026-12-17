@@ -22,9 +22,12 @@ function requestSync(){if(busy){queued=true;return}sync()}
 
 
 let closeAfterLogin=false, closeTimer=null;
-const status=(s)=>{clearTimeout(closeTimer);if(s==='Synced'&&closeAfterLogin&&dialog.open){closeTimer=setTimeout(()=>{if(closeAfterLogin&&dialog.open&&!conflict&&el('cloud-message').textContent==='Synced'){closeAfterLogin=false;dialog.close()}},650)}el('cloud-message').textContent=s;el('cloud-message').dataset.state=s==='Synced'?'ok':s.startsWith('Offline')?'offline':s.startsWith('Different')||s.startsWith('Cloud has')?'conflict':'neutral';el('cloud-account-btn').title=s;el('cloud-account-btn').setAttribute('aria-label','Account: '+s);el('cloud-account-btn').dataset.syncState=el('cloud-message').dataset.state};
-function view(){el('cloud-login-form').hidden=!!user;el('cloud-signed-in').hidden=!user;el('cloud-email-display').textContent=user?.email||'';el('cloud-conflict').hidden=!conflict}
-el('cloud-account-btn').addEventListener('click',()=>{closeAfterLogin=!user;dialog.showModal()});
+const status=(s)=>{clearTimeout(closeTimer);if(s==='Synced'&&closeAfterLogin&&dialog.open&&user?.emailVerified){closeTimer=setTimeout(()=>{if(closeAfterLogin&&dialog.open&&!conflict&&el('cloud-message').textContent==='Synced'){closeAfterLogin=false;dialog.close()}},650)}el('cloud-message').textContent=s;el('cloud-message').dataset.state=s==='Synced'?'ok':s.startsWith('Offline')?'offline':s.startsWith('Different')||s.startsWith('Cloud has')?'conflict':'neutral';el('cloud-account-btn').title=s;el('cloud-account-btn').setAttribute('aria-label','Account: '+s);el('cloud-account-btn').dataset.syncState=el('cloud-message').dataset.state};
+function verificationView(){const verified=!!user?.emailVerified;el('cloud-verify-state').textContent=verified?'Email verified':'Verify email to connect Daily Agenda';el('cloud-verify-state').dataset.verified=String(verified);el('cloud-verify-actions').hidden=verified;}
+let checkingEmail=false,lastEmailCheck=0;
+async function checkEmail(force=false){const u=auth?.currentUser;if(!u||checkingEmail||!navigator.onLine||(!force&&(u.emailVerified||Date.now()-lastEmailCheck<5000)))return;checkingEmail=true;lastEmailCheck=Date.now();try{const was=u.emailVerified;await A.reload(u);if(auth.currentUser?.uid!==u.uid)return;user=auth.currentUser;verificationView();if(u.emailVerified){if(force||!was){await u.getIdToken(true);window.dispatchEvent(new Event('enjaz:agenda-auth'))}el('cloud-verify-note').textContent='Email verified. Daily Agenda is reconnecting.'}else if(force)el('cloud-verify-note').textContent='Not verified yet. Open the link in your email.'}catch{if(force)el('cloud-verify-note').textContent='Could not check verification. Try again.'}finally{checkingEmail=false}}
+function view(){el('cloud-login-form').hidden=!!user;el('cloud-signed-in').hidden=!user;el('cloud-email-display').textContent=user?.email||'';el('cloud-conflict').hidden=!conflict;verificationView()}
+el('cloud-account-btn').addEventListener('click',()=>{closeAfterLogin=!user;dialog.showModal();checkEmail()});
 dialog.addEventListener('close',()=>{closeAfterLogin=false;clearTimeout(closeTimer)});
 el('cloud-close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
@@ -60,6 +63,8 @@ async function sync(mode='auto'){
  }catch(e){status('Not synced: '+(e.code||e.message||'Connection error'));retrySync()}
  finally{busy=false;if(queued){queued=false;queueMicrotask(requestSync)}}
 }
+el('cloud-verify-send').addEventListener('click',async()=>{const u=auth?.currentUser;if(!u||u.emailVerified)return;const b=el('cloud-verify-send');b.disabled=true;try{await A.sendEmailVerification(u);el('cloud-verify-note').textContent='Verification email sent. Open the link, then tap I verified.'}catch(e){el('cloud-verify-note').textContent=e.code==='auth/too-many-requests'?'Too many requests. Try later.':'Could not send verification email. Try again.'}finally{b.disabled=false}});
+el('cloud-verify-check').addEventListener('click',()=>checkEmail(true));
 el('cloud-sync-now').addEventListener('click',()=>requestSync());
 el('cloud-merge').addEventListener('click',()=>{if(confirm('Merge non-conflicting records from both copies? Both originals will be backed up.'))sync('merge')});
 el('cloud-use-device').addEventListener('click',()=>{if(confirm('Replace the cloud copy with this device? Previous cloud copy will be backed up.'))sync('device')});
@@ -72,11 +77,11 @@ async function init(){
  const [app,Amod,Fmod]=await Promise.all([import(url+'firebase-app.js'),import(url+'firebase-auth.js'),import(url+'firebase-firestore.js')]);A=Amod;F=Fmod;
  const instance=app.initializeApp({apiKey:"AIzaSyBjeP3qHAsVy79LsnVDt6NsIeDG5XIPRic",authDomain:"myenjaz-2cd21.firebaseapp.com",projectId:"myenjaz-2cd21",storageBucket:"myenjaz-2cd21.firebasestorage.app",messagingSenderId:"196070565792",appId:"1:196070565792:web:8323130040142d1c94a6c5"});
  auth=A.getAuth(instance);db=F.getFirestore(instance);
- window.enjazAgendaToken=async()=>auth.currentUser?await auth.currentUser.getIdToken():null;
+ window.enjazAgendaToken=async()=>auth.currentUser?.emailVerified?await auth.currentUser.getIdToken():null;
  A.onIdTokenChanged(auth,()=>window.dispatchEvent(new Event('enjaz:agenda-auth')));
  A.onAuthStateChanged(auth,async u=>{if(remoteUnsubscribe){remoteUnsubscribe();remoteUnsubscribe=null}user=null;conflict=false;if(u){const owner=localStorage.getItem(ownerKey);if(owner&&owner!==u.uid){await A.signOut(auth);status('This device belongs to a different account.');return}localStorage.setItem(ownerKey,u.uid);user=u;status('Checking cloud…');view();await sync();if(auth.currentUser?.uid===u.uid){remoteUnsubscribe=F.onSnapshot(F.doc(db,'users',u.uid,'sync','state'),{includeMetadataChanges:true},doc=>{if(doc.metadata.hasPendingWrites||doc.metadata.fromCache||!doc.exists()||conflict)return;if(doc.data().revision!==readBase()?.rev)requestSync()},e=>status('Cloud listener: '+(e.code||e.message)))}}else{status('Local mode');view()}});
  setInterval(()=>{if(user&&!busy&&!conflict&&navigator.onLine&&(snapshot()!==readBase()?.payload||Date.now()-lastAttempt>30000))requestSync()},5000);
- window.addEventListener('offline',()=>{clearTimeout(retryTimer);retryTimer=null;if(user)status('Offline — changes saved on this device')});window.addEventListener('online',()=>{if(user)reconnect()});window.addEventListener('focus',resumePage);window.addEventListener('pageshow',resumePage);document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumePage()});
+ window.addEventListener('offline',()=>{clearTimeout(retryTimer);retryTimer=null;if(user)status('Offline — changes saved on this device')});window.addEventListener('online',()=>{if(user){reconnect();checkEmail()}});window.addEventListener('focus',()=>{resumePage();checkEmail()});window.addEventListener('pageshow',resumePage);document.addEventListener('visibilitychange',()=>{if(!document.hidden){resumePage();checkEmail()}});
  }catch(e){status('Cloud unavailable: '+(e.code||e.message))}
 }
 view();init();
