@@ -7,7 +7,11 @@ const readBase=()=>{try{return JSON.parse(localStorage.getItem(baseKey)||'null')
 const writeBase=(uid,rev,payload)=>localStorage.setItem(baseKey,JSON.stringify({uid,rev,payload}));
 const valid=p=>{try{const o=JSON.parse(p);return !!o&&keys.every(k=>Object.hasOwn(o,k)&&(o[k]===null||typeof o[k]==='string'))}catch{return false}};
 let auth,db,F,A,user=null,busy=false,conflict=false,remoteUnsubscribe=null, queued=false, conflictCopy=null, lastAttempt=0, reconnecting=false, retryTimer=null, retryDelay=1500, localTimer=null, externalChange=false;
-function scheduleLocalSync(){clearTimeout(localTimer);localTimer=null;requestSync()}
+const pendingKey='enjaz.cloud.pending.v1';
+function readPending(){try{return JSON.parse(localStorage.getItem(pendingKey)||'null')}catch{return null}}
+function markPending(){try{localStorage.setItem(pendingKey,JSON.stringify({uid:user?.uid||localStorage.getItem(ownerKey),payload:snapshot()}))}catch{}}
+function clearPending(uid,payload){const p=readPending();if(p?.uid===uid&&p.payload===payload)localStorage.removeItem(pendingKey)}
+function scheduleLocalSync(){markPending();clearTimeout(localTimer);localTimer=null;requestSync()}
 function resumePage(){if(user&&!conflict)retryDelay=1500;if(externalChange&&!document.hidden){location.reload();return}requestSync()}
 window.addEventListener('enjaz:local-save',scheduleLocalSync);
 window.addEventListener('pagehide',()=>{if(user&&!conflict&&snapshot()!==readBase()?.payload)requestSync()});
@@ -39,7 +43,7 @@ const status=(s)=>{el('cloud-message').textContent=s;el('cloud-message').dataset
 function view(){el('cloud-login-form').hidden=!!user;el('cloud-signed-in').hidden=!user;el('cloud-email-display').textContent=user?.email||'';el('cloud-conflict').hidden=!conflict}
 el('cloud-account-btn').addEventListener('click',()=>dialog.showModal());
 el('cloud-close').addEventListener('click',()=>dialog.close());
-function applyRemote(payload,rev,uid){if(!valid(payload))throw Error('Invalid cloud snapshot');const previous=snapshot();if(previous!==payload)localStorage.setItem(backupKey,previous);const o=JSON.parse(payload);try{for(const k of keys){if(o[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,o[k])}writeBase(uid,rev,payload)}catch(e){const old=JSON.parse(previous);for(const k of keys){if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k])}throw e}location.reload()}
+function applyRemote(payload,rev,uid){if(!valid(payload))throw Error('Invalid cloud snapshot');const previous=snapshot();if(previous!==payload)localStorage.setItem(backupKey,previous);const o=JSON.parse(payload);try{for(const k of keys){if(o[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,o[k])}writeBase(uid,rev,payload);localStorage.removeItem(pendingKey)}catch(e){const old=JSON.parse(previous);for(const k of keys){if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k])}throw e}location.reload()}
 async function sync(mode='auto'){
  if(!user||!navigator.onLine||externalChange)return;if(busy){if(mode==='auto')queued=true;return;}
  if(conflict&&mode==='auto')return;
@@ -56,8 +60,8 @@ async function sync(mode='auto'){
  if(remote?.payload===local)return {action:'same',rev,payload:local};
  if(mode==='auto'&&remote&&base?.uid===uid&&local===base.payload)return {action:'pull',rev,payload:remote.payload};
  if(mode!=='device'&&remote){
- if(!base||base.uid!==uid){return {action:'pull',rev,payload:remote.payload}}
- if(rev!==base.rev){if(local===base.payload)return {action:'remote',remote};const d=JSON.parse(JSON.parse(local).productivityDashData||'{}');if(['todos','habits','courses'].every(k=>!Array.isArray(d[k])||d[k].length===0))return {action:'pull',rev,payload:remote.payload};return {action:'conflict',remote}}
+ if(!base||base.uid!==uid){const p=readPending();if(p?.uid===uid&&p.payload===local)return {action:'conflict',remote};return {action:'pull',rev,payload:remote.payload}}
+ if(rev!==base.rev){const p=readPending();if(p?.uid===uid&&p.payload===local&&local!==base.payload)return {action:'conflict',remote};if(local===base.payload)return {action:'remote',remote};const d=JSON.parse(JSON.parse(local).productivityDashData||'{}');if(['todos','habits','courses'].every(k=>!Array.isArray(d[k])||d[k].length===0))return {action:'pull',rev,payload:remote.payload};return {action:'conflict',remote}}
  }
  if(mode==='device'&&remote){tx.set(F.doc(db,'users',uid,'sync','previous'),remote)}
  if(mode==='auto'&&remote&&valid(remote.payload)){const getCounts=p=>{try{const d=JSON.parse(JSON.parse(p).productivityDashData||'{}');return ['todos','habits','courses'].map(k=>Array.isArray(d[k])?d[k].length:0)}catch{return [0,0,0]}};const lc=getCounts(local),rc=getCounts(remote.payload);if(lc.every(n=>n===0)&&rc.some(n=>n>0))return {action:'pull',rev,payload:remote.payload};if(lc.some((n,i)=>n===0&&rc[i]>0))return {action:'conflict',remote};}
@@ -68,7 +72,7 @@ async function sync(mode='auto'){
  if(result.action==='remote'&&snapshot()===local&&local===base?.payload){const latest=await F.getDocFromServer(ref);if(auth.currentUser?.uid!==uid)return;if(latest.exists()&&snapshot()===local){const data=latest.data();if(valid(data.payload)&&Number.isSafeInteger(data.revision)){applyRemote(data.payload,data.revision,uid);return}}}
  if(result.action==='conflict'||result.action==='remote'){conflict=true;showConflict(result.remote,snapshot());status(result.action==='remote'?'Cloud has newer data. Choose Use cloud copy.':'Different data found. Choose which copy to keep.');view();return}
  if(result.action==='pull'){if(snapshot()!==local)throw Error('Local data changed; try again');applyRemote(result.payload,result.rev,uid);return}
- writeBase(uid,result.rev,result.payload);clearTimeout(retryTimer);retryTimer=null;retryDelay=1500;conflict=false;conflictCopy=null;status(snapshot()===result.payload?'Synced':'Local changes pending');view();
+ writeBase(uid,result.rev,result.payload);clearPending(uid,result.payload);clearTimeout(retryTimer);retryTimer=null;retryDelay=1500;conflict=false;conflictCopy=null;status(snapshot()===result.payload?'Synced':'Local changes pending');view();
  }catch(e){status('Not synced: '+(e.code||e.message||'Connection error'));retrySync()}
  finally{busy=false;if(queued){queued=false;queueMicrotask(requestSync)}}
 }
