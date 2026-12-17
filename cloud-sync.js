@@ -78,8 +78,10 @@ async function init(){
  const instance=app.initializeApp({apiKey:"AIzaSyBjeP3qHAsVy79LsnVDt6NsIeDG5XIPRic",authDomain:"myenjaz-2cd21.firebaseapp.com",projectId:"myenjaz-2cd21",storageBucket:"myenjaz-2cd21.firebasestorage.app",messagingSenderId:"196070565792",appId:"1:196070565792:web:8323130040142d1c94a6c5"});
  auth=A.getAuth(instance);
  window.enjazAgendaScope=()=>auth.currentUser?.emailVerified?auth.currentUser.uid:null;
+ window.enjazAgendaAuthReady=false;
+ window.enjazAgendaAuthState=()=>!window.enjazAgendaAuthReady?'loading':!auth.currentUser?'signed-out':!auth.currentUser.emailVerified?'unverified':'verified';
  window.enjazAgendaToken=async()=>auth.currentUser?.emailVerified?await auth.currentUser.getIdToken():null;
- A.onIdTokenChanged(auth,()=>window.dispatchEvent(new Event('enjaz:agenda-auth')));
+ A.onIdTokenChanged(auth,()=>{window.enjazAgendaAuthReady=true;window.dispatchEvent(new Event('enjaz:agenda-auth'));});
  F=await firestorePromise;db=F.getFirestore(instance);
  A.onAuthStateChanged(auth,async u=>{if(remoteUnsubscribe){remoteUnsubscribe();remoteUnsubscribe=null}user=null;conflict=false;if(u){const owner=localStorage.getItem(ownerKey);if(owner&&owner!==u.uid){await A.signOut(auth);status('This device belongs to a different account.');return}localStorage.setItem(ownerKey,u.uid);user=u;status('Checking cloud…');view();await sync();if(auth.currentUser?.uid===u.uid){remoteUnsubscribe=F.onSnapshot(F.doc(db,'users',u.uid,'sync','state'),{includeMetadataChanges:true},doc=>{if(doc.metadata.hasPendingWrites||doc.metadata.fromCache||!doc.exists()||conflict)return;if(doc.data().revision!==readBase()?.rev)requestSync()},e=>status('Cloud listener: '+(e.code||e.message)))}}else{status('Local mode');view()}});
  setInterval(()=>{if(user&&!busy&&!conflict&&navigator.onLine&&(snapshot()!==readBase()?.payload||Date.now()-lastAttempt>30000))requestSync()},5000);
