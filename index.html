@@ -3295,10 +3295,12 @@ let prefs={study:true,reminders:true,hideEmpty:true};try{prefs={...prefs,...JSON
 let generation=0;const counts={study:null,reminders:null};const sourceStates={study:"Not connected",reminders:"Not connected"};
 const sources=[{id:'study',label:'Study & Reviews',url:'https://app.notion.com/p/408cbfe8780980a8bf6bfa45b8cd53e7'},{id:'reminders',label:'Daily reminders',url:'https://mi3ad.vercel.app/'}];
 const dom=id=>document.getElementById(id);
+let sessionConnected=false;
 function key(){return sessionStorage.getItem(keyName)||'';}
+async function restoreSession(){try{const access=key();const r=await fetch('./api/agenda-session',{method:access?'POST':'GET',headers:access?{Authorization:'Bearer '+access}:{},cache:'no-store'});sessionConnected=r.ok;if(r.ok&&access)sessionStorage.removeItem(keyName);}catch{} }
 function update(){
  for(const source of sources){dom('agenda-'+source.id+'-enabled').checked=!!prefs[source.id];dom('agenda-'+source.id).hidden=!prefs[source.id]||(prefs.hideEmpty&&counts[source.id]===0&&sourceStates[source.id]==='Connected');}
- dom('agenda-hide-empty').checked=!!prefs.hideEmpty;const enabled=sources.filter(x=>prefs[x.id]);const empty=dom('agenda-empty');empty.hidden=enabled.some(x=>!dom('agenda-'+x.id).hidden);empty.textContent=enabled.length?'Nothing due today':'No sources enabled';configStatus.textContent=(key()?'Access key set for this session':'Not connected')+' · PharmAcademy: '+sourceStates.study+' · MI3AD: '+sourceStates.reminders;
+ dom('agenda-hide-empty').checked=!!prefs.hideEmpty;const enabled=sources.filter(x=>prefs[x.id]);const empty=dom('agenda-empty');empty.hidden=enabled.some(x=>!dom('agenda-'+x.id).hidden);empty.textContent=enabled.length?'Nothing due today':'No sources enabled';configStatus.textContent=(sessionConnected||key()?'Connected':'Not connected')+' · PharmAcademy: '+sourceStates.study+' · MI3AD: '+sourceStates.reminders;
 }
 function clear(source,msg){counts[source.id]=null;sourceStates[source.id]=msg;const stem=source.id==='study'?'study':'reminder';dom(stem+'-sync-status').textContent='';const list=dom(stem+'-sync-list');list.replaceChildren();list.hidden=true;}
 const agendaCacheKey='enjaz.agenda.cache.v1';
@@ -3318,13 +3320,13 @@ function renderAgenda(source,tasks,fresh){const stem=source.id==='study'?'study'
 function restoreAgenda(){const cache=readAgenda();for(const source of sources){const entry=cache[source.id];if(prefs[source.id]&&entry?.day===agendaDay()&&Array.isArray(entry.tasks))renderAgenda(source,entry.tasks,false)}}
 async function sync(){
  const ticket=++generation,access=key();for(const source of sources){const entry=readAgenda()[source.id];if(entry?.day!==agendaDay()&&sourceStates[source.id]==='Cached')clear(source,'Refreshing');}dom('agenda-last-sync').hidden=true;update();
- if(!access){sources.forEach(x=>{if(sourceStates[x.id]!=='Cached')clear(x,'Not connected')});update();return;}
+ if(!access&&!sessionConnected){sources.forEach(x=>{if(sourceStates[x.id]!=='Cached')clear(x,'Not connected')});update();return;}
  if(location.hostname.endsWith('github.io')){sources.forEach(x=>clear(x,'Live sync requires Vercel'));update();return;}
  await Promise.all(sources.map(async source=>{
  if(!prefs[source.id]){clear(source,source.label);return;}
  const stem=source.id==='study'?'study':'reminder',status=dom(stem+'-sync-status'),list=dom(stem+'-sync-list');if(counts[source.id]===null)status.textContent='Syncing…';
  try{
- const r=await fetch('./api/'+source.id,{headers:{Authorization:'Bearer '+access},cache:'no-store'});
+ const r=await fetch('./api/'+source.id,{headers:access?{Authorization:'Bearer '+access}:{},cache:'no-store'});
  if(ticket!==generation)return;
  if(r.status===401)throw Error('Access key rejected');if(r.status===503)throw Error('Connection not configured');if(!r.ok)throw Error('Sync unavailable');
  const data=await r.json();if(ticket!==generation)return;if(!Array.isArray(data.tasks))throw Error('Invalid response');
@@ -3334,12 +3336,12 @@ async function sync(){
  if(ticket===generation){update();const active=sources.filter(x=>prefs[x.id]);const last=dom('agenda-last-sync');if(active.length&&active.every(x=>sourceStates[x.id]==='Connected')){last.textContent='Last synced · '+new Intl.DateTimeFormat('en',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'}).format(new Date());last.hidden=false;}}
 }
 dom('agenda-settings').addEventListener('click',()=>{update();settings.showModal();});
-dom('agenda-refresh').addEventListener('click',()=>{if(!key())settings.showModal();else sync();});
-dom('agenda-connect').addEventListener('click',()=>{if(location.hostname.endsWith('github.io')){configStatus.textContent='Use the Vercel version to connect securely.';return;}const v=prompt('Enter your Enjaz access key');if(!v||!v.trim())return;sessionStorage.setItem(keyName,v.trim());sync();});
-dom('agenda-disconnect').addEventListener('click',()=>{sessionStorage.removeItem(keyName);try{localStorage.removeItem(agendaCacheKey)}catch{}sources.forEach(x=>clear(x,'Not connected'));sync();});
+dom('agenda-refresh').addEventListener('click',()=>{if(!key()&&!sessionConnected)settings.showModal();else sync();});
+dom('agenda-connect').addEventListener('click',()=>{if(location.hostname.endsWith('github.io')){configStatus.textContent='Use the Vercel version to connect securely.';return;}const v=prompt('Enter your Enjaz access key');if(!v||!v.trim())return;sessionStorage.setItem(keyName,v.trim());restoreSession().then(sync);});
+dom('agenda-disconnect').addEventListener('click',async()=>{sessionStorage.removeItem(keyName);sessionConnected=false;try{await fetch('./api/agenda-session',{method:'DELETE'});}catch{}try{localStorage.removeItem(agendaCacheKey)}catch{}sources.forEach(x=>clear(x,'Not connected'));sync();});
 for(const source of sources)dom('agenda-'+source.id+'-enabled').addEventListener('change',e=>{prefs[source.id]=e.target.checked;try{localStorage.setItem(prefsName,JSON.stringify(prefs))}catch{}sync();});
 dom('agenda-hide-empty').addEventListener('change',e=>{prefs.hideEmpty=e.target.checked;try{localStorage.setItem(prefsName,JSON.stringify(prefs))}catch{}update();});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});window.addEventListener('online',sync);window.addEventListener('pageshow',sync);setInterval(()=>{if(!document.hidden&&key())sync()},120000);restoreAgenda();update();sync();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});window.addEventListener('online',sync);window.addEventListener('pageshow',sync);setInterval(()=>{if(!document.hidden&&(key()||sessionConnected))sync()},120000);restoreAgenda();update();restoreSession().then(sync);
 })();
 </script>
 <script type="module" src="./cloud-sync.js?v=8"></script>
