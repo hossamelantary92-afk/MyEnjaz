@@ -16,13 +16,16 @@ function reconnect(){if(!user||!navigator.onLine)return;status('Reconnecting…'
 
 const counts=p=>{try{const o=JSON.parse(p),d=JSON.parse(o.productivityDashData||'{}');return [d.todos,d.habits,d.courses].map(a=>Array.isArray(a)?a.length:0).join(' tasks · ').replace(/ tasks · (\d+) tasks · /,' tasks · $1 habits · ')+' courses'}catch{return 'Records unavailable'}};
 const describe=(payload,date)=>counts(payload)+'\n'+(date?'Updated '+new Date(date).toLocaleString():'Last edit time unknown');
-function showConflict(remote,local){conflictCopy={rev:remote?.revision,payload:remote?.payload,local};el('cloud-local-summary').textContent=describe(local,null);el('cloud-remote-summary').textContent=describe(remote?.payload,remote?.updatedAt?.toMillis?.());}
+function mergeCopies(local,remote,base=null){try{const l=JSON.parse(local),r=JSON.parse(remote),b=base?JSON.parse(base):null,out={};for(const k of keys){if(l[k]===r[k]){out[k]=l[k];continue}if(b&&l[k]===b[k]){out[k]=r[k];continue}if(b&&r[k]===b[k]){out[k]=l[k];continue}if(k==='productivityDashData'){const a=JSON.parse(l[k]||'{}'),c=JSON.parse(r[k]||'{}'),old=b?JSON.parse(b[k]||'{}'):null;const combined={};for(const name of ['todos','habits','courses']){const x=a[name]||[],y=c[name]||[],z=old?.[name]||[];if(![x,y,z].every(v=>Array.isArray(v)&&v.every(t=>t&&t.id!=null)&&new Set(v.map(t=>String(t.id))).size===v.length))return null;const xm=new Map(x.map(t=>[String(t.id),t])),ym=new Map(y.map(t=>[String(t.id),t])),zm=new Map(z.map(t=>[String(t.id),t]));const eq=(p,q)=>JSON.stringify(p)===JSON.stringify(q);combined[name]=[];for(const id of new Set([...xm.keys(),...ym.keys(),...zm.keys()])){const p=xm.get(id),q=ym.get(id),v=zm.get(id);let keep;if(eq(p,q))keep=p;else if(old&&eq(p,v))keep=q;else if(old&&eq(q,v))keep=p;else if(!old&&(!p||!q))keep=p||q;else return null;if(keep)combined[name].push(keep)}}if([...Object.keys(a),...Object.keys(c)].some(n=>!['todos','habits','courses'].includes(n)))return null;out[k]=JSON.stringify(combined);continue}if(!b&&(l[k]===null||r[k]===null)){out[k]=l[k]??r[k];continue}return null}return JSON.stringify(out)}catch{return null}}
+function showConflict(remote,local){const base=readBase();conflictCopy={rev:remote?.revision,payload:remote?.payload,local};el('cloud-merge').hidden=!mergeCopies(local,remote?.payload,base?.uid===user?.uid?base.payload:null);el('cloud-local-summary').textContent=describe(local,null);el('cloud-remote-summary').textContent=describe(remote?.payload,remote?.updatedAt?.toMillis?.());}
 function requestSync(){if(busy){queued=true;return}sync()}
 
-const status=(s)=>{el('cloud-message').textContent=s;el('cloud-message').dataset.state=s==='Synced'?'ok':s.startsWith('Offline')?'offline':s.startsWith('Different')||s.startsWith('Cloud has')?'conflict':'neutral';el('cloud-account-btn').title=s;el('cloud-account-btn').setAttribute('aria-label','Account: '+s)};
+
+const status=(s)=>{el('cloud-message').textContent=s;el('cloud-message').dataset.state=s==='Synced'?'ok':s.startsWith('Offline')?'offline':s.startsWith('Different')||s.startsWith('Cloud has')?'conflict':'neutral';el('cloud-account-btn').title=s;el('cloud-account-btn').setAttribute('aria-label','Account: '+s);el('cloud-account-btn').dataset.syncState=el('cloud-message').dataset.state};
 function view(){el('cloud-login-form').hidden=!!user;el('cloud-signed-in').hidden=!user;el('cloud-email-display').textContent=user?.email||'';el('cloud-conflict').hidden=!conflict}
 el('cloud-account-btn').addEventListener('click',()=>dialog.showModal());
 el('cloud-close').addEventListener('click',()=>dialog.close());
+dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 function applyRemote(payload,rev,uid){if(!valid(payload))throw Error('Invalid cloud snapshot');const previous=snapshot();localStorage.setItem(backupKey,previous);const o=JSON.parse(payload);try{for(const k of keys){if(o[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,o[k])}writeBase(uid,rev,payload)}catch(e){const old=JSON.parse(previous);for(const k of keys){if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k])}throw e}location.reload()}
 async function sync(mode='auto'){
  if(!user||!navigator.onLine||externalChange)return;if(busy){if(mode==='auto')queued=true;return;}
@@ -36,6 +39,7 @@ async function sync(mode='auto'){
  if(remote&&(!valid(remote.payload)||!Number.isSafeInteger(remote.revision)))throw Error('Invalid cloud snapshot');
  const rev=remote?.revision||0;
  if(mode!=='auto'&&(!conflictCopy||conflictCopy.rev!==remote?.revision||conflictCopy.payload!==remote?.payload||conflictCopy.local!==local))return {action:'conflict',remote};
+ if(mode==='merge'){const merged=mergeCopies(local,remote?.payload,base?.uid===uid?base.payload:null);if(!merged)return {action:'conflict',remote};if(new TextEncoder().encode(merged).length>800000)throw Error('Snapshot too large');localStorage.setItem(backupKey,local);tx.set(F.doc(db,'users',uid,'sync','previous'),remote);tx.set(ref,{payload:merged,revision:rev+1,updatedAt:F.serverTimestamp()});return {action:'pull',rev:rev+1,payload:merged}}
  if(mode==='cloud'){if(!remote)throw Error('No cloud copy');return {action:'pull',rev,payload:remote.payload}}
  if(remote?.payload===local)return {action:'same',rev,payload:local};
  if(mode!=='device'&&remote){
@@ -55,6 +59,7 @@ async function sync(mode='auto'){
  finally{busy=false;if(queued){queued=false;queueMicrotask(requestSync)}}
 }
 el('cloud-sync-now').addEventListener('click',()=>requestSync());
+el('cloud-merge').addEventListener('click',()=>{if(confirm('Merge non-conflicting records from both copies? Both originals will be backed up.'))sync('merge')});
 el('cloud-use-device').addEventListener('click',()=>{if(confirm('Replace the cloud copy with this device? Previous cloud copy will be backed up.'))sync('device')});
 el('cloud-use-remote').addEventListener('click',()=>{if(confirm('Load cloud data? This device copy will be backed up and the page will reload.'))sync('cloud')});
 el('cloud-sign-out').addEventListener('click',async()=>{try{await A.signOut(auth)}catch(e){status(e.code||e.message)}});
