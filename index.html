@@ -3317,7 +3317,7 @@ function renderAgenda(source,tasks,fresh){const stem=source.id==='study'?'study'
 }
 function restoreAgenda(){const cache=readAgenda();for(const source of sources){const entry=cache[source.id];if(prefs[source.id]&&entry?.day===agendaDay()&&Array.isArray(entry.tasks))renderAgenda(source,entry.tasks,false)}}
 async function sync(){
- const ticket=++generation,access=key();dom('agenda-last-sync').hidden=true;update();
+ const ticket=++generation,access=key();for(const source of sources){const entry=readAgenda()[source.id];if(entry?.day!==agendaDay()&&sourceStates[source.id]==='Cached')clear(source,'Refreshing');}dom('agenda-last-sync').hidden=true;update();
  if(!access){sources.forEach(x=>{if(sourceStates[x.id]!=='Cached')clear(x,'Not connected')});update();return;}
  if(location.hostname.endsWith('github.io')){sources.forEach(x=>clear(x,'Live sync requires Vercel'));update();return;}
  await Promise.all(sources.map(async source=>{
@@ -3339,9 +3339,9 @@ dom('agenda-connect').addEventListener('click',()=>{if(location.hostname.endsWit
 dom('agenda-disconnect').addEventListener('click',()=>{sessionStorage.removeItem(keyName);try{localStorage.removeItem(agendaCacheKey)}catch{}sources.forEach(x=>clear(x,'Not connected'));sync();});
 for(const source of sources)dom('agenda-'+source.id+'-enabled').addEventListener('change',e=>{prefs[source.id]=e.target.checked;try{localStorage.setItem(prefsName,JSON.stringify(prefs))}catch{}sync();});
 dom('agenda-hide-empty').addEventListener('change',e=>{prefs.hideEmpty=e.target.checked;try{localStorage.setItem(prefsName,JSON.stringify(prefs))}catch{}update();});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});restoreAgenda();update();sync();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});window.addEventListener('online',sync);window.addEventListener('pageshow',sync);setInterval(()=>{if(!document.hidden&&key())sync()},120000);restoreAgenda();update();sync();
 })();
 </script>
-<script type="module" src="./cloud-sync.js?v=7"></script>
+<script type="module" src="./cloud-sync.js?v=8"></script>
 </body>
 </html>
