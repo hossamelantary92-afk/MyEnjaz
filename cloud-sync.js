@@ -54,11 +54,11 @@ async function sync(mode='auto'){
  if(mode==='cloud'){if(!remote)throw Error('No cloud copy');return {action:'pull',rev,payload:remote.payload}}
  if(remote?.payload===local)return {action:'same',rev,payload:local};
  if(mode!=='device'&&remote){
- if(!base||base.uid!==uid){return {action:'conflict',remote}}
- if(rev!==base.rev){if(local===base.payload)return {action:'remote',remote};return {action:'conflict',remote}}
+ if(!base||base.uid!==uid){return {action:'pull',rev,payload:remote.payload}}
+ if(rev!==base.rev){if(local===base.payload)return {action:'remote',remote};const d=JSON.parse(JSON.parse(local).productivityDashData||'{}');if(['todos','habits','courses'].every(k=>!Array.isArray(d[k])||d[k].length===0))return {action:'pull',rev,payload:remote.payload};return {action:'conflict',remote}}
  }
  if(mode==='device'&&remote){tx.set(F.doc(db,'users',uid,'sync','previous'),remote)}
- if(mode==='auto'&&remote&&valid(remote.payload)){const getCounts=p=>{try{const d=JSON.parse(JSON.parse(p).productivityDashData||'{}');return ['todos','habits','courses'].map(k=>Array.isArray(d[k])?d[k].length:0)}catch{return [0,0,0]}};const lc=getCounts(local),rc=getCounts(remote.payload);if(lc.some((n,i)=>n===0&&rc[i]>0))return {action:'conflict',remote};}
+ if(mode==='auto'&&remote&&valid(remote.payload)){const getCounts=p=>{try{const d=JSON.parse(JSON.parse(p).productivityDashData||'{}');return ['todos','habits','courses'].map(k=>Array.isArray(d[k])?d[k].length:0)}catch{return [0,0,0]}};const lc=getCounts(local),rc=getCounts(remote.payload);if(lc.every(n=>n===0)&&rc.some(n=>n>0))return {action:'pull',rev,payload:remote.payload};if(lc.some((n,i)=>n===0&&rc[i]>0))return {action:'conflict',remote};}
  if(!remote||mode==='device'||local!==base?.payload){if(new TextEncoder().encode(local).length>800000)throw Error('Snapshot too large');tx.set(ref,{payload:local,revision:rev+1,updatedAt:F.serverTimestamp()});return {action:'same',rev:rev+1,payload:local}}
  return {action:'same',rev,payload:local};
  });
