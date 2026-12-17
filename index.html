@@ -1309,20 +1309,20 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 #day-agenda{padding:12px!important}
 #day-agenda .day-agenda-heading{margin:0 0 3px!important;min-height:34px!important}
 #day-agenda #agenda-study,#day-agenda #agenda-reminders{padding:3px 0!important;margin:0!important;border:0}
-#day-agenda #agenda-study:not([hidden]) + #agenda-reminders:not([hidden]){border-top:1px solid var(--workspace-line);margin-top:3px!important;padding-top:5px!important}
+#day-agenda #agenda-study:not([hidden]) + #agenda-reminders:not([hidden]){border-top:1px solid rgba(128,160,185,.16);margin-top:5px!important;padding-top:6px!important}
 #day-agenda .agenda-source-link{gap:8px;padding:2px 0!important;min-height:32px}
 #day-agenda .agenda-source-icon{width:30px;height:30px;flex:0 0 30px;border-radius:9px}
-#day-agenda .agenda-source-copy{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;line-height:1.25}
+#day-agenda .agenda-source-copy{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;line-height:1.25;min-width:0;flex:1}#day-agenda .agenda-source-copy>strong{flex:1;min-width:0}
 #day-agenda .agenda-source-copy>strong{font-size:13px;font-weight:650}
 #day-agenda .agenda-source-copy small{font-size:11px;margin:0;line-height:1.3}
 #day-agenda .agenda-source-copy small[data-due=true]{padding:2px 6px;border-radius:6px;background:var(--workspace-control);font-variant-numeric:tabular-nums}
 #day-agenda #study-sync-status[data-due=true]{color:#93c5fd}
 #day-agenda #reminder-sync-status[data-due=true]{color:#e8c77c}
-#day-agenda #study-sync-list,#day-agenda #reminder-sync-list{display:grid;gap:3px;margin:1px 0 0 38px;padding:0}
+#day-agenda #study-sync-list,#day-agenda #reminder-sync-list{display:grid;gap:4px;margin:4px 0 0;padding:0}
 #day-agenda #study-sync-list[hidden],#day-agenda #reminder-sync-list[hidden],#day-agenda #agenda-last-sync[hidden]{display:none!important}
-#day-agenda .agenda-task-link{display:flex;align-items:center;gap:8px;padding:5px 9px!important;margin:0;border-radius:8px;background:rgba(128,160,185,.055);border-inline-start:2px solid #93c5fd;min-width:0;line-height:1.25}
+#day-agenda .agenda-task-link{display:flex;align-items:center;gap:8px;padding:7px 10px!important;margin:0;border-radius:8px;min-height:44px;box-sizing:border-box;background:rgba(128,160,185,.055);border-inline-start:2px solid #93c5fd;min-width:0;line-height:1.25}
 #day-agenda #agenda-reminders .agenda-task-link{border-inline-start-color:#e8c77c}
-#day-agenda .agenda-task-link>span{flex:1;min-width:0;text-align:start}#day-agenda .agenda-task-link>span[dir=rtl]{text-align:right}
+#day-agenda .agenda-task-link>span{flex:1;min-width:0;text-align:left!important}#day-agenda .agenda-task-link strong,#day-agenda .agenda-task-link small{text-align:left!important}
 #day-agenda .agenda-task-link strong{display:block;font-size:14px;font-weight:650;overflow-wrap:anywhere}
 #day-agenda .agenda-task-link small{margin-top:2px;font-size:11px;line-height:1.2}
 #day-agenda .agenda-task-link::after{content:'›';color:var(--workspace-muted);font-size:16px;flex:none}
