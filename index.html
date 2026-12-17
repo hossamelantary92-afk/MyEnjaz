@@ -3272,7 +3272,7 @@ async function sync(){
  try{
  const r=await fetch('./api/'+source.id,{headers:{Authorization:access},cache:'no-store'});
  if(ticket!==generation)return;
- if(r.status===401)throw Error('Check account verification');if(r.status===503)throw Error('Connection not configured');if(!r.ok)throw Error('Sync unavailable');
+ if(r.status===401)throw Error('Check account verification');if(!r.ok){const err=await r.json().catch(()=>({}));const code=typeof err.code==='string'&&/^(STATS_HTTP_\d{3}|LECTURES_HTTP_\d{3}|MI3AD_HTTP_\d{3}|STUDY_READ_FAILED|MI3AD_READ_FAILED)$/.test(err.code)?err.code:'';const messages={STATS_HTTP_404:'Academy Stats not shared',STATS_HTTP_403:'Academy Stats access denied',LECTURES_HTTP_404:'Lecture Tracker not shared',LECTURES_HTTP_403:'Lecture Tracker access denied',MI3AD_HTTP_401:'MI3AD connection key rejected',MI3AD_HTTP_404:'MI3AD account or endpoint not found',MI3AD_HTTP_503:'MI3AD connection not configured',MI3AD_HTTP_502:'MI3AD database read failed'};throw Error(code?(messages[code]||'Source error')+' ('+code+')':r.status===503?'Connection not configured':'Sync unavailable (HTTP '+r.status+')');}
  const data=await r.json();if(ticket!==generation)return;if(!Array.isArray(data.tasks))throw Error('Invalid response');
  list.replaceChildren();
  for(const task of data.tasks){
@@ -3282,7 +3282,7 @@ async function sync(){
  const copy=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');title.textContent=task.title;meta.textContent=source.id==='study'?[task.kind==='review'?(task.overdue?'Overdue review':'Review'):'Study',task.course].filter(Boolean).join(' · '):(task.overdue?'Overdue':'Today');copy.append(title,meta);link.append(copy);list.append(link);
  }
  list.hidden=!data.tasks.length;counts[source.id]=data.tasks.length;sourceStates[source.id]='Connected';status.textContent=data.tasks.length?data.tasks.length+' due':'Nothing due today';
- }catch(e){if(ticket===generation)clear(source,e.message==='Check account verification'||e.message==='Connection not configured'?e.message:'Sync unavailable');}
+ }catch(e){if(ticket===generation)clear(source,e.message==='Check account verification'||e.message==='Connection not configured'||/\((?:STATS_HTTP_|LECTURES_HTTP_|MI3AD_HTTP_|STUDY_READ_FAILED|MI3AD_READ_FAILED|HTTP )/.test(e.message)?e.message:'Sync unavailable');}
  }));
  if(ticket===generation){update();const active=sources.filter(x=>prefs[x.id]);const last=dom('agenda-last-sync');if(active.length&&active.every(x=>sourceStates[x.id]==='Connected')){last.textContent='Last synced · '+new Intl.DateTimeFormat('en',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'}).format(new Date());last.hidden=false;}}
 }

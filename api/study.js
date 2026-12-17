@@ -13,14 +13,14 @@ module.exports = async function handler(req,res) {
     const activeIds=new Set(), activeNames=new Set();let statsCursor,statsPages=0;
     do{
       const response=await fetch('https://api.notion.com/v1/data_sources/408cbfe8-7809-809e-9cc8-000b8901f9b4/query',{method:'POST',headers:{Authorization:'Bearer '+token,'Notion-Version':'2025-09-03','Content-Type':'application/json'},body:JSON.stringify({page_size:100,filter:{property:'Active Course',checkbox:{equals:true}},...(statsCursor?{start_cursor:statsCursor}:{})})});
-      if(!response.ok)throw Error('Academy Stats unavailable');
+      if(!response.ok){const code='STATS_HTTP_'+response.status;console.warn('Agenda study',code);return res.status(502).json({error:'Academy Stats access failed',code});}
       const data=await response.json();
       for(const row of data.results||[]){if(row.properties?.['Active Course']?.checkbox!==true)continue;activeIds.add(row.id.replace(/-/g,''));const name=(row.properties?.Course?.title||[]).map(x=>x.plain_text||'').join('').trim();if(name&&name!=='Overall Progress')activeNames.add(name);}
       statsCursor=data.has_more?data.next_cursor:null;if(++statsPages>=20&&statsCursor)throw Error('Stats pagination limit');
     }while(statsCursor);
     do {
       const response=await fetch('https://api.notion.com/v1/data_sources/408cbfe8-7809-806c-b697-000b5524ce14/query',{method:'POST',headers:{Authorization:'Bearer '+token,'Notion-Version':'2025-09-03','Content-Type':'application/json'},body:JSON.stringify({page_size:100,...(cursor?{start_cursor:cursor}:{})})});
-      if(!response.ok) throw Error('Notion request failed');
+      if(!response.ok){const code='LECTURES_HTTP_'+response.status;console.warn('Agenda study',code);return res.status(502).json({error:'Lecture Tracker access failed',code});}
       const data=await response.json();
       for(const row of data.results||[]){
         const p=row.properties||{};
@@ -43,5 +43,5 @@ module.exports = async function handler(req,res) {
     }while(cursor);
     tasks.sort((a,b)=>a.kind.localeCompare(b.kind)||(a.kind==='review'?String(a.nextReview||'').localeCompare(String(b.nextReview||'')):a.course.localeCompare(b.course)||a.lecture.localeCompare(b.lecture,undefined,{numeric:true})));
     return res.status(200).json({date:today,tasks});
-  }catch(e){return res.status(502).json({error:'Unable to load study tasks'});}
+  }catch(e){console.warn('Agenda study STUDY_READ_FAILED');return res.status(502).json({error:'Unable to load study tasks',code:'STUDY_READ_FAILED'});}
 };
