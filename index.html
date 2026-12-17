@@ -1508,7 +1508,19 @@ body[data-panel=insights] .insights-shell{display:block!important}
 </style>
 <style id="desktop-agreed-order">@media(min-width:1024px){.enjaz-primary-column{align-items:stretch!important}.enjaz-primary-column>#tasks-section,.enjaz-primary-column>#day-agenda{width:100%!important;max-width:none!important;box-sizing:border-box;align-self:stretch!important}.enjaz-main>#courses-section,.enjaz-main>#daily-review-card,#desktop-weekly-habits{width:100%!important;box-sizing:border-box}body[data-panel=insights] #desktop-weekly-habits{display:none!important}}</style>
 <style id="desktop-courses-left-final">@media(min-width:1024px){.enjaz-primary-column>#courses-section,.enjaz-primary-column>#daily-review-card{width:100%!important;max-width:none!important;align-self:stretch!important;box-sizing:border-box}.enjaz-primary-column>#courses-section:not(.fullscreen-active):not(.dashboard-fullscreen){min-height:0!important;height:auto!important}.enjaz-primary-column>#courses-section>.workspace-heading{flex-wrap:wrap;gap:8px!important}.enjaz-primary-column>#daily-review-card{min-height:48px!important}}</style>
-</head>
+<style id="cloud-login-polish">
+#cloud-account-dialog[data-auth="login"]{width:min(400px,calc(100vw - 32px));padding:24px;box-sizing:border-box;border-radius:20px}
+#cloud-account-dialog[data-auth="login"] .cloud-heading{align-items:center;margin-bottom:4px}
+#cloud-account-dialog[data-auth="login"] .cloud-x{width:32px;height:32px;min-height:32px;font-size:20px}
+#cloud-account-dialog[data-auth="login"] #cloud-message[data-quiet="true"]{display:none!important}
+#cloud-login-form{gap:16px}
+#cloud-login-form label{display:grid;gap:7px;font-size:14px}
+#cloud-login-form input{width:100%;box-sizing:border-box;min-height:46px;font-size:16px;border-radius:10px}
+#cloud-login-form button[type="submit"]{width:100%;min-height:46px;margin-top:4px;font-weight:700}
+#cloud-account-dialog [hidden]{display:none!important}
+.cloud-recovery{border-top:1px solid rgba(148,163,184,.25);padding-top:12px}
+.cloud-recovery>button{align-self:flex-start}
+</style></head>
 <body class="p-4 md:p-8">
 
 <!-- HEADER -->
@@ -1839,7 +1851,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
 </dialog>
 
 <dialog id="cloud-account-dialog" class="task-edit-dialog" aria-labelledby="cloud-title">
-<div class="workspace-form"><div class="cloud-heading"><h2 id="cloud-title">Cloud Sync</h2><button id="cloud-close" type="button" aria-label="Close" class="cloud-x">×</button></div><p id="cloud-message" role="status" aria-live="polite">Connecting…</p>
+<div class="workspace-form"><div class="cloud-heading"><h2 id="cloud-title">Sign in</h2><button id="cloud-close" type="button" aria-label="Close" class="cloud-x">×</button></div><p id="cloud-message" role="status" aria-live="polite">Connecting…</p>
 <form id="cloud-login-form" class="workspace-form"><label>Email<input id="cloud-email" type="email" autocomplete="username" required></label><label>Password<input id="cloud-password" type="password" autocomplete="current-password" required></label><button class="workspace-button accent-button" type="submit">Sign in</button></form>
 <div id="cloud-signed-in" class="workspace-form" hidden><p id="cloud-email-display"></p><div id="cloud-verification" class="workspace-form"><p id="cloud-verify-state" role="status"></p><div id="cloud-verify-actions" class="cloud-actions"><button id="cloud-verify-send" class="workspace-button accent-button" type="button">Verify email</button><button id="cloud-verify-check" class="workspace-button" type="button">I verified</button></div><small id="cloud-verify-note" aria-live="polite"></small></div><div class="cloud-actions"><button id="cloud-sync-now" class="workspace-button accent-button" type="button">Sync now</button><button id="cloud-sign-out" class="workspace-button" type="button">Sign out</button></div><div id="cloud-conflict" class="workspace-form" hidden><strong>Different copies found</strong><div class="cloud-compare"><div><b>This device</b><p id="cloud-local-summary"></p></div><div><b>Cloud</b><p id="cloud-remote-summary"></p></div></div><p>Merge both copies when available, or choose a copy. The replaced copy is backed up.</p><button id="cloud-merge" hidden class="workspace-button accent-button" type="button">Merge both copies</button><button id="cloud-use-remote" class="workspace-button" type="button">Use cloud copy</button><button id="cloud-use-device" class="workspace-button" type="button">Keep this device</button></div><small>Signing out keeps local records.</small></div>
 </div></dialog>
@@ -3575,7 +3587,7 @@ window.addEventListener('enjaz:agenda-auth',()=>sync(true));window.addEventListe
 <script>
 (()=>{const protectedArea='#desktop-weekly-habits,#habit-section,#tasks-section,#courses-section,#pomo-section,#daily-planning-mode,#daily-review-card,#daily-review-dialog,#habit-settings-dialog,#day-add-dialog,#task-edit-dialog,#pomo-reset-confirm';const allowed=()=>window.enjazCanEdit?.()===true;function block(e){if(allowed()||!e.target.closest?.(protectedArea))return;if(!e.target.closest('button,input,select,textarea,summary,[role="button"],[contenteditable]')&&e.type!=='submit')return;e.preventDefault();e.stopImmediatePropagation();if(e.type==='click'||e.type==='submit'){const d=document.getElementById('cloud-account-dialog');if(d&&!d.open)document.getElementById('cloud-account-btn')?.click();}}for(const type of ['click','beforeinput','change','submit','keydown','pointerdown'])document.addEventListener(type,e=>{if(type==='pointerdown')return;if(type==='keydown'&&!['Enter',' ','Backspace','Delete'].includes(e.key)&&e.key.length!==1)return;block(e)},true);})();
 </script>
-<script type="module" src="./cloud-sync.js?v=14"></script>
+<script type="module" src="./cloud-sync.js?v=15"></script>
 
 <script>
 (()=>{const mq=matchMedia('(min-width:1024px)'),review=document.getElementById('daily-review-card'),primary=document.querySelector('.enjaz-primary-column'),original=document.createComment('review-position');review.before(original);const courseAnchor=document.createComment('courses-position');document.getElementById('courses-section').before(courseAnchor);const insights=document.getElementById('open-insights-btn');function layout(){if(mq.matches){const workspace=document.querySelector('.enjaz-workspace'),courses=document.getElementById('courses-section');primary.append(courses,review);const weekly=document.getElementById('desktop-weekly-habits');if(weekly)workspace.after(weekly);}else{courseAnchor.after(document.getElementById('courses-section'));original.after(review);}label();}function label(){if(mq.matches)insights.textContent=document.body.dataset.panel==='insights'?'Today':'Insights';else insights.textContent='Insights';}insights.addEventListener('click',e=>{if(mq.matches&&document.body.dataset.panel==='insights'){e.stopImmediatePropagation();document.querySelector('.mobile-nav [data-panel="today"]').click();window.scrollTo(0,0);}},true);new MutationObserver(label).observe(document.body,{attributes:true,attributeFilter:['data-panel']});mq.addEventListener('change',layout);layout();})();
