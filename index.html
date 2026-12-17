@@ -1308,8 +1308,8 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 </style><style id="agenda-compact-v1">
 #day-agenda{padding:12px!important}
 #day-agenda .day-agenda-heading{margin:0 0 3px!important;min-height:34px!important}
-#day-agenda #agenda-study,#day-agenda #agenda-reminders{padding:5px 0!important;margin:0!important;border:0}
-#day-agenda #agenda-study:not([hidden]) + #agenda-reminders:not([hidden]){border-top:1px solid var(--workspace-line);margin-top:5px!important;padding-top:8px!important}
+#day-agenda #agenda-study,#day-agenda #agenda-reminders{padding:3px 0!important;margin:0!important;border:0}
+#day-agenda #agenda-study:not([hidden]) + #agenda-reminders:not([hidden]){border-top:1px solid var(--workspace-line);margin-top:3px!important;padding-top:5px!important}
 #day-agenda .agenda-source-link{gap:8px;padding:2px 0!important;min-height:32px}
 #day-agenda .agenda-source-icon{width:30px;height:30px;flex:0 0 30px;border-radius:9px}
 #day-agenda .agenda-source-copy{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;line-height:1.25}
@@ -1318,15 +1318,15 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 #day-agenda .agenda-source-copy small[data-due=true]{padding:2px 6px;border-radius:6px;background:var(--workspace-control);font-variant-numeric:tabular-nums}
 #day-agenda #study-sync-status[data-due=true]{color:#93c5fd}
 #day-agenda #reminder-sync-status[data-due=true]{color:#e8c77c}
-#day-agenda #study-sync-list,#day-agenda #reminder-sync-list{display:grid;gap:3px;margin:3px 0 0 38px;padding:0}
+#day-agenda #study-sync-list,#day-agenda #reminder-sync-list{display:grid;gap:3px;margin:1px 0 0 38px;padding:0}
 #day-agenda #study-sync-list[hidden],#day-agenda #reminder-sync-list[hidden],#day-agenda #agenda-last-sync[hidden]{display:none!important}
-#day-agenda .agenda-task-link{display:flex;align-items:center;gap:8px;padding:6px 9px!important;margin:0;border-radius:8px;background:rgba(128,160,185,.055);border-inline-start:2px solid #93c5fd;min-width:0;line-height:1.25}
+#day-agenda .agenda-task-link{display:flex;align-items:center;gap:8px;padding:5px 9px!important;margin:0;border-radius:8px;background:rgba(128,160,185,.055);border-inline-start:2px solid #93c5fd;min-width:0;line-height:1.25}
 #day-agenda #agenda-reminders .agenda-task-link{border-inline-start-color:#e8c77c}
-#day-agenda .agenda-task-link>span{flex:1;min-width:0}
+#day-agenda .agenda-task-link>span{flex:1;min-width:0;text-align:start}#day-agenda .agenda-task-link>span[dir=rtl]{text-align:right}
 #day-agenda .agenda-task-link strong{display:block;font-size:14px;font-weight:650;overflow-wrap:anywhere}
 #day-agenda .agenda-task-link small{margin-top:2px;font-size:11px;line-height:1.2}
 #day-agenda .agenda-task-link::after{content:'›';color:var(--workspace-muted);font-size:16px;flex:none}
-#day-agenda .agenda-sync-time{margin:5px 0 0;padding:4px 0 0;font-size:10px;line-height:1.2}
+#day-agenda .agenda-sync-time{margin:2px 0 0;padding:2px 0 0;font-size:9px;line-height:1.2}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -3301,7 +3301,7 @@ async function sync(){
  const link=document.createElement('a');link.className='agenda-task-link';let url=source.url;
  if(source.id==='study'){try{const u=new URL(task.url);if(u.protocol==='https:'&&['www.notion.so','notion.so','app.notion.com'].includes(u.hostname))url=u.href;}catch{}}
  link.href=url;link.target='_blank';link.rel='noopener noreferrer';
- const copy=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');title.textContent=task.title;title.dir='auto';meta.textContent=source.id==='study'?[task.kind==='review'?(task.overdue?'Overdue review':'Review'):'Study',task.course].filter(Boolean).join(' · '):(task.overdue?'Overdue':'Today');copy.append(title,meta);link.append(copy);list.append(link);
+ const copy=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');title.textContent=task.title;copy.dir=/^[\s\p{P}\p{N}]*[\p{Script=Arabic}]/u.test(task.title)?'rtl':'ltr';title.dir='auto';meta.dir='ltr';meta.textContent=source.id==='study'?[task.kind==='review'?(task.overdue?'Overdue review':'Review'):'Study',task.course].filter(Boolean).join(' · '):(task.overdue?'Overdue':'Today');copy.append(title,meta);link.append(copy);list.append(link);
  }
  list.hidden=!data.tasks.length;counts[source.id]=data.tasks.length;sourceStates[source.id]='Connected';status.textContent=data.tasks.length?data.tasks.length+' due':'Nothing due today';status.dataset.due=String(data.tasks.length>0);
  }catch(e){if(ticket===generation)clear(source,e.message==='Check account verification'||e.message==='Connection not configured'||/\((?:STATS_HTTP_|LECTURES_HTTP_|MI3AD_HTTP_|STUDY_READ_FAILED|MI3AD_READ_FAILED|HTTP )/.test(e.message)?e.message:'Sync unavailable');}
