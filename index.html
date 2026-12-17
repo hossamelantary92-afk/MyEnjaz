@@ -1309,6 +1309,16 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 </style><style id="habit-ios-focus-fix">
 #habit-section .habit-new-summary{direction:ltr}#habit-section .habit-new-summary>div{direction:rtl}
 @media(max-width:768px){#habit-section input:not([type=checkbox]),#habit-section select,#habit-section textarea,#habit-settings-dialog input:not([type=checkbox]),#habit-settings-dialog select,#habit-settings-dialog textarea{font-size:16px!important;line-height:1.25!important}#habit-section .habit-new-controls input{font-size:16px!important;line-height:1.25!important}#habit-section button,#habit-settings-dialog button{touch-action:manipulation}}
+</style><style id="habit-final-polish">
+#habit-section .habit-new-row[data-complete="true"]{background:rgba(52,211,153,.075);border-color:rgba(52,211,153,.36)}
+#habit-section .habit-new-row[data-complete="true"] .habit-new-line>span:last-of-type{color:var(--workspace-accent)}
+#habit-section .habit-steps-controls{justify-content:flex-end}
+#habit-section .habit-steps-controls input:only-child{width:112px!important;flex:0 0 112px!important;max-width:100%;font-variant-numeric:tabular-nums}
+#habit-section .habit-new-heading{text-align:right;direction:rtl}
+#habit-section #habit-today-view>.habit-day-summary{justify-content:flex-end;direction:rtl}
+#habit-section #habit-today-view>.habit-day-summary #habit-today-date{margin-inline-start:0;margin-inline-end:auto;text-align:right}
+#habit-section #habit-week-cards .habit-new-days{margin-top:6px!important}
+#habit-section .habit-new-controls button{unicode-bidi:isolate}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -2378,19 +2388,19 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
       q('habit-new-days').querySelectorAll('button').forEach(b=>b.onclick=()=>{habitSelectedDate=b.dataset.selectDay;renderHabits();});
       q('habit-today-date').textContent='العادات اليومية';q('habits-today-progress').textContent='';
       const list=q('habits-today-list');list.innerHTML='';
-      for(const h of daily){const c=habitConfig(h,d),fraction=habitFraction(h,d),row=document.createElement('article');row.className='habit-new-row';row.dir='rtl';
+      for(const h of daily){const c=habitConfig(h,d),fraction=habitFraction(h,d),row=document.createElement('article');row.className='habit-new-row';row.dir='rtl';row.dataset.complete=String(fraction>=1);
         const raw=h.values?.[d],parts=c.parts||[],value=raw===undefined?(fraction===1?Number(c.amountGoal)||1:0):raw;
         const isWater=c.unit==='مل';const summary=c.trackType==='parts'?Math.round(fraction*parts.length)+' / '+parts.length:c.trackType==='quantity'?habitNumber(Number(value)/(isWater?1000:1))+' / '+habitNumber(Number(c.amountGoal)/(isWater?1000:1))+' '+escapeHtml(isWater?'L':c.unit==='ساعة'?'h':c.unit||''):'';
         row.innerHTML='<div class="habit-new-line"><span class="habit-new-icon">'+habitSvg(h)+'</span><strong>'+escapeHtml(h.title)+'</strong><span class="habit-new-value" dir="ltr">'+summary+'</span></div>';
         if(c.trackType==='parts'){const states=Array.isArray(raw)?raw:parts.map(()=>fraction===1);const bar=document.createElement('div');bar.className='habit-new-controls';parts.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=p;b.setAttribute('aria-pressed',String(!!states[i]));b.onclick=()=>habitSet(h,d,parts.map((_,j)=>j===i?!states[j]:!!states[j]));bar.append(b);});row.append(bar);}
-        else if(c.trackType==='quantity'){row.insertAdjacentHTML('beforeend',habitBar(fraction));const bar=document.createElement('div');bar.className='habit-new-controls habit-quantity-controls';const input=document.createElement('input');input.type='number';input.min='0';input.step=isWater?'0.01':'any';input.inputMode=c.unit==='خطوة'?'numeric':'decimal';input.value=(Number(value)||0)/(isWater?1000:1);input.dir='ltr';input.setAttribute('aria-label',isWater?'الكمية باللتر':c.unit==='خطوة'?'عدد الخطوات':'الكمية المحققة');input.onchange=()=>habitSet(h,d,Math.max(0,Number(input.value)||0)*(isWater?1000:1));bar.append(input);const increments=isWater?[250,500]:c.unit==='ساعة'?[.5,1]:c.unit==='خطوة'?[]:[1];for(const n of increments){const b=document.createElement('button');b.type='button';b.dir='ltr';b.textContent=isWater?'+'+n+' ml':c.unit==='ساعة'?(n===.5?'+30 دقيقة':'+ساعة'):'+'+n;b.onclick=()=>habitSet(h,d,Math.max(0,Number(value)||0)+n);bar.append(b);}row.append(bar);}
+        else if(c.trackType==='quantity'){row.insertAdjacentHTML('beforeend',habitBar(fraction));const bar=document.createElement('div');bar.className='habit-new-controls habit-quantity-controls'+(c.unit==='خطوة'?' habit-steps-controls':'');const input=document.createElement('input');input.type='number';input.min='0';input.step=isWater?'0.01':'any';input.inputMode=c.unit==='خطوة'?'numeric':'decimal';input.value=(Number(value)||0)/(isWater?1000:1);input.dir='ltr';input.setAttribute('aria-label',isWater?'الكمية باللتر':c.unit==='خطوة'?'عدد الخطوات':'الكمية المحققة');input.onchange=()=>habitSet(h,d,Math.max(0,Number(input.value)||0)*(isWater?1000:1));bar.append(input);const increments=isWater?[250,500]:c.unit==='ساعة'?[.5,1]:c.unit==='خطوة'?[]:[1];for(const n of increments){const b=document.createElement('button');b.type='button';b.dir='ltr';b.textContent=isWater?'+'+n+' مل':c.unit==='ساعة'?(n===.5?'+30 دقيقة':'+1 ساعة'):'+'+n;b.onclick=()=>habitSet(h,d,Math.max(0,Number(value)||0)+n);bar.append(b);}row.append(bar);}
         else{const b=document.createElement('button');b.type='button';b.className='habit-new-check';b.setAttribute('aria-pressed',String(fraction===1));b.setAttribute('aria-label',escapeHtml(h.title));b.innerHTML=fraction===1?habitCheckIcon:'';b.onclick=()=>habitSet(h,d,fraction===1?0:1);row.firstChild.append(b);}
         list.append(row);
       }
       if(!daily.length)list.innerHTML='<p class="workspace-empty">لا توجد عادات يومية ظاهرة</p>';
       q('habit-days-header').innerHTML='';q('habits-list').innerHTML='';const table=q('habits-list').closest('table');table.hidden=true;
       let host=q('habit-week-cards');if(!host){host=document.createElement('div');host.id='habit-week-cards';table.after(host);}
-      host.innerHTML='';for(const h of weekly){const p=habitProgress(h,dates),fullTarget=habitSchedule(habitConfig(h,d)).target,row=document.createElement('article');row.className='habit-new-row';row.dir='rtl';row.innerHTML='<div class="habit-new-line"><span class="habit-new-icon">'+habitSvg(h)+'</span><strong>'+escapeHtml(h.title)+'</strong><span dir="ltr">'+habitNumber(p.done)+' / '+fullTarget+'</span></div>'+habitBar(fullTarget?p.done/fullTarget:0)+(p.target!==fullTarget?'<small class="habit-adjusted-target">هدف الفترة النشطة: '+p.target+'</small>':'');
+      host.innerHTML='';for(const h of weekly){const p=habitProgress(h,dates),fullTarget=habitSchedule(habitConfig(h,d)).target,row=document.createElement('article');row.className='habit-new-row';row.dir='rtl';row.dataset.complete=String(p.target>0&&p.done>=p.target);row.innerHTML='<div class="habit-new-line"><span class="habit-new-icon">'+habitSvg(h)+'</span><strong>'+escapeHtml(h.title)+'</strong><span dir="ltr">'+habitNumber(p.done)+' / '+fullTarget+'</span></div>';
       const bar=document.createElement('div');bar.className='habit-new-days';bar.dir='ltr';dates.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.textContent=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'][i];b.disabled=x>now||!habitScheduled(h,x);b.setAttribute('aria-pressed',String(habitFraction(h,x)>=1));b.onclick=()=>habitSet(h,x,habitFraction(h,x)>=1?0:1);bar.append(b);});row.append(bar);host.append(row);}
       q('habit-goals-achieved').textContent=wp.filter(p=>p.done>=p.target).length+'/'+wp.length;q('habit-week-empty').hidden=!!weekly.length;
     };
