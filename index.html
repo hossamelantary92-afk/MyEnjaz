@@ -1463,6 +1463,25 @@ body.focus-open{overflow:hidden!important}
 .focus-settings-sheet input:focus,.focus-settings-sheet select:focus{outline:1px solid var(--workspace-accent)!important;outline-offset:1px;box-shadow:none!important}
 }
 </style>
+<style id="desktop-dashboard-v2">
+@media(min-width:1024px){
+body:not([data-panel=insights]) .insights-shell{display:none!important}
+body[data-panel=insights] .enjaz-workspace{display:none!important}
+body[data-panel=insights] .insights-shell{display:block!important}
+#weekly-metrics,#monthly-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+#streak-summary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+#courses-section:not(.fullscreen-active):not(.dashboard-fullscreen){min-height:0!important}
+.enjaz-column>section>div:first-child:not(.absolute){min-height:0;padding-bottom:8px!important;margin-bottom:8px!important}
+#pomo-section:not(.focus-screen):not(.fullscreen-active):not(.dashboard-fullscreen) .ring-container{width:112px!important;height:112px!important;margin:4px auto 8px!important}
+#pomo-section:not(.focus-screen) #pomo-display{font-size:30px!important}
+#pomo-section:not(.focus-screen) .focus-choice{margin-bottom:5px!important}
+#pomo-section:not(.focus-screen) #pomo-expanded>.flex{margin-bottom:6px!important;padding-bottom:6px!important}
+#pomo-section:not(.focus-screen) .pomo-actions{margin-top:6px!important}
+#pomo-section:not(.focus-screen) #pomo-start-btn{min-height:36px!important;padding-block:7px!important}
+#habit-section:not(.fullscreen-active):not(.dashboard-fullscreen) #habits-today-list{max-height:300px;overflow-y:auto;overscroll-behavior:contain}
+#habit-section:not(.fullscreen-active):not(.dashboard-fullscreen) #habit-week-cards{max-height:180px;overflow-y:auto;overscroll-behavior:contain}
+}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
@@ -1989,7 +2008,7 @@ body.focus-open{overflow:hidden!important}
     };
     ['pomo-section', 'habit-section', 'tasks-section', 'courses-section'].forEach(setupFullscreen);
     document.getElementById('open-insights-btn').addEventListener('click', () => {
-        document.getElementById('insights-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if(matchMedia('(min-width:1024px)').matches){document.querySelector('.mobile-nav [data-panel="insights"]').click();window.scrollTo(0,0);}else document.getElementById('insights-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     const notifyTopBtn = document.getElementById('enable-notify-top');
     const syncNotificationButton = () => {
@@ -3532,5 +3551,8 @@ window.addEventListener('enjaz:agenda-auth',()=>sync(true));window.addEventListe
 </script>
 <script type="module" src="./cloud-sync.js?v=14"></script>
 
+<script>
+(()=>{const mq=matchMedia('(min-width:1024px)'),review=document.getElementById('daily-review-card'),primary=document.querySelector('.enjaz-primary-column'),original=document.createComment('review-position');review.before(original);const insights=document.getElementById('open-insights-btn');function layout(){if(mq.matches){primary.append(review);}else{original.after(review);}label();}function label(){if(mq.matches)insights.textContent=document.body.dataset.panel==='insights'?'Today':'Insights';else insights.textContent='Insights';}insights.addEventListener('click',e=>{if(mq.matches&&document.body.dataset.panel==='insights'){e.stopImmediatePropagation();document.querySelector('.mobile-nav [data-panel="today"]').click();window.scrollTo(0,0);}},true);new MutationObserver(label).observe(document.body,{attributes:true,attributeFilter:['data-panel']});mq.addEventListener('change',layout);layout();})();
+</script>
 </body>
 </html>
