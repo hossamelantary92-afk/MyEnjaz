@@ -1431,6 +1431,21 @@ body.focus-open{overflow:hidden!important}
 #habit-section #habits-today-progress:empty{display:none!important}
 #habit-section #habit-week-view>.habit-new-heading{display:block!important;width:100%!important;text-align:right!important;direction:rtl!important;margin:8px 0 3px!important}
 </style>
+<style id="desktop-release-layout">
+@media(min-width:1024px){
+.enjaz-main,.enjaz-header{width:100%;max-width:1280px!important;margin-inline:auto!important;box-sizing:border-box}
+.enjaz-workspace{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;gap:24px!important;align-items:start}
+.enjaz-column{display:flex;flex-direction:column;gap:18px!important;min-width:0}
+.enjaz-main .workspace-panel.card{margin:0!important;min-width:0;padding:20px!important;box-sizing:border-box}
+.enjaz-main .workspace-heading,.enjaz-main .day-agenda-heading{align-items:center;gap:12px}
+#pomo-section:not(.focus-screen){min-height:0!important;margin:0!important}
+#habit-section .habit-new-days{gap:6px}
+#habit-section .habit-new-summary{gap:10px}
+#habit-section .habit-new-track{max-width:100%}
+#day-agenda .agenda-task-link{min-height:44px}
+.enjaz-secondary{gap:24px!important}
+}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
