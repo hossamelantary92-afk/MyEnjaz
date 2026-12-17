@@ -1778,6 +1778,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         setTimeout(() => { modal.classList.add('hidden'); confirmAction = null; }, 300);
     };
 
+    modal.addEventListener('click',event=>{if(event.target===modal)closeModal()});
     document.getElementById('modal-cancel').addEventListener('click', closeModal);
     document.getElementById('modal-confirm').addEventListener('click', () => { if(confirmAction) confirmAction(); closeModal(); });
 
@@ -3292,6 +3293,17 @@ dom('agenda-hide-empty').addEventListener('change',e=>{prefs.hideEmpty=e.target.
 window.addEventListener('enjaz:agenda-auth',sync);window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});sync();
 })();
 </script>
-<script type="module" src="./cloud-sync.js?v=6"></script>
+<script>
+/* Dismiss floating cards on a genuine outside tap, not a drag starting inside. */
+(()=>{for(const dialog of document.querySelectorAll('dialog:not(#daily-review-dialog)')){
+ let outsideStart=false;
+ const outside=e=>{const r=dialog.getBoundingClientRect();return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+ dialog.addEventListener('pointerdown',e=>{outsideStart=outside(e)});
+ dialog.addEventListener('pointercancel',()=>{outsideStart=false});
+ dialog.addEventListener('click',e=>{if(dialog.open&&outsideStart&&outside(e))dialog.close();outsideStart=false});
+ dialog.addEventListener('close',()=>{outsideStart=false});
+}})();
+</script>
+<script type="module" src="./cloud-sync.js?v=7"></script>
 </body>
 </html>

@@ -21,9 +21,11 @@ function showConflict(remote,local){const base=readBase();conflictCopy={rev:remo
 function requestSync(){if(busy){queued=true;return}sync()}
 
 
-const status=(s)=>{el('cloud-message').textContent=s;el('cloud-message').dataset.state=s==='Synced'?'ok':s.startsWith('Offline')?'offline':s.startsWith('Different')||s.startsWith('Cloud has')?'conflict':'neutral';el('cloud-account-btn').title=s;el('cloud-account-btn').setAttribute('aria-label','Account: '+s);el('cloud-account-btn').dataset.syncState=el('cloud-message').dataset.state};
+let closeAfterLogin=false, closeTimer=null;
+const status=(s)=>{clearTimeout(closeTimer);if(s==='Synced'&&closeAfterLogin&&dialog.open){closeTimer=setTimeout(()=>{if(closeAfterLogin&&dialog.open&&!conflict&&el('cloud-message').textContent==='Synced'){closeAfterLogin=false;dialog.close()}},650)}el('cloud-message').textContent=s;el('cloud-message').dataset.state=s==='Synced'?'ok':s.startsWith('Offline')?'offline':s.startsWith('Different')||s.startsWith('Cloud has')?'conflict':'neutral';el('cloud-account-btn').title=s;el('cloud-account-btn').setAttribute('aria-label','Account: '+s);el('cloud-account-btn').dataset.syncState=el('cloud-message').dataset.state};
 function view(){el('cloud-login-form').hidden=!!user;el('cloud-signed-in').hidden=!user;el('cloud-email-display').textContent=user?.email||'';el('cloud-conflict').hidden=!conflict}
-el('cloud-account-btn').addEventListener('click',()=>dialog.showModal());
+el('cloud-account-btn').addEventListener('click',()=>{closeAfterLogin=!user;dialog.showModal()});
+dialog.addEventListener('close',()=>{closeAfterLogin=false;clearTimeout(closeTimer)});
 el('cloud-close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 function applyRemote(payload,rev,uid){if(!valid(payload))throw Error('Invalid cloud snapshot');const previous=snapshot();localStorage.setItem(backupKey,previous);const o=JSON.parse(payload);try{for(const k of keys){if(o[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,o[k])}writeBase(uid,rev,payload)}catch(e){const old=JSON.parse(previous);for(const k of keys){if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k])}throw e}location.reload()}
@@ -63,7 +65,7 @@ el('cloud-merge').addEventListener('click',()=>{if(confirm('Merge non-conflictin
 el('cloud-use-device').addEventListener('click',()=>{if(confirm('Replace the cloud copy with this device? Previous cloud copy will be backed up.'))sync('device')});
 el('cloud-use-remote').addEventListener('click',()=>{if(confirm('Load cloud data? This device copy will be backed up and the page will reload.'))sync('cloud')});
 el('cloud-sign-out').addEventListener('click',async()=>{try{await A.signOut(auth)}catch(e){status(e.code||e.message)}});
-el('cloud-login-form').addEventListener('submit',async e=>{e.preventDefault();if(!auth){status('Cloud service is not ready');return}try{status('Signing in…');await A.signInWithEmailAndPassword(auth,el('cloud-email').value.trim(),el('cloud-password').value);el('cloud-password').value=''}catch(e){status(e.code||e.message)}});
+el('cloud-login-form').addEventListener('submit',async e=>{e.preventDefault();if(!auth){status('Cloud service is not ready');return}try{closeAfterLogin=true;status('Signing in…');await A.signInWithEmailAndPassword(auth,el('cloud-email').value.trim(),el('cloud-password').value);el('cloud-password').value=''}catch(e){closeAfterLogin=false;status(e.code||e.message)}});
 async function init(){
  try{
  const url='https://www.gstatic.com/firebasejs/13.5.1/';
