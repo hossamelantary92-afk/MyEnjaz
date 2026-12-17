@@ -8,7 +8,7 @@ const writeBase=(uid,rev,payload)=>localStorage.setItem(baseKey,JSON.stringify({
 const valid=p=>{try{const o=JSON.parse(p);return !!o&&keys.every(k=>Object.hasOwn(o,k)&&(o[k]===null||typeof o[k]==='string'))}catch{return false}};
 let auth,db,F,A,user=null,busy=false,conflict=false,remoteUnsubscribe=null, queued=false, conflictCopy=null, lastAttempt=0, reconnecting=false, retryTimer=null, retryDelay=1500, localTimer=null, externalChange=false;
 function scheduleLocalSync(){clearTimeout(localTimer);localTimer=setTimeout(()=>{localTimer=null;requestSync()},350)}
-function resumePage(){if(externalChange&&!document.hidden){location.reload();return}requestSync()}
+function resumePage(){if(user&&!conflict)retryDelay=1500;if(externalChange&&!document.hidden){location.reload();return}requestSync()}
 window.addEventListener('enjaz:local-save',scheduleLocalSync);
 window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&(keys.includes(e.key)||e.key===null)){externalChange=true;if(!document.hidden){clearTimeout(localTimer);localTimer=setTimeout(()=>location.reload(),250)}}});
 function retrySync(){clearTimeout(retryTimer);if(!user||!navigator.onLine||conflict)return;retryTimer=setTimeout(()=>{retryTimer=null;requestSync()},retryDelay);retryDelay=Math.min(retryDelay*2,15000)}
@@ -38,7 +38,7 @@ const status=(s)=>{el('cloud-message').textContent=s;el('cloud-message').dataset
 function view(){el('cloud-login-form').hidden=!!user;el('cloud-signed-in').hidden=!user;el('cloud-email-display').textContent=user?.email||'';el('cloud-conflict').hidden=!conflict}
 el('cloud-account-btn').addEventListener('click',()=>dialog.showModal());
 el('cloud-close').addEventListener('click',()=>dialog.close());
-function applyRemote(payload,rev,uid){if(!valid(payload))throw Error('Invalid cloud snapshot');const previous=snapshot();localStorage.setItem(backupKey,previous);const o=JSON.parse(payload);try{for(const k of keys){if(o[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,o[k])}writeBase(uid,rev,payload)}catch(e){const old=JSON.parse(previous);for(const k of keys){if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k])}throw e}location.reload()}
+function applyRemote(payload,rev,uid){if(!valid(payload))throw Error('Invalid cloud snapshot');const previous=snapshot();if(previous!==payload)localStorage.setItem(backupKey,previous);const o=JSON.parse(payload);try{for(const k of keys){if(o[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,o[k])}writeBase(uid,rev,payload)}catch(e){const old=JSON.parse(previous);for(const k of keys){if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k])}throw e}location.reload()}
 async function sync(mode='auto'){
  if(!user||!navigator.onLine||externalChange)return;if(busy){if(mode==='auto')queued=true;return;}
  if(conflict&&mode==='auto')return;
@@ -53,6 +53,7 @@ async function sync(mode='auto'){
  if(mode!=='auto'&&(!conflictCopy||conflictCopy.rev!==remote?.revision||conflictCopy.payload!==remote?.payload||conflictCopy.local!==local))return {action:'conflict',remote};
  if(mode==='cloud'){if(!remote)throw Error('No cloud copy');return {action:'pull',rev,payload:remote.payload}}
  if(remote?.payload===local)return {action:'same',rev,payload:local};
+ if(mode==='auto'&&remote&&base?.uid===uid&&local===base.payload)return {action:'pull',rev,payload:remote.payload};
  if(mode!=='device'&&remote){
  if(!base||base.uid!==uid){return {action:'pull',rev,payload:remote.payload}}
  if(rev!==base.rev){if(local===base.payload)return {action:'remote',remote};const d=JSON.parse(JSON.parse(local).productivityDashData||'{}');if(['todos','habits','courses'].every(k=>!Array.isArray(d[k])||d[k].length===0))return {action:'pull',rev,payload:remote.payload};return {action:'conflict',remote}}
