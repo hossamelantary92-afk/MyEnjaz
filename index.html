@@ -1726,10 +1726,19 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
       ['تصفية الذهن','reset','weekly','simple',3,'',[],'10 دقائق']
     ];
     const defaultHabits=()=>habitDefaults.map(([title,icon,frequency,trackType,goal,unit,parts,goalDescription])=>({id:'builtin-'+icon,title,icon,frequency,trackType,weeklyTarget:frequency==='weekly'?goal:3,amountGoal:trackType==='quantity'?goal:1,unit,parts:[...parts],goalDescription,completedDates:[],values:{},visibilityLog:[]}));
-    const hydrateHabits=data=>Array.isArray(data?.habits)&& (data.habitSchema===2||data.habits.length>0)?data.habits:defaultHabits();
+    const habitProgressFields=['values','completedDates'];
+    const habitConfigOnly=h=>Object.fromEntries(Object.entries(h).filter(([k])=>!habitProgressFields.includes(k)));
+    const packHabits=items=>({habitSchema:3,habitConfig:items.map(habitConfigOnly),habitProgress:Object.fromEntries(items.map(h=>[h.id,{values:h.values||{},completedDates:h.completedDates||[]}]))});
+    const hydrateHabits=data=>{
+        if(data?.habitSchema===3&&Array.isArray(data.habitConfig)){
+            const defaults=new Map(defaultHabits().map(h=>[h.id,h]));
+            return data.habitConfig.map(h=>({...defaults.get(h.id),...h,...(data.habitProgress?.[h.id]||{values:{},completedDates:[]})}));
+        }
+        return Array.isArray(data?.habits)&&(data.habitSchema===2||data.habits.length>0)?data.habits:defaultHabits();
+    };
 
     const saveToLocal = () => {
-        const data = { todos, courses, habits, habitSchema:2 };
+        const data = { todos, courses, habits, ...packHabits(habits) };
         const status = document.getElementById('connection-status');
         try {
             localStorage.setItem('productivityDashData', JSON.stringify(data));
@@ -3333,6 +3342,6 @@ dom('agenda-hide-empty').addEventListener('change',e=>{prefs.hideEmpty=e.target.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});restoreAgenda();update();sync();
 })();
 </script>
-<script type="module" src="./cloud-sync.js?v=6"></script>
+<script type="module" src="./cloud-sync.js?v=7"></script>
 </body>
 </html>
