@@ -1691,6 +1691,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
         const status = document.getElementById('connection-status');
         try {
             localStorage.setItem('productivityDashData', JSON.stringify(data));
+            window.dispatchEvent(new Event('enjaz:local-save'));
             status.dataset.error = 'false';
             status.title = 'Data stored on this device';
         } catch (error) {
@@ -3288,6 +3289,6 @@ dom('agenda-hide-empty').addEventListener('change',e=>{prefs.hideEmpty=e.target.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});sync();
 })();
 </script>
-<script type="module" src="./cloud-sync.js?v=3"></script>
+<script type="module" src="./cloud-sync.js?v=4"></script>
 </body>
 </html>
