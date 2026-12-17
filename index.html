@@ -1378,7 +1378,7 @@ body.focus-open{overflow:hidden!important}
 #pomo-section.focus-screen .focus-today-stats strong{font-weight:750!important}
 #pomo-section.focus-screen .focus-today-stats span{font-weight:550;color:#bacbdc!important}
 </style>
-<style>.pomo-alert-controls{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}.focus-settings-sheet .pomo-alert-controls input{width:20px;min-height:20px;accent-color:var(--workspace-accent)}.pomo-alert-controls button{min-height:40px;font-size:12px}.pomo-alert-controls small{grid-column:1/-1;color:var(--workspace-muted);font-size:11px}.pomo-alert-controls small:empty{display:none}</style></head>
+<style>.pomo-alert-controls{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}.focus-settings-sheet .pomo-alert-controls input{width:20px;min-height:20px;accent-color:var(--workspace-accent)}.pomo-alert-controls button{min-height:40px;font-size:12px}.pomo-alert-controls small{grid-column:1/-1;color:var(--workspace-muted);font-size:11px}.pomo-alert-controls small:empty{display:none}</style><style id="pomo-audio-polish">.pomo-alert-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pomo-alert-controls>label{align-self:center}.focus-settings-sheet .pomo-alert-controls input{justify-self:end;margin:0}.pomo-alert-controls select{width:100%;min-width:0;min-height:38px;border:1px solid var(--workspace-line);border-radius:9px;background:var(--workspace-control);color:var(--workspace-text);padding:6px 9px;font-size:14px}.pomo-alert-controls button{width:100%;min-width:0;min-height:42px;padding:6px;font-size:12px;white-space:normal}</style></head>
 <body class="p-4 md:p-8">
 
 <!-- HEADER -->
@@ -1514,7 +1514,7 @@ body.focus-open{overflow:hidden!important}
                         <label class="text-dark-400 font-medium">Long Break:</label>
                         <input type="number" id="pomo-long-input" value="15" min="1" class="w-16 bg-dark-800 border border-dark-700 rounded px-2 py-1 text-center text-white focus:outline-none focus:border-brand-primary">
                     </div>
-                    <div class="flex justify-between items-center px-6"><label for="pomo-cycles-input" class="text-dark-400 font-medium">Sessions per cycle</label><input type="number" id="pomo-cycles-input" min="1" max="12" value="4" class="w-16 bg-dark-800 border border-dark-700 rounded px-2 py-1 text-center text-white"></div><button type="button" id="pomo-bg-btn" class="workspace-button">Choose background</button><div class="pomo-alert-controls"><label for="pomo-sound-enabled">Timer sound</label><input type="checkbox" id="pomo-sound-enabled" checked><button type="button" id="pomo-test-sound" class="workspace-button">Test sound</button><button type="button" id="pomo-test-alert" class="workspace-button">Test notification</button><small id="pomo-alert-status" aria-live="polite"></small></div><button id="pomo-save-settings" class="mx-6 mt-2 bg-brand-primary text-dark-900 font-bold py-2 rounded hover:bg-indigo-400 transition shadow">Save</button></div>
+                    <div class="flex justify-between items-center px-6"><label for="pomo-cycles-input" class="text-dark-400 font-medium">Sessions per cycle</label><input type="number" id="pomo-cycles-input" min="1" max="12" value="4" class="w-16 bg-dark-800 border border-dark-700 rounded px-2 py-1 text-center text-white"></div><button type="button" id="pomo-bg-btn" class="workspace-button">Choose background</button><div class="pomo-alert-controls"><label for="pomo-sound-enabled">Timer sound</label><input type="checkbox" id="pomo-sound-enabled" checked><label for="pomo-tone-select" class="pomo-tone-label">Alert tone</label><select id="pomo-tone-select"><option value="zen">Zen</option><option value="crystal">Crystal</option><option value="piano">Soft Piano</option><option value="digital">Digital</option><option value="classic">Classic</option></select><button type="button" id="pomo-test-sound" class="workspace-button">Test sound</button><button type="button" id="pomo-test-alert" class="workspace-button">Test notification</button><small id="pomo-alert-status" aria-live="polite"></small></div><button id="pomo-save-settings" class="mx-6 mt-2 bg-brand-primary text-dark-900 font-bold py-2 rounded hover:bg-indigo-400 transition shadow">Save</button></div>
                 </div>
 
                 <div class="focus-choice"><div id="focus-free-label" hidden>Free Focus</div><label for="focus-task-select" class="sr-only">Focus on</label><select id="focus-task-select" aria-label="Choose focus task"><option value="">Free Focus</option></select><span id="focus-task-progress"></span></div><p id="pomo-mode-text" class="text-brand-primary font-bold text-sm mb-1 uppercase tracking-wider">Work Session</p>
@@ -1929,30 +1929,50 @@ body.focus-open{overflow:hidden!important}
             return pomoAudioContext;
         } catch (e) { return null; }
     };
-    const playPomoCue = async (type='warning') => {
-        const ctx = await ensurePomoAudio();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        if(localStorage.getItem('enjaz.pomo.sound')==='off'||ctx.state!=='running')return false;
-        const notes=type==='focus-end'?[523.25,659.25,783.99,1046.5]:type==='break-end'?[783.99,659.25,523.25,783.99]:type==='break'?[523.25,659.25,783.99]:[880,659.25,880];
-        notes.forEach((freq, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            const t = now + i * 0.14;
-            osc.type = 'sine';
-            osc.frequency.value = freq;
-            gain.gain.setValueAtTime(0.0001, t);
-            gain.gain.exponentialRampToValueAtTime(type.endsWith('-end')?0.26:0.14, t + 0.025);
-            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(t); osc.stop(t + 0.30);
-        });return true;
+    // Original synthesized chimes; schedule repetitions on the audio clock.
+    const soundPresets={
+        zen:{notes:[392,523.25,659.25],step:.28,decay:.85,partials:[[1,1],[2.01,.18],[3.02,.06]]},
+        crystal:{notes:[659.25,783.99,1046.5],step:.19,decay:.62,partials:[[1,1],[2.76,.15],[4.1,.035]]},
+        piano:{notes:[392,493.88,587.33,783.99],step:.19,decay:.57,partials:[[1,1],[2,.25],[3,.09],[4,.035]]},
+        digital:{notes:[440,659.25,880],step:.16,decay:.34,partials:[[1,1],[2,.12]]},
+        classic:{notes:[587.33,783.99,587.33],step:.23,decay:.42,partials:[[1,1],[2,.28],[3,.12]]}
+    };
+    let cueNodes=[],cueGeneration=0;
+    const stopPomoCue=()=>{cueGeneration++;for(const n of cueNodes){try{n.stop()}catch{}}cueNodes=[];};
+    const playPomoCue = async (type='warning',preview=false) => {
+        stopPomoCue();const ticket=cueGeneration;
+        const ctx=await ensurePomoAudio();
+        if(ticket!==cueGeneration||!ctx||ctx.state!=='running'||localStorage.getItem('enjaz.pomo.sound')==='off')return false;
+        const selected=localStorage.getItem('enjaz.pomo.tone')||'zen';
+        const p=Object.hasOwn(soundPresets,selected)?soundPresets[selected]:soundPresets.zen;
+        const end=type.endsWith('-end'),repeat=end&&!preview?3:1;
+        const notes=type==='break-end'?[...p.notes].reverse().map(f=>f*1.12246):end?p.notes:p.notes.slice(0,2);
+        const duration=(notes.length-1)*p.step+p.decay;
+        const master=ctx.createGain();master.gain.value=end?.22:.09;master.connect(ctx.destination);
+        const start=ctx.currentTime+.025;
+        for(let r=0;r<repeat;r++)notes.forEach((freq,i)=>{
+            const t=start+r*(duration+2)+i*p.step;
+            p.partials.forEach(([ratio,amp])=>{
+                const osc=ctx.createOscillator(),gain=ctx.createGain();
+                osc.type='sine';osc.frequency.value=freq*ratio;
+                gain.gain.setValueAtTime(.0001,t);
+                gain.gain.exponentialRampToValueAtTime(amp*.65,t+.018);
+                gain.gain.exponentialRampToValueAtTime(.0001,t+p.decay);
+                osc.connect(gain);gain.connect(master);cueNodes.push(osc);
+                osc.onended=()=>{osc.disconnect();gain.disconnect();cueNodes=cueNodes.filter(n=>n!==osc);};
+                osc.start(t);osc.stop(t+p.decay+.02);
+            });
+        });
+        const cleanup=ctx.createOscillator(),silent=ctx.createGain();silent.gain.value=0;cleanup.connect(silent);silent.connect(master);cueNodes.push(cleanup);cleanup.onended=()=>{cleanup.disconnect();silent.disconnect();master.disconnect();cueNodes=cueNodes.filter(n=>n!==cleanup);};cleanup.start(start);cleanup.stop(start+(repeat-1)*(duration+2)+duration+.1);
+        return true;
     };
 
     const soundToggle=document.getElementById('pomo-sound-enabled'),alertStatus=document.getElementById('pomo-alert-status');
+    const toneSelect=document.getElementById('pomo-tone-select');toneSelect.value=Object.hasOwn(soundPresets,localStorage.getItem('enjaz.pomo.tone'))?localStorage.getItem('enjaz.pomo.tone'):'zen';
+    toneSelect.addEventListener('change',()=>{stopPomoCue();localStorage.setItem('enjaz.pomo.tone',toneSelect.value);});
     soundToggle.checked=localStorage.getItem('enjaz.pomo.sound')!=='off';
-    soundToggle.addEventListener('change',()=>{localStorage.setItem('enjaz.pomo.sound',soundToggle.checked?'on':'off');if(soundToggle.checked)void ensurePomoAudio();});
-    document.getElementById('pomo-test-sound').addEventListener('click',async()=>{alertStatus.textContent=await playPomoCue('focus-end')?'Sound played':'Enable sound or check device audio';});
+    soundToggle.addEventListener('change',()=>{localStorage.setItem('enjaz.pomo.sound',soundToggle.checked?'on':'off');if(soundToggle.checked)void ensurePomoAudio();else stopPomoCue();});
+    document.getElementById('pomo-test-sound').addEventListener('click',async()=>{alertStatus.textContent=await playPomoCue('focus-end',true)?'Sound played':'Enable sound or check device audio';});
     document.getElementById('pomo-test-alert').addEventListener('click',async()=>{if(!('Notification' in window)){alertStatus.textContent='Notifications unavailable on this device';return;}try{const p=await Notification.requestPermission();if(p==='granted'){localStorage.setItem(NOTIFY_KEY,JSON.stringify({enabled:true,date:todayStr}));syncNotificationButton();alertStatus.textContent=await sendProductivityNotification('Enjaz · Test alert','Your focus session is complete.')?'Test notification sent':'Could not deliver test notification';}else alertStatus.textContent='Allow notifications in device settings';}catch{alertStatus.textContent='Notifications unavailable';}});
     let pomoInterval = null;
     let pomoAnimationFrame = null;
@@ -2103,7 +2123,7 @@ body.focus-open{overflow:hidden!important}
     };
 
     const resetPomoState = (state = 'work') => {
-        stopPomoTicker();
+        stopPomoCue();stopPomoTicker();
         isPomoRunning = false;
         pomoEndAt = null;
         pomoAudioCuePlayed = false;
@@ -2161,6 +2181,7 @@ body.focus-open{overflow:hidden!important}
     };
 
     const advancePomoState = () => {
+        stopPomoCue();
         // Manual Skip intentionally does NOT count as a completed focus session.
         stopPomoTicker();
         isPomoRunning = false;
@@ -2246,6 +2267,7 @@ body.focus-open{overflow:hidden!important}
         e.stopPropagation();
         await ensurePomoAudio();
         if (isPomoRunning) {
+            stopPomoCue();
             // Pause: capture the exact remaining time first.
             pomoTimeLeft = Math.max(0, Math.ceil((pomoEndAt - Date.now()) / 1000));
             stopPomoTicker();
