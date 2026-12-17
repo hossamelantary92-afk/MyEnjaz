@@ -1883,19 +1883,19 @@ body[data-panel=insights] .insights-shell{display:block!important}
     // Keep the existing data format and storage key for installed copies.
     const habitDefaults=[
       ['الصلاة','prayer','daily','parts',5,'',['الفجر','الظهر','العصر','المغرب','العشاء'],'5 صلوات في وقتها'],
-      ['الورد القرآني','quran','daily','simple',1,'',[],'إتمام الورد'],
       ['الأذكار','sun','daily','parts',2,'',['الصباح','المساء'],'أذكار الصباح والمساء'],
+      ['الورد القرآني','quran','daily','simple',1,'',[],'إتمام الورد'],
       ['المياه','water','daily','quantity',2500,'مل',[],'2.5 لتر'],
-      ['النوم','sleep','daily','quantity',7,'ساعة',[],'7 ساعات على الأقل'],
-      ['المشي','walk','daily','quantity',6000,'خطوة',[],'6000 خطوة'],
       ['التغذية الصحية','food','daily','simple',1,'',[],'الالتزام بالنظام الغذائي'],
+      ['المشي','walk','daily','quantity',6000,'خطوة',[],'6000 خطوة'],
+      ['النوم','sleep','daily','quantity',7,'ساعة',[],'7 ساعات على الأقل'],
       ['القراءة','book','daily','simple',1,'',[],'20 دقيقة'],
       ['المصروفات','wallet','daily','simple',1,'',[],'تسجيل جميع العمليات'],
       ['المذاكرة الصيدلانية','pharmacy','weekly','simple',5,'',[],'30–45 دقيقة'],
-      ['الإنجليزية','language','weekly','simple',5,'',[],'15 دقيقة'],
       ['التمرين','workout','weekly','simple',3,'',[],'45 دقيقة مقاومة وكارديو'],
-      ['الشطرنج','chess','weekly','simple',3,'',[],'15 دقيقة'],
-      ['تصفية الذهن','reset','weekly','simple',3,'',[],'10 دقائق']
+      ['الإنجليزية','language','weekly','simple',5,'',[],'15 دقيقة'],
+      ['تصفية الذهن','reset','weekly','simple',3,'',[],'10 دقائق'],
+      ['الشطرنج','chess','weekly','simple',3,'',[],'15 دقيقة']
     ];
     const defaultHabits=()=>habitDefaults.map(([title,icon,frequency,trackType,goal,unit,parts,goalDescription])=>({id:'builtin-'+icon,title,icon,frequency,trackType,weeklyTarget:frequency==='weekly'?goal:3,amountGoal:trackType==='quantity'?goal:1,unit,parts:[...parts],goalDescription,completedDates:[],values:{},visibilityLog:[]}));
     const habitProgressFields=['values','completedDates'];
