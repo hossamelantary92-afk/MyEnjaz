@@ -1327,7 +1327,17 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
 #day-agenda .agenda-task-link small{margin-top:2px;font-size:11px;line-height:1.2}
 #day-agenda .agenda-task-link::after{content:'›';color:var(--workspace-muted);font-size:16px;flex:none}
 #day-agenda .agenda-sync-time{margin:2px 0 0;padding:2px 0 0;font-size:9px;line-height:1.2}
-</style></head>
+</style><style id="pomo-quick-polish">
+@media(max-width:640px){
+#pomo-section>.pomo-quick{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px!important}
+#pomo-section .pomo-quick-title{min-width:0;gap:5px;white-space:nowrap}
+#pomo-section .pomo-quick-title>svg.pomo-quick-chevron{width:13px;height:13px;flex:0 0 13px;color:var(--workspace-muted);margin-left:1px}
+#pomo-section #pomo-quick-time{display:inline-flex;align-items:center;justify-content:center;min-width:76px;padding:7px 9px;background:rgba(0,0,0,.13);border:1px solid rgba(128,160,185,.12);border-radius:9px;font-size:20px;font-weight:650;line-height:1.15;letter-spacing:.02em;color:var(--workspace-text);font-variant-numeric:tabular-nums;white-space:nowrap}
+#pomo-section #pomo-quick-toggle{white-space:nowrap}
+}
+@media(max-width:370px){#pomo-section .pomo-quick-title{font-size:15px!important;gap:3px}#pomo-section #pomo-quick-time{font-size:18px;min-width:65px;padding:6px}#pomo-section>.pomo-quick{gap:5px!important}#pomo-section #pomo-quick-toggle{padding-inline:10px}}
+</style>
+</head>
 <body class="p-4 md:p-8">
 
 <!-- HEADER -->
@@ -1409,7 +1419,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     <div class="pomo-quick">
         <button type="button" id="pomo-quick-more" class="pomo-quick-title" aria-expanded="false" aria-controls="pomo-expanded">
             <svg class="enjaz-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            <span>Pomodoro</span><span aria-hidden="true">⌄</span>
+            <span>Pomodoro</span><svg class="pomo-quick-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <span id="pomo-quick-time">25:00</span>
         <button type="button" id="pomo-quick-toggle" class="workspace-button accent-button">Start</button>
