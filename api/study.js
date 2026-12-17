@@ -18,9 +18,10 @@ module.exports = async function handler(req,res) {
       for(const row of data.results||[]){if(row.properties?.['Active Course']?.checkbox!==true)continue;activeIds.add(row.id.replace(/-/g,''));const name=(row.properties?.Course?.title||[]).map(x=>x.plain_text||'').join('').trim();if(name&&name!=='Overall Progress')activeNames.add(name);}
       statsCursor=data.has_more?data.next_cursor:null;if(++statsPages>=20&&statsCursor)throw Error('Stats pagination limit');
     }while(statsCursor);
+    let useFilter=true;
     do {
-      const response=await fetch('https://api.notion.com/v1/data_sources/408cbfe8-7809-806c-b697-000b5524ce14/query',{method:'POST',headers:{Authorization:'Bearer '+token,'Notion-Version':'2025-09-03','Content-Type':'application/json'},body:JSON.stringify({page_size:100,...(cursor?{start_cursor:cursor}:{})})});
-      if(!response.ok){const code='LECTURES_HTTP_'+response.status;console.warn('Agenda study',code);return res.status(502).json({error:'Lecture Tracker access failed',code});}
+      const response=await fetch('https://api.notion.com/v1/data_sources/408cbfe8-7809-806c-b697-000b5524ce14/query',{method:'POST',headers:{Authorization:'Bearer '+token,'Notion-Version':'2025-09-03','Content-Type':'application/json'},body:JSON.stringify({page_size:100,...(useFilter?{filter:{or:[{and:[{property:'Completed',checkbox:{equals:false}},{property:'Start Date',date:{on_or_before:today}}]},{property:'Revision Status',formula:{string:{equals:'Due Today'}}},{property:'Revision Status',formula:{string:{equals:'Overdue'}}}]}}:{}),...(cursor?{start_cursor:cursor}:{})})});
+      if(response.status===400&&useFilter&&!cursor){useFilter=false;continue;}if(!response.ok){const code='LECTURES_HTTP_'+response.status;console.warn('Agenda study',code);return res.status(502).json({error:'Lecture Tracker access failed',code});}
       const data=await response.json();
       for(const row of data.results||[]){
         const p=row.properties||{};
@@ -40,7 +41,7 @@ module.exports = async function handler(req,res) {
       }
       cursor=data.has_more?data.next_cursor:null;
       if(++pages>=20 && cursor) throw Error('Pagination limit');
-    }while(cursor);
+    }while(cursor||(!useFilter&&pages===0));
     tasks.sort((a,b)=>a.kind.localeCompare(b.kind)||(a.kind==='review'?String(a.nextReview||'').localeCompare(String(b.nextReview||'')):a.course.localeCompare(b.course)||a.lecture.localeCompare(b.lecture,undefined,{numeric:true})));
     return res.status(200).json({date:today,tasks});
   }catch(e){console.warn('Agenda study STUDY_READ_FAILED');return res.status(502).json({error:'Unable to load study tasks',code:'STUDY_READ_FAILED'});}

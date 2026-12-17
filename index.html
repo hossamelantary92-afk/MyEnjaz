@@ -3300,10 +3300,10 @@ function renderTasks(source,tasks){const stem=source.id==='study'?'study':'remin
 }
 async function sync(force=false){
  const scope=window.enjazAgendaScope?.()||null,day=dayKey();
- if(scope!==currentScope||day!==loadedDay){generation++;if(currentScope&&scope!==currentScope)cachePurge(currentScope);currentScope=scope;loadedDay=day;for(const source of sources)clear(source,'Connecting…');dom('agenda-last-sync').hidden=true;lastRequest=0;}
- if(running){pending=true;return;}if(!force&&Date.now()-lastRequest<3000)return;
+ if(scope!==currentScope||day!==loadedDay){generation++;if(currentScope&&scope!==currentScope)cachePurge(currentScope);if(running)pending=true;currentScope=scope;loadedDay=day;for(const source of sources)clear(source,'Connecting…');dom('agenda-last-sync').hidden=true;lastRequest=0;}
+ if(running){if(force===true||scope!==currentScope||day!==loadedDay)pending=true;return;}if(force!==true&&Date.now()-lastRequest<15000)return;
  running=true;const ticket=++generation;try{
- if(scope&&!location.hostname.endsWith('github.io')){for(const source of sources){const saved=cacheRead(scope,source.id);if(prefs[source.id]&&counts[source.id]===null&&saved){renderTasks(source,saved.tasks);sourceStates[source.id]='Cached';const stem=source.id==='study'?'study':'reminder';dom(stem+'-sync-status').textContent=saved.tasks.length+' saved · updating';}}}update();
+ if(scope&&!location.hostname.endsWith('github.io')){for(const source of sources){const saved=cacheRead(scope,source.id);if(prefs[source.id]&&counts[source.id]===null&&saved){renderTasks(source,saved.tasks);sourceStates[source.id]='Cached';const stem=source.id==='study'?'study':'reminder';dom(stem+'-sync-status').textContent=saved.tasks.length?saved.tasks.length+' saved':'No saved tasks';}}}update();
  const access=await credential();if(ticket!==generation)return;lastRequest=Date.now();
  if(!access){sources.forEach(x=>clear(x,'Not connected'));update();return;}
  if(location.hostname.endsWith('github.io')){sources.forEach(x=>clear(x,'Live sync requires Vercel'));update();return;}
@@ -3328,7 +3328,7 @@ dom('agenda-connect').addEventListener('click',()=>{if(location.hostname.endsWit
 dom('agenda-disconnect').addEventListener('click',()=>{sessionStorage.removeItem(keyName);sync(true);});
 for(const source of sources)dom('agenda-'+source.id+'-enabled').addEventListener('change',e=>{prefs[source.id]=e.target.checked;try{localStorage.setItem(prefsName,JSON.stringify(prefs))}catch{}sync(true);});
 dom('agenda-hide-empty').addEventListener('change',e=>{prefs.hideEmpty=e.target.checked;try{localStorage.setItem(prefsName,JSON.stringify(prefs))}catch{}update();});
-window.addEventListener('enjaz:agenda-auth',sync);window.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});sync();
+window.addEventListener('enjaz:agenda-auth',()=>sync());window.addEventListener('online',()=>sync(true));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});sync();
 })();
 </script>
 <script>
