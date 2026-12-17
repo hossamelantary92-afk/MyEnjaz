@@ -9,6 +9,15 @@ module.exports = async function handler(req,res) {
   try {
     const tasks=[]; let cursor; let pages=0;
     const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    // Resolve active course IDs directly rather than relying on relation formulas.
+    const activeIds=new Set(), activeNames=new Set();let statsCursor,statsPages=0;
+    do{
+      const response=await fetch('https://api.notion.com/v1/data_sources/408cbfe8-7809-809e-9cc8-000b8901f9b4/query',{method:'POST',headers:{Authorization:'Bearer '+token,'Notion-Version':'2025-09-03','Content-Type':'application/json'},body:JSON.stringify({page_size:100,filter:{property:'Active Course',checkbox:{equals:true}},...(statsCursor?{start_cursor:statsCursor}:{})})});
+      if(!response.ok)throw Error('Academy Stats unavailable');
+      const data=await response.json();
+      for(const row of data.results||[]){if(row.properties?.['Active Course']?.checkbox!==true)continue;activeIds.add(row.id.replace(/-/g,''));const name=(row.properties?.Course?.title||[]).map(x=>x.plain_text||'').join('').trim();if(name&&name!=='Overall Progress')activeNames.add(name);}
+      statsCursor=data.has_more?data.next_cursor:null;if(++statsPages>=20&&statsCursor)throw Error('Stats pagination limit');
+    }while(statsCursor);
     do {
       const response=await fetch('https://api.notion.com/v1/data_sources/408cbfe8-7809-806c-b697-000b5524ce14/query',{method:'POST',headers:{Authorization:'Bearer '+token,'Notion-Version':'2025-09-03','Content-Type':'application/json'},body:JSON.stringify({page_size:100,...(cursor?{start_cursor:cursor}:{})})});
       if(!response.ok) throw Error('Notion request failed');
@@ -25,7 +34,8 @@ module.exports = async function handler(req,res) {
         const base={id:row.id,title,lecture,course,url:row.url};
         const start=p['Start Date']?.date?.start?.slice(0,10);
         const due=p['Due Date']?.date?.start?.slice(0,10);
-        if(str('Active Course')==='Active' && !p.Completed?.checkbox && start && start<=today) tasks.push({...base,kind:'study',overdue:!!due&&due<today});
+        const active=(p['Academy Stats']?.relation||[]).some(x=>activeIds.has(x.id.replace(/-/g,'')))||(p.Course?.multi_select||[]).some(c=>activeNames.has(c.name));
+        if(active && !p.Completed?.checkbox && start && start<=today) tasks.push({...base,kind:'study',overdue:!!due&&due<today});
         if(['Due Today','Overdue'].includes(review) && str('Review Queue')==='Selected' && !(p.Course?.multi_select||[]).some(c=>['Makeup','Medical Supplies','Soft Skills'].includes(c.name))) tasks.push({...base,kind:'review',overdue:review==='Overdue',nextReview:p['Next Review']?.formula?.date?.start||null});
       }
       cursor=data.has_more?data.next_cursor:null;
