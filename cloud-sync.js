@@ -7,9 +7,14 @@ const readBase=()=>{try{return JSON.parse(localStorage.getItem(baseKey)||'null')
 const writeBase=(uid,rev,payload)=>localStorage.setItem(baseKey,JSON.stringify({uid,rev,payload}));
 const valid=p=>{try{const o=JSON.parse(p);return !!o&&keys.every(k=>Object.hasOwn(o,k)&&(o[k]===null||typeof o[k]==='string'))}catch{return false}};
 let auth,db,F,A,user=null,busy=false,conflict=false,remoteUnsubscribe=null, queued=false, conflictCopy=null, lastAttempt=0, reconnecting=false, retryTimer=null, retryDelay=1500, localTimer=null, externalChange=false;
-function scheduleLocalSync(){clearTimeout(localTimer);localTimer=setTimeout(()=>{localTimer=null;requestSync()},350)}
-function resumePage(){if(externalChange&&!document.hidden){location.reload();return}requestSync()}
+const pendingKey='enjaz.cloud.pending.v1';
+function readPending(){try{return JSON.parse(localStorage.getItem(pendingKey)||'null')}catch{return null}}
+function markPending(){try{localStorage.setItem(pendingKey,JSON.stringify({uid:user?.uid||localStorage.getItem(ownerKey),payload:snapshot()}))}catch{}}
+function clearPending(uid,payload){const p=readPending();if(p?.uid===uid&&p.payload===payload)localStorage.removeItem(pendingKey)}
+function scheduleLocalSync(){markPending();clearTimeout(localTimer);localTimer=null;requestSync()}
+function resumePage(){if(user&&!conflict)retryDelay=1500;if(externalChange&&!document.hidden){location.reload();return}requestSync()}
 window.addEventListener('enjaz:local-save',scheduleLocalSync);
+window.addEventListener('pagehide',()=>{if(user&&!conflict&&snapshot()!==readBase()?.payload)requestSync()});
 window.addEventListener('storage',e=>{if(e.storageArea===localStorage&&(keys.includes(e.key)||e.key===null)){externalChange=true;if(!document.hidden){clearTimeout(localTimer);localTimer=setTimeout(()=>location.reload(),250)}}});
 function retrySync(){clearTimeout(retryTimer);if(!user||!navigator.onLine||conflict)return;retryTimer=setTimeout(()=>{retryTimer=null;requestSync()},retryDelay);retryDelay=Math.min(retryDelay*2,15000)}
 function reconnect(){if(!user||!navigator.onLine)return;status('Reconnecting…');retryDelay=1500;requestSync();retrySync();F.enableNetwork(db).then(requestSync).catch(()=>retrySync())}
@@ -22,6 +27,21 @@ const counts=p=>{try{const o=JSON.parse(p),d=JSON.parse(o.productivityDashData||
 const describe=(payload,date)=>counts(payload)+'\n'+(date?'Updated '+new Date(date).toLocaleString():'Last edit time unknown');
 function mergeCopies(local,remote,base=null){try{const l=JSON.parse(local),r=JSON.parse(remote),b=base?JSON.parse(base):null,out={};for(const k of keys){if(l[k]===r[k]){out[k]=l[k];continue}if(b&&l[k]===b[k]){out[k]=r[k];continue}if(b&&r[k]===b[k]){out[k]=l[k];continue}if(k==='productivityDashData'){const a=JSON.parse(l[k]||'{}'),c=JSON.parse(r[k]||'{}'),old=b?JSON.parse(b[k]||'{}'):null;const combined={};for(const name of ['todos','habits','courses']){const x=a[name]||[],y=c[name]||[],z=old?.[name]||[];if(![x,y,z].every(v=>Array.isArray(v)&&v.every(t=>t&&t.id!=null)&&new Set(v.map(t=>String(t.id))).size===v.length))return null;const xm=new Map(x.map(t=>[String(t.id),t])),ym=new Map(y.map(t=>[String(t.id),t])),zm=new Map(z.map(t=>[String(t.id),t]));const eq=(p,q)=>JSON.stringify(p)===JSON.stringify(q);combined[name]=[];for(const id of new Set([...xm.keys(),...ym.keys(),...zm.keys()])){const p=xm.get(id),q=ym.get(id),v=zm.get(id);let keep;if(eq(p,q))keep=p;else if(old&&eq(p,v))keep=q;else if(old&&eq(q,v))keep=p;else if(!old&&(!p||!q))keep=p||q;else return null;if(keep)combined[name].push(keep)}}if([...Object.keys(a),...Object.keys(c)].some(n=>!['todos','habits','courses'].includes(n)))return null;out[k]=JSON.stringify(combined);continue}if(!b&&(l[k]===null||r[k]===null)){out[k]=l[k]??r[k];continue}return null}return JSON.stringify(out)}catch{return null}}
 function showConflict(remote,local){const base=readBase();conflictCopy={rev:remote?.revision,payload:remote?.payload,local};el('cloud-merge').hidden=!mergeCopies(local,remote?.payload,base?.uid===user?.uid?base.payload:null);el('cloud-local-summary').textContent=describe(local,null);el('cloud-remote-summary').textContent=describe(remote?.payload,remote?.updatedAt?.toMillis?.());}
+// Read-only recovery inspection. No cloud or local records are replaced.
+const recovery=document.createElement('div');recovery.className='workspace-form';
+const recoveryButton=document.createElement('button');recoveryButton.type='button';recoveryButton.className='workspace-button';recoveryButton.textContent='Data Recovery';
+const recoveryList=document.createElement('div');recoveryList.hidden=true;recoveryList.className='workspace-form';
+recovery.append(recoveryButton,recoveryList);el('cloud-signed-in').after(recovery);
+function recoveryRow(label,payload){
+ const row=document.createElement('div');const title=document.createElement('strong');title.textContent=label;row.append(title);
+ const p=document.createElement('p');p.textContent=payload&&valid(payload)?counts(payload):'No readable copy';row.append(p);
+ if(payload&&valid(payload)){const b=document.createElement('button');b.type='button';b.className='workspace-button';b.textContent='Export backup';b.onclick=()=>{const url=URL.createObjectURL(new Blob([payload],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='enjaz-backup-'+label.toLowerCase().replace(/[^a-z]+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};row.append(b)}
+ recoveryList.append(row);
+}
+recoveryButton.onclick=async()=>{recoveryList.hidden=false;recoveryList.replaceChildren();recoveryRow('Current device',snapshot());recoveryRow('Local backup',localStorage.getItem(backupKey));recoveryRow('Last synced copy',readBase()?.payload);
+ if(!user){const p=document.createElement('p');p.textContent='Sign in to inspect cloud copies.';recoveryList.append(p);return}
+ const uid=user.uid;for(const [id,label] of [['state','Current cloud'],['previous','Previous cloud']]){try{const d=await F.getDocFromServer(F.doc(db,'users',uid,'sync',id));if(user?.uid!==uid)return;recoveryRow(label,d.exists()?d.data().payload:null)}catch(e){const p=document.createElement('p');p.textContent=label+': '+(e.code||'Unavailable');recoveryList.append(p)}}
+};
 function requestSync(){if(busy){queued=true;return}sync()}
 
 
@@ -35,7 +55,7 @@ el('cloud-account-btn').addEventListener('click',()=>{closeAfterLogin=!user;dial
 dialog.addEventListener('close',()=>{closeAfterLogin=false;clearTimeout(closeTimer)});
 el('cloud-close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
-function applyRemote(payload,rev,uid){if(!valid(payload))throw Error('Invalid cloud snapshot');const previous=snapshot();localStorage.setItem(backupKey,previous);const o=JSON.parse(payload);try{for(const k of keys){if(o[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,o[k])}writeBase(uid,rev,payload)}catch(e){const old=JSON.parse(previous);for(const k of keys){if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k])}throw e}location.reload()}
+function applyRemote(payload,rev,uid){if(!valid(payload))throw Error('Invalid cloud snapshot');const previous=snapshot();if(previous!==payload)localStorage.setItem(backupKey,previous);const o=JSON.parse(payload);try{for(const k of keys){if(o[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,o[k])}writeBase(uid,rev,payload);localStorage.removeItem(pendingKey)}catch(e){const old=JSON.parse(previous);for(const k of keys){if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k])}throw e}location.reload()}
 async function sync(mode='auto'){
  if(!user||!navigator.onLine||externalChange)return;if(busy){if(mode==='auto')queued=true;return;}
  if(conflict&&mode==='auto')return;
@@ -53,7 +73,7 @@ async function sync(mode='auto'){
  if(remote?.payload===local)return {action:'same',rev,payload:local};
  if(mode==='auto'&&remote&&equivalent(local,remote.payload))return {action:'pull',rev,payload:remote.payload};
  if(mode!=='device'&&remote){
- if(!base||base.uid!==uid){if(mode==='auto'&&pristine(local))return {action:'pull',rev,payload:remote.payload};return {action:'conflict',remote}}
+ if(!base||base.uid!==uid){if(mode==='auto'&&pristine(local)&&readPending()?.payload!==local)return {action:'pull',rev,payload:remote.payload};return {action:'conflict',remote}}
  if(rev!==base.rev){if(local===base.payload)return {action:'remote',remote};return {action:'conflict',remote}}
  }
  if(mode==='device'&&remote){tx.set(F.doc(db,'users',uid,'sync','previous'),remote)}
@@ -64,7 +84,7 @@ async function sync(mode='auto'){
  if(result.action==='remote'&&snapshot()===local&&local===base?.payload){const latest=await F.getDocFromServer(ref);if(auth.currentUser?.uid!==uid)return;if(latest.exists()&&snapshot()===local){const data=latest.data();if(valid(data.payload)&&Number.isSafeInteger(data.revision)){applyRemote(data.payload,data.revision,uid);return}}}
  if(result.action==='conflict'||result.action==='remote'){conflict=true;showConflict(result.remote,snapshot());status(result.action==='remote'?'Cloud has newer data. Choose Use cloud copy.':'Different data found. Choose which copy to keep.');view();return}
  if(result.action==='pull'){if(snapshot()!==local)throw Error('Local data changed; try again');applyRemote(result.payload,result.rev,uid);return}
- writeBase(uid,result.rev,result.payload);clearTimeout(retryTimer);retryTimer=null;retryDelay=1500;conflict=false;conflictCopy=null;status(snapshot()===result.payload?'Synced':'Local changes pending');view();
+ writeBase(uid,result.rev,result.payload);clearPending(uid,result.payload);clearTimeout(retryTimer);retryTimer=null;retryDelay=1500;conflict=false;conflictCopy=null;status(snapshot()===result.payload?'Synced':'Local changes pending');view();
  }catch(e){status('Not synced: '+(e.code||e.message||'Connection error'));retrySync()}
  finally{busy=false;if(queued){queued=false;queueMicrotask(requestSync)}}
 }
