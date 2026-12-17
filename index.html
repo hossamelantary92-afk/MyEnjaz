@@ -1709,8 +1709,27 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     };
     
     // Keep the existing data format and storage key for installed copies.
+    const habitDefaults=[
+      ['الصلاة','prayer','daily','parts',5,'',['الفجر','الظهر','العصر','المغرب','العشاء'],'5 صلوات في وقتها'],
+      ['الورد القرآني','quran','daily','simple',1,'',[],'إتمام الورد'],
+      ['الأذكار','sun','daily','parts',2,'',['الصباح','المساء'],'أذكار الصباح والمساء'],
+      ['المياه','water','daily','quantity',2500,'مل',[],'2.5 لتر'],
+      ['النوم','sleep','daily','quantity',7,'ساعة',[],'7 ساعات على الأقل'],
+      ['المشي','walk','daily','quantity',6000,'خطوة',[],'6000 خطوة'],
+      ['التغذية الصحية','food','daily','simple',1,'',[],'الالتزام بالنظام الغذائي'],
+      ['القراءة','book','daily','simple',1,'',[],'20 دقيقة'],
+      ['المصروفات','wallet','daily','simple',1,'',[],'تسجيل جميع العمليات'],
+      ['المذاكرة الصيدلانية','pharmacy','weekly','simple',5,'',[],'30–45 دقيقة'],
+      ['الإنجليزية','language','weekly','simple',5,'',[],'15 دقيقة'],
+      ['التمرين','workout','weekly','simple',3,'',[],'45 دقيقة مقاومة وكارديو'],
+      ['الشطرنج','chess','weekly','simple',3,'',[],'15 دقيقة'],
+      ['تصفية الذهن','reset','weekly','simple',3,'',[],'10 دقائق']
+    ];
+    const defaultHabits=()=>habitDefaults.map(([title,icon,frequency,trackType,goal,unit,parts,goalDescription])=>({id:'builtin-'+icon,title,icon,frequency,trackType,weeklyTarget:frequency==='weekly'?goal:3,amountGoal:trackType==='quantity'?goal:1,unit,parts:[...parts],goalDescription,completedDates:[],values:{},visibilityLog:[]}));
+    const hydrateHabits=data=>Array.isArray(data?.habits)&& (data.habitSchema===2||data.habits.length>0)?data.habits:defaultHabits();
+
     const saveToLocal = () => {
-        const data = { todos, courses, habits };
+        const data = { todos, courses, habits, habitSchema:2 };
         const status = document.getElementById('connection-status');
         try {
             localStorage.setItem('productivityDashData', JSON.stringify(data));
@@ -1731,11 +1750,12 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
             if(data) {
                 todos = data.todos || [];
                 courses = data.courses || [];
-                habits = data.habits || [];
+                habits = hydrateHabits(data);
             }
         } catch(e) { console.warn("Failed to load local data."); }
     };
 
+    habits = defaultHabits();
     loadFromLocal();
 
     // ==== SHARED DATE AND DISPLAY HELPERS ====
@@ -2266,22 +2286,7 @@ body[data-panel=habits] #daily-review-card,body[data-panel=courses] #daily-revie
     let habitHistory = false;
     let habitOrderDraft = null;
 
-    const habitDefaults=[
-      ['الصلاة','prayer','daily','parts',5,'',['الفجر','الظهر','العصر','المغرب','العشاء'],'5 صلوات في وقتها'],
-      ['الورد القرآني','quran','daily','simple',1,'',[],'إتمام الورد'],
-      ['الأذكار','sun','daily','parts',2,'',['الصباح','المساء'],'أذكار الصباح والمساء'],
-      ['المياه','water','daily','quantity',2500,'مل',[],'2.5 لتر'],
-      ['النوم','sleep','daily','quantity',7,'ساعة',[],'7 ساعات على الأقل'],
-      ['المشي','walk','daily','quantity',6000,'خطوة',[],'6000 خطوة'],
-      ['التغذية الصحية','food','daily','simple',1,'',[],'الالتزام بالنظام الغذائي'],
-      ['القراءة','book','daily','simple',1,'',[],'20 دقيقة'],
-      ['المصروفات','wallet','daily','simple',1,'',[],'تسجيل جميع العمليات'],
-      ['المذاكرة الصيدلانية','pharmacy','weekly','simple',5,'',[],'30–45 دقيقة'],
-      ['الإنجليزية','language','weekly','simple',5,'',[],'15 دقيقة'],
-      ['التمرين','workout','weekly','simple',3,'',[],'45 دقيقة مقاومة وكارديو'],
-      ['الشطرنج','chess','weekly','simple',3,'',[],'15 دقيقة'],
-      ['تصفية الذهن','reset','weekly','simple',3,'',[],'10 دقائق']
-    ];
+
     const habitActive=(h,d)=>{if(h.createdAt&&dayKey(h.createdAt)>d)return false;let active=true;for(const event of (h.visibilityLog||[]).slice().sort((a,b)=>a.date.localeCompare(b.date))){if(event.date<=d)active=event.active;}return active;};
     const habitConfig=(h,d)=>{let cfg=h;for(const event of (h.goalHistory||[]).slice().sort((a,b)=>a.date.localeCompare(b.date))){if(d<event.date){cfg={...h,...event.before};break;}}return cfg;};
     const habitSchedule = h => ({mode:['daily','weekly','specific'].includes(h.frequency)?h.frequency:'daily',target:Math.max(1,Math.min(7,Math.round(Number(h.weeklyTarget)||3))),days:Array.isArray(h.selectedDays)&&h.selectedDays.length?[...new Set(h.selectedDays.filter(n=>Number.isInteger(n)&&n>=0&&n<7))]:[0,2,4]});
@@ -3320,6 +3325,6 @@ dom('agenda-hide-empty').addEventListener('change',e=>{prefs.hideEmpty=e.target.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync();});sync();
 })();
 </script>
-<script type="module" src="./cloud-sync.js?v=5"></script>
+<script type="module" src="./cloud-sync.js?v=6"></script>
 </body>
 </html>
