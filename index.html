@@ -1378,7 +1378,32 @@ body.focus-open{overflow:hidden!important}
 #pomo-section.focus-screen .focus-today-stats strong{font-weight:750!important}
 #pomo-section.focus-screen .focus-today-stats span{font-weight:550;color:#bacbdc!important}
 </style>
-<style>.pomo-alert-controls{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}.focus-settings-sheet .pomo-alert-controls input{width:20px;min-height:20px;accent-color:var(--workspace-accent)}.pomo-alert-controls button{min-height:40px;font-size:12px}.pomo-alert-controls small{grid-column:1/-1;color:var(--workspace-muted);font-size:11px}.pomo-alert-controls small:empty{display:none}</style><style id="pomo-audio-polish">.pomo-alert-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pomo-alert-controls>label{align-self:center}.focus-settings-sheet .pomo-alert-controls input{justify-self:end;margin:0}.pomo-alert-controls select{width:100%;min-width:0;min-height:38px;border:1px solid var(--workspace-line);border-radius:9px;background:var(--workspace-control);color:var(--workspace-text);padding:6px 9px;font-size:14px}.pomo-alert-controls button{width:100%;min-width:0;min-height:42px;padding:6px;font-size:12px;white-space:normal}</style></head>
+<style>.pomo-alert-controls{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}.focus-settings-sheet .pomo-alert-controls input{width:20px;min-height:20px;accent-color:var(--workspace-accent)}.pomo-alert-controls button{min-height:40px;font-size:12px}.pomo-alert-controls small{grid-column:1/-1;color:var(--workspace-muted);font-size:11px}.pomo-alert-controls small:empty{display:none}</style><style id="pomo-audio-polish">.pomo-alert-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pomo-alert-controls>label{align-self:center}.focus-settings-sheet .pomo-alert-controls input{justify-self:end;margin:0}.pomo-alert-controls select{width:100%;min-width:0;min-height:38px;border:1px solid var(--workspace-line);border-radius:9px;background:var(--workspace-control);color:var(--workspace-text);padding:6px 9px;font-size:14px}.pomo-alert-controls button{width:100%;min-width:0;min-height:42px;padding:6px;font-size:12px;white-space:normal}</style><style id="pomo-settings-v2">
+.focus-settings-sheet{gap:10px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:#102539;color:var(--workspace-text);box-sizing:border-box}
+#focus-settings-heading{font-size:20px;font-weight:750;text-align:center;margin:0 0 2px}
+.focus-settings-grip{margin:0 auto}
+.pomo-setting-group{display:grid;gap:5px;padding:0 0 9px;border-bottom:1px solid var(--workspace-line)}
+.pomo-setting-group h4{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--workspace-muted);margin:0 0 2px}
+.pomo-setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;text-align:left}
+.pomo-setting-row label,.pomo-setting-label{font-size:14px;font-weight:550;color:var(--workspace-text)}
+.pomo-setting-label,.pomo-setting-value{display:flex;align-items:center;gap:8px;min-width:0}
+.pomo-setting-label svg,.pomo-setting-value svg{width:17px;height:17px;flex:none;color:var(--workspace-muted)}
+.pomo-setting-value{font-size:13px;color:var(--workspace-muted)}
+.pomo-number-field{display:flex;align-items:center;justify-content:center;gap:3px;flex:0 0 86px;border:1px solid var(--workspace-line);background:var(--workspace-control);border-radius:9px;padding:0 6px}
+.focus-settings-sheet .pomo-number-field input{width:38px;min-height:34px;min-width:0;border:0;background:transparent;font-weight:650;font-variant-numeric:tabular-nums;padding:0;appearance:textfield}
+.pomo-number-field input::-webkit-inner-spin-button,.pomo-number-field input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.pomo-number-field span{font-size:11px;color:var(--workspace-muted)}
+.focus-settings-sheet #pomo-bg-btn,.focus-settings-sheet #pomo-notification-toggle{background:none;border:0;box-shadow:none;padding:0!important;margin:0!important;min-height:40px;width:100%;border-radius:0}
+.focus-settings-sheet #pomo-tone-select{max-width:49%;min-height:36px;border:1px solid var(--workspace-line);background:var(--workspace-control);color:var(--workspace-text);border-radius:9px;padding:5px 8px;font-size:14px}
+.focus-settings-sheet #pomo-sound-enabled{appearance:none;-webkit-appearance:none;width:44px;height:25px;min-height:25px;border:1px solid var(--workspace-line);border-radius:20px;background:#324b60;position:relative;margin:0;cursor:pointer;padding:0}
+#pomo-sound-enabled:checked{background:var(--workspace-accent);border-color:transparent}
+#pomo-sound-enabled::after{content:'';position:absolute;width:19px;height:19px;top:2px;left:2px;border-radius:50%;background:#e7f0f7;transition:transform .15s}
+#pomo-sound-enabled:checked::after{transform:translateX(19px);background:#102539}
+#pomo-notification-state[data-enabled=true]{color:var(--workspace-accent)}
+#pomo-alert-status{font-size:11px;color:var(--workspace-muted)}
+#pomo-alert-status:empty{display:none}
+.focus-settings-sheet #pomo-save-settings{background:var(--workspace-accent);color:#092b30;font-weight:750;min-height:45px;border-radius:11px}
+</style></head>
 <body class="p-4 md:p-8">
 
 <!-- HEADER -->
@@ -1501,20 +1526,7 @@ body.focus-open{overflow:hidden!important}
                 <!-- Settings Panel -->
                 <dialog id="pomo-reset-confirm" aria-labelledby="pomo-reset-heading" aria-describedby="pomo-reset-copy"><h3 id="pomo-reset-heading">Reset current timer?</h3><p id="pomo-reset-copy">Changing timer settings will restart the current phase. Your completed sessions are kept.</p><div class="pomo-confirm-actions"><button type="button" id="pomo-reset-cancel" autofocus>Cancel</button><button type="button" id="pomo-reset-accept">Reset timer</button></div></dialog>
                 <div id="pomo-settings-panel" class="hidden"><div class="focus-settings-sheet" role="dialog" aria-modal="true" aria-labelledby="focus-settings-heading">
-                    <div class="focus-settings-grip" aria-hidden="true"></div><h3 id="focus-settings-heading" class="text-white font-bold mb-2 text-center">Timer Settings</h3>
-                    <div class="flex justify-between items-center px-6">
-                        <label class="text-dark-400 font-medium">Work (min):</label>
-                        <input type="number" id="pomo-work-input" value="25" min="1" class="w-16 bg-dark-800 border border-dark-700 rounded px-2 py-1 text-center text-white focus:outline-none focus:border-brand-primary">
-                    </div>
-                    <div class="flex justify-between items-center px-6">
-                        <label class="text-dark-400 font-medium">Short Break:</label>
-                        <input type="number" id="pomo-short-input" value="5" min="1" class="w-16 bg-dark-800 border border-dark-700 rounded px-2 py-1 text-center text-white focus:outline-none focus:border-brand-primary">
-                    </div>
-                    <div class="flex justify-between items-center px-6">
-                        <label class="text-dark-400 font-medium">Long Break:</label>
-                        <input type="number" id="pomo-long-input" value="15" min="1" class="w-16 bg-dark-800 border border-dark-700 rounded px-2 py-1 text-center text-white focus:outline-none focus:border-brand-primary">
-                    </div>
-                    <div class="flex justify-between items-center px-6"><label for="pomo-cycles-input" class="text-dark-400 font-medium">Sessions per cycle</label><input type="number" id="pomo-cycles-input" min="1" max="12" value="4" class="w-16 bg-dark-800 border border-dark-700 rounded px-2 py-1 text-center text-white"></div><button type="button" id="pomo-bg-btn" class="workspace-button">Choose background</button><div class="pomo-alert-controls"><label for="pomo-sound-enabled">Timer sound</label><input type="checkbox" id="pomo-sound-enabled" checked><label for="pomo-tone-select" class="pomo-tone-label">Alert tone</label><select id="pomo-tone-select"><option value="zen">Zen</option><option value="crystal">Crystal</option><option value="piano">Soft Piano</option><option value="digital">Digital</option><option value="classic">Classic</option></select><button type="button" id="pomo-test-sound" class="workspace-button">Test sound</button><button type="button" id="pomo-test-alert" class="workspace-button">Test notification</button><small id="pomo-alert-status" aria-live="polite"></small></div><button id="pomo-save-settings" class="mx-6 mt-2 bg-brand-primary text-dark-900 font-bold py-2 rounded hover:bg-indigo-400 transition shadow">Save</button></div>
+                    <div class="focus-settings-grip" aria-hidden="true"></div><h3 id="focus-settings-heading">Timer Settings</h3><section class="pomo-setting-group"><h4>Duration</h4><div class="pomo-setting-row"><label for="pomo-work-input">Focus time</label><div class="pomo-number-field"><input type="number" id="pomo-work-input" value="25" min="1" max="240" inputmode="numeric"><span>min</span></div></div><div class="pomo-setting-row"><label for="pomo-short-input">Short break</label><div class="pomo-number-field"><input type="number" id="pomo-short-input" value="5" min="1" max="240" inputmode="numeric"><span>min</span></div></div><div class="pomo-setting-row"><label for="pomo-long-input">Long break</label><div class="pomo-number-field"><input type="number" id="pomo-long-input" value="15" min="1" max="240" inputmode="numeric"><span>min</span></div></div><div class="pomo-setting-row"><label for="pomo-cycles-input">Sessions per cycle</label><div class="pomo-number-field"><input type="number" id="pomo-cycles-input" value="4" min="1" max="12" inputmode="numeric"></div></div></section><section class="pomo-setting-group"><h4>Personalization</h4><button type="button" id="pomo-bg-btn" class="pomo-setting-row pomo-setting-link"><span class="pomo-setting-label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Background</span><span class="pomo-setting-value">Choose<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button></section><section class="pomo-setting-group"><h4>Sound &amp; Alerts</h4><div class="pomo-setting-row"><label for="pomo-sound-enabled" class="pomo-setting-label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>Timer sound</label><input type="checkbox" id="pomo-sound-enabled" role="switch" checked></div><div class="pomo-setting-row"><label for="pomo-tone-select" class="pomo-setting-label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/></svg>Alert tone</label><select id="pomo-tone-select"><option value="zen">Zen</option><option value="crystal">Crystal</option><option value="piano">Soft Piano</option><option value="digital">Digital</option><option value="classic">Classic</option></select></div><button type="button" id="pomo-notification-toggle" class="pomo-setting-row pomo-setting-link"><span class="pomo-setting-label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>Notifications</span><span id="pomo-notification-state" class="pomo-setting-value">Enable<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button><small id="pomo-alert-status" aria-live="polite"></small></section><button type="button" id="pomo-save-settings" class="accent-button">Save settings</button></div>
                 </div>
 
                 <div class="focus-choice"><div id="focus-free-label" hidden>Free Focus</div><label for="focus-task-select" class="sr-only">Focus on</label><select id="focus-task-select" aria-label="Choose focus task"><option value="">Free Focus</option></select><span id="focus-task-progress"></span></div><p id="pomo-mode-text" class="text-brand-primary font-bold text-sm mb-1 uppercase tracking-wider">Work Session</p>
@@ -1896,6 +1908,7 @@ body.focus-open{overflow:hidden!important}
         notifyTopBtn.setAttribute('aria-label', label);
         notifyTopBtn.title = label;
         notifyTopBtn.classList.toggle('notify-top-active', enabled);
+        const state=document.getElementById('pomo-notification-state');if(state){const supported='Notification' in window;state.textContent=enabled?'Enabled':!supported?'Unavailable':Notification.permission==='denied'?'Blocked':'Enable';state.dataset.enabled=String(enabled);}
     };
     syncNotificationButton();
     notifyTopBtn?.addEventListener('click',async()=>{
@@ -1969,11 +1982,11 @@ body.focus-open{overflow:hidden!important}
 
     const soundToggle=document.getElementById('pomo-sound-enabled'),alertStatus=document.getElementById('pomo-alert-status');
     const toneSelect=document.getElementById('pomo-tone-select');toneSelect.value=Object.hasOwn(soundPresets,localStorage.getItem('enjaz.pomo.tone'))?localStorage.getItem('enjaz.pomo.tone'):'zen';
-    toneSelect.addEventListener('change',()=>{stopPomoCue();localStorage.setItem('enjaz.pomo.tone',toneSelect.value);});
+    toneSelect.addEventListener('change',()=>{localStorage.setItem('enjaz.pomo.tone',toneSelect.value);if(soundToggle.checked)void playPomoCue('focus-end',true);});
     soundToggle.checked=localStorage.getItem('enjaz.pomo.sound')!=='off';
     soundToggle.addEventListener('change',()=>{localStorage.setItem('enjaz.pomo.sound',soundToggle.checked?'on':'off');if(soundToggle.checked)void ensurePomoAudio();else stopPomoCue();});
-    document.getElementById('pomo-test-sound').addEventListener('click',async()=>{alertStatus.textContent=await playPomoCue('focus-end',true)?'Sound played':'Enable sound or check device audio';});
-    document.getElementById('pomo-test-alert').addEventListener('click',async()=>{if(!('Notification' in window)){alertStatus.textContent='Notifications unavailable on this device';return;}try{const p=await Notification.requestPermission();if(p==='granted'){localStorage.setItem(NOTIFY_KEY,JSON.stringify({enabled:true,date:todayStr}));syncNotificationButton();alertStatus.textContent=await sendProductivityNotification('Enjaz · Test alert','Your focus session is complete.')?'Test notification sent':'Could not deliver test notification';}else alertStatus.textContent='Allow notifications in device settings';}catch{alertStatus.textContent='Notifications unavailable';}});
+    document.getElementById('pomo-notification-toggle').addEventListener('click',async()=>{if(!('Notification' in window)){alertStatus.textContent='Notifications unavailable on this device';return;}try{if(Notification.permission==='granted'&&notifyState().enabled){localStorage.setItem(NOTIFY_KEY,JSON.stringify({enabled:false,date:todayStr}));alertStatus.textContent='';syncNotificationButton();return;}const p=await Notification.requestPermission();if(p==='granted'){localStorage.setItem(NOTIFY_KEY,JSON.stringify({enabled:true,date:todayStr}));alertStatus.textContent='';}else alertStatus.textContent='Allow notifications in device settings';syncNotificationButton();}catch{alertStatus.textContent='Notifications unavailable';}});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNotificationButton()});
     let pomoInterval = null;
     let pomoAnimationFrame = null;
     let isPomoRunning = false;
@@ -2234,7 +2247,7 @@ body.focus-open{overflow:hidden!important}
 
     document.getElementById('pomo-settings-btn')?.addEventListener('click', () => {
         const panel = document.getElementById('pomo-settings-panel');
-        if(panel.classList.contains('hidden')){syncPomoInputs();panel.classList.remove('hidden');document.getElementById('pomo-settings-btn').setAttribute('aria-expanded','true');}else closeFocusSettings();
+        if(panel.classList.contains('hidden')){syncPomoInputs();syncNotificationButton();alertStatus.textContent='';panel.classList.remove('hidden');document.getElementById('pomo-settings-btn').setAttribute('aria-expanded','true');}else closeFocusSettings();
     });
 
     const closeFocusSettings=()=>{document.getElementById('pomo-settings-panel').classList.add('hidden');document.getElementById('pomo-settings-btn').setAttribute('aria-expanded','false');};
