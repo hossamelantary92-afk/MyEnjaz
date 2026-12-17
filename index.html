@@ -1801,12 +1801,12 @@ body.focus-open{overflow:hidden!important}
     const POMO_STATS_KEY = 'productivityDashPomoStats';
     let pomoStats = { totalFocusMinutes: 0, sessions: 0, daily: {} };
     try { pomoStats = { ...pomoStats, ...(JSON.parse(localStorage.getItem(POMO_STATS_KEY)) || {}) }; } catch(e) {}
-    const savePomoStats = () => { try { localStorage.setItem(POMO_STATS_KEY, JSON.stringify(pomoStats)); } catch(e) {} };
+    const savePomoStats = () => { if(window.enjazCanEdit?.()!==true)return;try { localStorage.setItem(POMO_STATS_KEY, JSON.stringify(pomoStats)); } catch(e) {} };
     const DAILY_PLAN_KEY = 'productivityDashDailyPlan';
     const NOTIFY_KEY = 'productivityDashNotifications';
     let dailyPlan = { date: null, items: [] };
     try { dailyPlan = { ...dailyPlan, ...(JSON.parse(localStorage.getItem(DAILY_PLAN_KEY)) || {}) }; } catch(e) {}
-    const saveDailyPlan = () => { try { localStorage.setItem(DAILY_PLAN_KEY, JSON.stringify(dailyPlan)); } catch(e) {} };
+    const saveDailyPlan = () => { if(window.enjazCanEdit?.()!==true)return;try { localStorage.setItem(DAILY_PLAN_KEY, JSON.stringify(dailyPlan)); } catch(e) {} };
     const notifyState = () => { try { return JSON.parse(localStorage.getItem(NOTIFY_KEY) || '{}'); } catch(e) { return {}; } };
 
     const recordFocusSession = (minutes) => {
@@ -1848,6 +1848,7 @@ body.focus-open{overflow:hidden!important}
     };
 
     const saveToLocal = () => {
+        if(window.enjazCanEdit?.()!==true)return;
         const data = { todos, courses, habits, ...packHabits(habits) };
         const status = document.getElementById('connection-status');
         try {
@@ -3510,7 +3511,7 @@ window.addEventListener('enjaz:agenda-auth',()=>sync(true));window.addEventListe
 }})();
 </script>
 <script>
-(()=>{const protectedArea='#habit-section,#tasks-section,#courses-section,#pomo-section,#daily-planning-mode,#daily-review-card,#daily-review-dialog';const allowed=()=>window.enjazCanEdit?.()===true;function block(e){if(allowed()||!e.target.closest?.(protectedArea))return;if(!e.target.closest('button,input,select,textarea,summary,[role="button"],[contenteditable]')&&e.type!=='submit')return;e.preventDefault();e.stopImmediatePropagation();if(e.type==='click'||e.type==='submit'){const d=document.getElementById('cloud-account-dialog');if(d&&!d.open)document.getElementById('cloud-account-btn')?.click();}}for(const type of ['click','beforeinput','change','submit','keydown','pointerdown'])document.addEventListener(type,e=>{if(type==='keydown'&&!['Enter',' ','Backspace','Delete'].includes(e.key)&&e.key.length!==1)return;block(e)},true);})();
+(()=>{const protectedArea='#habit-section,#tasks-section,#courses-section,#pomo-section,#daily-planning-mode,#daily-review-card,#daily-review-dialog,#habit-settings-dialog,#day-add-dialog,#task-edit-dialog,#pomo-reset-confirm';const allowed=()=>window.enjazCanEdit?.()===true;function block(e){if(allowed()||!e.target.closest?.(protectedArea))return;if(!e.target.closest('button,input,select,textarea,summary,[role="button"],[contenteditable]')&&e.type!=='submit')return;e.preventDefault();e.stopImmediatePropagation();if(e.type==='click'||e.type==='submit'){const d=document.getElementById('cloud-account-dialog');if(d&&!d.open)document.getElementById('cloud-account-btn')?.click();}}for(const type of ['click','beforeinput','change','submit','keydown','pointerdown'])document.addEventListener(type,e=>{if(type==='pointerdown')return;if(type==='keydown'&&!['Enter',' ','Backspace','Delete'].includes(e.key)&&e.key.length!==1)return;block(e)},true);})();
 </script>
 <script type="module" src="./cloud-sync.js?v=14"></script>
 
