@@ -1378,7 +1378,7 @@ body.focus-open{overflow:hidden!important}
 #pomo-section.focus-screen .focus-today-stats strong{font-weight:750!important}
 #pomo-section.focus-screen .focus-today-stats span{font-weight:550;color:#bacbdc!important}
 </style>
-</head>
+<style>.pomo-alert-controls{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}.focus-settings-sheet .pomo-alert-controls input{width:20px;min-height:20px;accent-color:var(--workspace-accent)}.pomo-alert-controls button{min-height:40px;font-size:12px}.pomo-alert-controls small{grid-column:1/-1;color:var(--workspace-muted);font-size:11px}.pomo-alert-controls small:empty{display:none}</style></head>
 <body class="p-4 md:p-8">
 
 <!-- HEADER -->
@@ -1514,7 +1514,7 @@ body.focus-open{overflow:hidden!important}
                         <label class="text-dark-400 font-medium">Long Break:</label>
                         <input type="number" id="pomo-long-input" value="15" min="1" class="w-16 bg-dark-800 border border-dark-700 rounded px-2 py-1 text-center text-white focus:outline-none focus:border-brand-primary">
                     </div>
-                    <div class="flex justify-between items-center px-6"><label for="pomo-cycles-input" class="text-dark-400 font-medium">Sessions per cycle</label><input type="number" id="pomo-cycles-input" min="1" max="12" value="4" class="w-16 bg-dark-800 border border-dark-700 rounded px-2 py-1 text-center text-white"></div><button type="button" id="pomo-bg-btn" class="workspace-button">Choose background</button><button id="pomo-save-settings" class="mx-6 mt-2 bg-brand-primary text-dark-900 font-bold py-2 rounded hover:bg-indigo-400 transition shadow">Save</button></div>
+                    <div class="flex justify-between items-center px-6"><label for="pomo-cycles-input" class="text-dark-400 font-medium">Sessions per cycle</label><input type="number" id="pomo-cycles-input" min="1" max="12" value="4" class="w-16 bg-dark-800 border border-dark-700 rounded px-2 py-1 text-center text-white"></div><button type="button" id="pomo-bg-btn" class="workspace-button">Choose background</button><div class="pomo-alert-controls"><label for="pomo-sound-enabled">Timer sound</label><input type="checkbox" id="pomo-sound-enabled" checked><button type="button" id="pomo-test-sound" class="workspace-button">Test sound</button><button type="button" id="pomo-test-alert" class="workspace-button">Test notification</button><small id="pomo-alert-status" aria-live="polite"></small></div><button id="pomo-save-settings" class="mx-6 mt-2 bg-brand-primary text-dark-900 font-bold py-2 rounded hover:bg-indigo-400 transition shadow">Save</button></div>
                 </div>
 
                 <div class="focus-choice"><div id="focus-free-label" hidden>Free Focus</div><label for="focus-task-select" class="sr-only">Focus on</label><select id="focus-task-select" aria-label="Choose focus task"><option value="">Free Focus</option></select><span id="focus-task-progress"></span></div><p id="pomo-mode-text" class="text-brand-primary font-bold text-sm mb-1 uppercase tracking-wider">Work Session</p>
@@ -1902,7 +1902,7 @@ body.focus-open{overflow:hidden!important}
         try { if(window.pomoAudioContext?.state==='suspended') await window.pomoAudioContext.resume(); } catch(e) {}
         if(!('Notification' in window)){alert('Browser notifications are not supported here.');return;}
         const permission=await Notification.requestPermission();
-        if(permission==='granted'){ localStorage.setItem(NOTIFY_KEY,JSON.stringify({enabled:true,date:todayStr})); syncNotificationButton(); sendProductivityNotification('Notifications enabled','Pomodoro and productivity reminders are active.'); }
+        if(permission==='granted'){ localStorage.setItem(NOTIFY_KEY,JSON.stringify({enabled:true,date:todayStr})); syncNotificationButton(); const shown=await sendProductivityNotification('Enjaz · Notifications enabled','Pomodoro alerts are enabled while the app can run.');if(!shown)alert('Notifications allowed, but the test could not be delivered. Reopen Enjaz and try again.'); }
         else { syncNotificationButton(); }
     });
 
@@ -1933,7 +1933,8 @@ body.focus-open{overflow:hidden!important}
         const ctx = await ensurePomoAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
-        const notes = type === 'break' ? [523.25, 659.25, 783.99] : [880, 659.25, 880];
+        if(localStorage.getItem('enjaz.pomo.sound')==='off'||ctx.state!=='running')return false;
+        const notes=type==='focus-end'?[523.25,659.25,783.99,1046.5]:type==='break-end'?[783.99,659.25,523.25,783.99]:type==='break'?[523.25,659.25,783.99]:[880,659.25,880];
         notes.forEach((freq, i) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
@@ -1941,13 +1942,18 @@ body.focus-open{overflow:hidden!important}
             osc.type = 'sine';
             osc.frequency.value = freq;
             gain.gain.setValueAtTime(0.0001, t);
-            gain.gain.exponentialRampToValueAtTime(0.14, t + 0.025);
+            gain.gain.exponentialRampToValueAtTime(type.endsWith('-end')?0.26:0.14, t + 0.025);
             gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
             osc.connect(gain); gain.connect(ctx.destination);
             osc.start(t); osc.stop(t + 0.30);
-        });
+        });return true;
     };
 
+    const soundToggle=document.getElementById('pomo-sound-enabled'),alertStatus=document.getElementById('pomo-alert-status');
+    soundToggle.checked=localStorage.getItem('enjaz.pomo.sound')!=='off';
+    soundToggle.addEventListener('change',()=>{localStorage.setItem('enjaz.pomo.sound',soundToggle.checked?'on':'off');if(soundToggle.checked)void ensurePomoAudio();});
+    document.getElementById('pomo-test-sound').addEventListener('click',async()=>{alertStatus.textContent=await playPomoCue('focus-end')?'Sound played':'Enable sound or check device audio';});
+    document.getElementById('pomo-test-alert').addEventListener('click',async()=>{if(!('Notification' in window)){alertStatus.textContent='Notifications unavailable on this device';return;}try{const p=await Notification.requestPermission();if(p==='granted'){localStorage.setItem(NOTIFY_KEY,JSON.stringify({enabled:true,date:todayStr}));syncNotificationButton();alertStatus.textContent=await sendProductivityNotification('Enjaz · Test alert','Your focus session is complete.')?'Test notification sent':'Could not deliver test notification';}else alertStatus.textContent='Allow notifications in device settings';}catch{alertStatus.textContent='Notifications unavailable';}});
     let pomoInterval = null;
     let pomoAnimationFrame = null;
     let isPomoRunning = false;
@@ -2125,6 +2131,7 @@ body.focus-open{overflow:hidden!important}
             focusSessionId='';
             try { renderDashboard(); } catch (e) {}
         }
+        void playPomoCue(finishedState==='work'?'focus-end':'break-end');
         sendProductivityNotification(
             finishedState === 'work' ? 'Focus session complete' : 'Break complete',
             finishedState === 'work' ? 'Break starts now.' : 'Next focus session starts now.'
@@ -2189,10 +2196,7 @@ body.focus-open{overflow:hidden!important}
         if (pomoTimeLeft <= 10 && pomoTimeLeft > 0 && !pomoAudioCuePlayed) {
             pomoAudioCuePlayed = true;
             playPomoCue(pomoState === 'work' ? 'warning' : 'break');
-            sendProductivityNotification(
-                pomoState === 'work' ? '10 seconds left' : 'Break ends in 10 seconds',
-                pomoState === 'work' ? 'Finish your focus session.' : 'Get ready for the next focus session.'
-            );
+
         }
 
         if (pomoTimeLeft <= 0) {
@@ -3150,8 +3154,10 @@ body.focus-open{overflow:hidden!important}
         renderDashboard();
     });
 
-    const sendProductivityNotification = (title, body) => {
-        try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body }); } catch(e) {}
+    const notificationWorker='serviceWorker' in navigator?navigator.serviceWorker.register('./notification-worker.js').catch(()=>null):Promise.resolve(null);
+    const sendProductivityNotification = async (title, body) => {
+        if(!('Notification' in window)||Notification.permission!=='granted'||!notifyState().enabled)return false;
+        try{const reg=await notificationWorker;if(reg?.active){await reg.showNotification(title,{body,icon:'./pwa/icon-192.png',tag:'enjaz-pomodoro'});return true;}new Notification(title,{body});return true;}catch{return false;}
     };
     const buildDailyPlan = (force=false) => {
         const today = todayStr;
