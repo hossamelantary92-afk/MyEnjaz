@@ -772,7 +772,16 @@ body { background-color: var(--workspace-bg) !important; }
     background: #342b2380;
 }
 .overdue-tasks h3, .move-task-button { color: var(--workspace-warning); }
-.move-task-button { padding-inline: 8px; font-size: 12px; border-color: #8c693d; background: #2b2622; }
+.move-task-button {
+    gap: 6px;
+    min-height: 44px !important;
+    padding-inline: 8px;
+    font-size: 12px;
+    white-space: nowrap;
+    border-color: #8c693d;
+    background: #2b2622;
+}
+.move-task-button svg { width: 18px; height: 18px; flex: none; }
 .task-row, .habit-order-row {
     display: flex;
     align-items: center;
@@ -811,6 +820,17 @@ body { background-color: var(--workspace-bg) !important; }
 .task-row-meta { display: flex; gap: 4px 7px; flex-wrap: wrap; align-items: baseline; margin-top: 3px; color: var(--workspace-muted); font-size: 12px; }
 .priority-label { color: var(--priority-color); border: 1px solid currentColor; border-radius: 6px; padding: 0 5px; font-size: 11px; }
 .task-row-menu .icon-button { width: 35px; border-color: transparent; background: transparent; }
+.overdue-tasks .task-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: start;
+}
+.overdue-tasks .task-row-main {
+    align-items: flex-start;
+    padding-block: 10px 2px;
+}
+.overdue-tasks .task-row-copy { flex: 1; }
+.overdue-tasks .task-checkbox { margin-block-start: 1px; }
 .task-edit-dialog {
     width: min(410px, calc(100% - 24px));
     max-height: calc(100dvh - 24px);
@@ -948,12 +968,10 @@ body { background-color: var(--workspace-bg) !important; }
     .pomo-quick-title > svg { width: 18px; height: 18px; color: var(--workspace-accent); }
     #pomo-quick-time { font-size: 16px; color: var(--workspace-muted); font-variant-numeric: tabular-nums; }
     .habit-order-row .workspace-actions .icon-button { width: 37px; }
+    .overdue-tasks .move-task-button { width: 44px; padding-inline: 0; }
+    .overdue-tasks .move-task-label { display: none; }
 }
 @media (max-width: 370px) {
-    .overdue-tasks .task-row { flex-wrap: wrap; }
-    .overdue-tasks .task-row-main { flex-basis: calc(100% - 48px); }
-    .overdue-tasks .task-row-menu { order: 1; }
-    .overdue-tasks .move-task-button { order: 2; }
     .workspace-heading > .workspace-actions .accent-button { padding-inline: 8px; }
 }
 </style>
@@ -3103,7 +3121,14 @@ body[data-panel=insights] .insights-shell{display:block!important}
                     </span>
                 </span>
             </label>
-            ${overdue ? '<button type="button" class="workspace-button move-task-button">Move to today</button>' : ''}
+            ${overdue ? `
+                <button type="button" class="workspace-button move-task-button" aria-label="Move to today" title="Move to today">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="16" rx="2"/>
+                        <path d="M7 3v4M17 3v4M3 10h18M9 15.5l2 2 4-4"/>
+                    </svg>
+                    <span class="move-task-label">Move to today</span>
+                </button>` : ''}
             <details class="workspace-menu task-row-menu">
                 <summary class="workspace-button icon-button" aria-label="Options for ${escapeHtml(task.text)}">⋯</summary>
                 <div class="workspace-menu-content">
