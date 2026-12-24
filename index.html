@@ -1837,6 +1837,24 @@ body[data-panel=insights] .insights-shell{display:block!important}
 #courses-section .lesson-date-edit{display:grid;gap:6px;margin-top:7px}
 #courses-section .lesson-date-edit label{display:grid;gap:4px;font-size:12px}
 #courses-section .lesson-date-edit input{width:100%;min-width:0;font-size:16px!important;box-sizing:border-box}
+</style><style id="compact-course-lessons">
+#courses-section .course-lesson{padding:9px 10px!important}
+#courses-section .course-lesson-heading{min-height:28px;flex-wrap:nowrap}
+#courses-section .course-lesson-heading strong{flex:1}
+#courses-section .lesson-date-toggle{display:grid;place-items:center;width:34px!important;height:30px!important;min-height:30px!important;flex:0 0 34px;padding:0!important;border-color:transparent;background:transparent}
+#courses-section .lesson-due-row{margin:3px 0!important;flex-wrap:wrap;font-size:12px;gap:4px 8px}
+#courses-section .lesson-minutes-summary{color:var(--workspace-muted);font-variant-numeric:tabular-nums}
+#courses-section .course-lesson progress{margin:6px 0!important;height:5px}
+#courses-section .course-lesson-actions{justify-content:flex-end}
+#courses-section .lesson-focus-button{min-height:32px!important;padding:4px 12px!important}
+#courses-section .lesson-date-edit{border-top:1px solid var(--workspace-line);padding-top:9px;margin-top:9px;grid-template-columns:minmax(0,1fr);min-width:0}
+#courses-section .lesson-date-edit label{min-width:0}
+#courses-section .lesson-date-edit input{display:block;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;height:40px;font-size:16px!important}
+#courses-section .lesson-date-edit input[type=date]{appearance:none;-webkit-appearance:none}
+#courses-section .lesson-date-edit input[type=date]::-webkit-date-and-time-value{min-width:0;margin:0;text-align:left}
+#courses-section .lesson-edit-cancel{width:100%;min-height:34px;font-size:12px}
+#courses-section .course-schedule-settings:not([open]){border:0;padding:0;background:none}
+#courses-section .course-schedule-settings summary{width:fit-content;font-size:12px;color:var(--workspace-muted);padding:3px 0}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -3115,15 +3133,17 @@ body[data-panel=insights] .insights-shell{display:block!important}
                 const due=scheduledDates[index];const today=getLocalTodayStr();const status=logged>=duration?'complete':!due?'none':due<today?'overdue':due===today?'today':'upcoming';
                 return `<div class="course-lesson" tabindex="-1" data-lesson="${index}">
                     <div class="course-lesson-heading">
-                        <strong>${escapeHtml(lesson.title)}</strong>
-                        ${target ? `<span>${target} day target</span>` : ''}
+                        <strong dir="auto">${escapeHtml(lesson.title)}</strong>
+                        <button type="button" class="workspace-button lesson-date-toggle" aria-label="Lesson settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
                     </div>
-                    <div class="lesson-due-row" data-status="${status}"><span>${status==='complete'?'✓ Completed':status==='overdue'?'Overdue':status==='today'?'Due today':'Due date'}${due?' · '+formatCourseDate(due):''}</span><button type="button" class="workspace-button lesson-date-toggle" aria-expanded="false">Edit date</button></div>
-                    <div class="lesson-date-edit" hidden><label>Due date <input type="date" class="lesson-due-input" value="${escapeHtml(due||'')}"></label><div class="lesson-form-actions"><button type="button" class="workspace-button lesson-date-auto">Auto</button><button type="button" class="workspace-button accent-button lesson-date-save">Save date</button></div></div>
+                    <div class="lesson-due-row" data-status="${status}"><span>${status==='complete'?'✓ Completed':status==='overdue'?'Overdue':status==='today'?'Due today':'Due'}${due?' · '+formatCourseDate(due):''}</span><span class="lesson-minutes-summary">${logged} / ${duration} min</span></div>
                     <progress max="${duration}" value="${logged}" aria-label="Lesson progress"></progress>
-                    <div class="course-lesson-actions">
-                        <label>Minutes done <input type="number" class="lesson-progress-input" value="${logged}" min="0" max="${duration}" inputmode="numeric" aria-label="Minutes done in ${escapeHtml(lesson.title)}"> <span>/ ${duration}</span></label>
-                        <button type="button" class="workspace-button lesson-focus-button">Focus</button>
+                    <div class="course-lesson-actions"><button type="button" class="workspace-button lesson-focus-button">Focus</button></div>
+                    <div class="lesson-date-edit" hidden>
+                        <label>Due date <input type="date" class="lesson-due-input" value="${escapeHtml(due||'')}"></label>
+                        <div class="workspace-field-grid"><label>Minutes done <input type="number" class="lesson-progress-input" value="${logged}" min="0" max="${duration}" inputmode="numeric"></label><label>Target days <input type="number" class="lesson-target-input" value="${target}" min="1" max="3660" inputmode="numeric"></label></div>
+                        <div class="lesson-form-actions"><button type="button" class="workspace-button lesson-date-auto">Auto</button><button type="button" class="workspace-button accent-button lesson-date-save">Save</button></div>
+                        <button type="button" class="workspace-button lesson-edit-cancel">Cancel</button>
                     </div>
                 </div>`;
             }).join('');
@@ -3140,7 +3160,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
                 </div>
                 <div class="course-details" ${expanded ? '' : 'hidden'}>
                     <p class="course-dates" dir="ltr">${[course.startDate, course.endDate].filter(Boolean).map(formatCourseDate).map(escapeHtml).join(' – ')}</p>
-                    <details class="course-schedule-settings"><summary>Off days · ${courseOffDays(course).length?courseOffDays(course).map(n=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]).join(', '):'None'}</summary><div class="course-day-options">${[6,0,1,2,3,4,5].map(n=>'<label><input type="checkbox" value="'+n+'" '+(courseOffDays(course).includes(n)?'checked':'')+'><span>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]+'</span></label>').join('')}</div><button type="button" class="workspace-button course-off-save">Save off days</button></details><div class="course-lessons">${lessonRows}</div>
+                    <details class="course-schedule-settings"><summary aria-label="Course settings">Course settings</summary><small>Off days</small><div class="course-day-options">${[6,0,1,2,3,4,5].map(n=>'<label><input type="checkbox" value="'+n+'" '+(courseOffDays(course).includes(n)?'checked':'')+'><span>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]+'</span></label>').join('')}</div><button type="button" class="workspace-button course-off-save">Save off days</button></details><div class="course-lessons">${lessonRows}</div>
                     ${!progress.complete ? `<div class="course-lesson-toolbar"><button type="button" class="workspace-button lesson-add-toggle" aria-expanded="false">+ Add lesson</button></div><form class="workspace-form add-lesson-form" hidden>
                         <label>Lesson name <input name="title" type="text" dir="auto" placeholder="Enter lesson name" required></label>
                         <div class="workspace-field-grid">
@@ -3176,33 +3196,22 @@ body[data-panel=insights] .insights-shell{display:block!important}
             item.querySelectorAll('.course-lesson').forEach(row => {
                 const lesson = lessons[Number(row.dataset.lesson)];
                 const dateToggle=row.querySelector('.lesson-date-toggle'),dateEdit=row.querySelector('.lesson-date-edit'),dateInput=row.querySelector('.lesson-due-input');
-                dateToggle.addEventListener('click',()=>{dateEdit.hidden=!dateEdit.hidden;dateToggle.setAttribute('aria-expanded',String(!dateEdit.hidden));});
-                row.querySelector('.lesson-date-save').addEventListener('click',()=>{if(!courseDateValid(dateInput.value)){alert('Choose a valid date.');return;}lesson.dueDate=dateInput.value;saveToLocal();renderCourses();renderDashboard();});
-                row.querySelector('.lesson-date-auto').addEventListener('click',()=>{delete lesson.dueDate;saveToLocal();renderCourses();renderDashboard();});
-                const input = row.querySelector('.lesson-progress-input');
-                input.addEventListener('change', () => {
-                    const before = lessonMinutes(lesson);
-                    const value = Math.min(before.duration, Math.max(0, Math.trunc(Number(input.value)) || 0));
-                    input.value = String(value);
-                    if (value === before.progress) return;
-                    lesson.progress = value;
-                    if (value > before.progress) {
-                        const log = getLearningLog();
-                        log.push({ at: Date.now(), minutes: value - before.progress, courseId: course.id, lesson: lesson.title || 'Lesson' });
-                        localStorage.setItem('productivityDashLearningLog', JSON.stringify(log.slice(-2000)));
-                    }
-                    saveToLocal();
-                    const updated = getCourseProgress(lessons);
-                    row.querySelector('progress').value = value;
-                    item.querySelector('.course-progress').value = updated.percent;
-                    item.querySelector('.course-percent').textContent = `${updated.percent}%`;
-                    item.querySelector('.course-remaining').textContent = `${formatMinutes(updated.remaining)} remaining`;
-                    if (updated.complete !== progress.complete || value===before.duration || before.progress===before.duration) {
-                        if (updated.complete) expandedCourses.delete(course.id);
-                        renderCourses();
-                    }
-                    renderDashboard();
-                });
+                const input=row.querySelector('.lesson-progress-input'),targetInput=row.querySelector('.lesson-target-input');
+                const toggleEditor=open=>{dateEdit.hidden=!open;dateToggle.setAttribute('aria-expanded',String(open));if(open){input.value=String(lessonMinutes(lesson).progress);targetInput.value=String(Number(lesson.targetDays)||1);dateInput.value=scheduledDates[Number(row.dataset.lesson)]||'';}};
+                dateToggle.addEventListener('click',()=>toggleEditor(dateEdit.hidden));
+                row.querySelector('.lesson-edit-cancel').addEventListener('click',()=>toggleEditor(false));
+                const saveLesson=auto=>{
+                    if(!auto&&!courseDateValid(dateInput.value)){alert('Choose a valid date or use Auto.');return;}
+                    const before=lessonMinutes(lesson),days=Number(targetInput.value),minutes=Number(input.value);
+                    if(!Number.isInteger(days)||days<1||days>3660||input.value===''||!Number.isInteger(minutes)||minutes<0||minutes>before.duration){alert('Check minutes and target days.');return;}
+                    lesson.targetDays=days;lesson.progress=minutes;
+                    if(auto)delete lesson.dueDate;else if(dateInput.value!==scheduledDates[Number(row.dataset.lesson)]||lesson.dueDate)lesson.dueDate=dateInput.value;
+                    if(minutes>before.progress){const log=getLearningLog();log.push({at:Date.now(),minutes:minutes-before.progress,courseId:course.id,lesson:lesson.title||'Lesson'});localStorage.setItem('productivityDashLearningLog',JSON.stringify(log.slice(-2000)));}
+                    if(getCourseProgress(lessons).complete)expandedCourses.delete(course.id);
+                    saveToLocal();renderCourses();renderDashboard();
+                };
+                row.querySelector('.lesson-date-save').addEventListener('click',()=>saveLesson(false));
+                row.querySelector('.lesson-date-auto').addEventListener('click',()=>saveLesson(true));
                 row.querySelector('.lesson-focus-button').addEventListener('click', () => {
                     startFocusForTask({ text: `${course.title} — ${lesson.title}`, focusBlocks: 1 });
                 });
