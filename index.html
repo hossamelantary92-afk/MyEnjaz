@@ -1605,6 +1605,22 @@ body[data-panel=insights] .insights-shell{display:block!important}
 #habit-section .habit-new-row[data-complete=true],#desktop-weekly-habits .habit-new-row[data-complete=true] {
  border-color:rgba(52,211,153,.58)!important;
 }
+
+/* Preserve the stronger outer cards; quiet the secondary controls. */
+#habit-section .habit-new-days button:not([aria-pressed=true]),
+#desktop-weekly-habits .habit-new-days button:not([aria-pressed=true]),
+#habit-section .habit-new-controls button:not([aria-pressed=true]),
+#habit-section .habit-new-controls input,
+#habit-section .habit-new-check:not([aria-pressed=true]),
+#habit-section .period-picker .icon-button {
+ border-color:color-mix(in srgb,var(--workspace-line,#344158) 86%,var(--workspace-text,#eef6fa) 14%)!important;
+}
+#habit-section .habit-steps-controls input:only-child{
+ width:100%!important;max-width:100%!important;flex:1 1 0!important;
+}
+#habit-section .habit-new-controls input:focus-visible{
+ border-color:var(--workspace-accent,#43dfad)!important;
+}
 </style>
 </head>
 <body class="p-4 md:p-8">
