@@ -1747,6 +1747,34 @@ body[data-panel=insights] .insights-shell{display:block!important}
  html body #add-course-form input[type=date]::-webkit-date-and-time-value{min-width:0;text-align:left}
 }
 </style>
+<style id="course-create-form-polish">
+#courses-section #add-course-form:not([hidden]){
+ display:grid!important;grid-template-columns:minmax(0,1fr);gap:11px!important;
+ width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+ margin:0 0 12px!important;padding:11px!important;
+ border:1px solid color-mix(in srgb,var(--workspace-line,#344158) 86%,var(--workspace-text,#eef6fa) 14%);
+ border-radius:12px;background:rgba(128,160,185,.035);
+}
+#courses-section #add-course-form label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin:0!important;font-size:13px!important;font-weight:600}
+#courses-section #add-course-form input{
+ display:block;width:100%!important;min-width:0!important;max-width:100%!important;
+ box-sizing:border-box!important;height:44px!important;min-height:44px!important;
+ padding:8px 10px!important;font-size:16px!important;border-radius:10px!important;
+ border:1px solid color-mix(in srgb,var(--workspace-line,#344158) 86%,var(--workspace-text,#eef6fa) 14%)!important;
+}
+#courses-section #add-course-form input:focus{outline:none!important;box-shadow:none!important;border-color:var(--workspace-accent,#43dfad)!important}
+#courses-section #add-course-form .workspace-field-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;min-width:0;
+}
+#courses-section #add-course-form input[type=date]{-webkit-appearance:none;appearance:none;position:relative}
+#courses-section #add-course-form input[type=date]::-webkit-date-and-time-value{min-width:0;text-align:left;margin:0}
+#courses-section #add-course-form input[type=date]::-webkit-datetime-edit{min-width:0;padding:0}
+#courses-section #add-course-form .course-form-actions{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}
+#courses-section #add-course-form .course-form-actions button{width:100%;min-height:42px!important;font-size:13px!important;border-radius:10px}
+@media(max-width:640px){
+ #courses-section #add-course-form .workspace-field-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
@@ -1804,12 +1832,12 @@ body[data-panel=insights] .insights-shell{display:block!important}
         <button type="button" id="course-add-toggle" class="workspace-button accent-button" aria-expanded="false" aria-controls="add-course-form">+ Add course</button>
     </div>
     <form id="add-course-form" class="workspace-form" hidden>
-        <label>Course name <input type="text" id="course-title" required></label>
+        <label>Course name <input type="text" id="course-title" dir="auto" placeholder="Enter course name" required></label>
         <div class="workspace-field-grid">
             <label>Start date <input type="date" id="course-start" required></label>
             <label>Expected end <input type="date" id="course-end" required></label>
         </div>
-        <button type="submit" class="workspace-button accent-button">Create course</button>
+        <div class="course-form-actions"><button type="button" id="course-add-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button">Create course</button></div>
     </form>
 
     <div class="workspace-tabs" role="group" aria-label="Course status">
@@ -2930,6 +2958,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
     const courseTabs = document.querySelectorAll('[data-course-view]');
     const courseAdd = document.getElementById('course-add-toggle');
     const courseForm = document.getElementById('add-course-form');
+    document.getElementById('course-add-cancel').addEventListener('click',()=>setDisclosure(courseAdd,courseForm,false));
     const expandedCourses = new Set();
     let courseView = 'active';
 
@@ -2945,7 +2974,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
         const expanded = courseForm.hidden;
         selectCourseView('active');
         setDisclosure(courseAdd, courseForm, expanded);
-        if (expanded) document.getElementById('course-title').focus();
+        // Keep the keyboard closed until the user taps a field.
     });
     courseForm.addEventListener('submit', (event) => {
         event.preventDefault();
