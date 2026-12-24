@@ -1787,12 +1787,17 @@ body[data-panel=insights] .insights-shell{display:block!important}
 #courses-section .course-card{padding:12px!important;min-width:0;box-sizing:border-box}
 #courses-section .course-card-heading{gap:8px;margin-bottom:8px!important}
 #courses-section .course-title-button{font-size:17px!important;line-height:1.35;font-weight:750;min-height:30px}
-#courses-section .course-title-button[aria-expanded=true]>span{display:inline-block;transform:rotate(180deg)}
+#courses-section .course-title-button{display:inline-flex;align-items:center;gap:8px;text-align:left;max-width:100%}
+#courses-section .course-title-button .course-title-text{color:var(--workspace-text);min-width:0;overflow-wrap:anywhere}
+#courses-section .course-title-chevron{display:block;width:15px;height:15px;flex:0 0 15px;color:var(--workspace-muted);transition:transform .15s ease}
+#courses-section .course-title-button[aria-expanded=true]>.course-title-chevron{transform:rotate(180deg)}
 #courses-section .course-card .course-percent{font-size:17px;font-weight:750;color:var(--workspace-accent)}
 #courses-section .course-card>.habit-day-summary{margin-top:9px!important;padding:0!important;gap:8px}
 #courses-section .course-continue{min-height:36px!important;padding:6px 12px!important;font-size:13px!important}
 #courses-section .course-details{margin-top:10px!important;padding-top:9px!important}
-#courses-section .course-dates{margin:0 0 9px!important;font-size:12px!important;font-variant-numeric:tabular-nums}
+#courses-section .course-dates{margin:0!important;padding:0!important;font-size:12px!important;font-variant-numeric:tabular-nums;direction:ltr;text-align:left;unicode-bidi:isolate;letter-spacing:0!important;line-height:1.4}
+#courses-section .course-details{gap:7px!important}
+#courses-section .course-dates+.course-lessons{margin-top:0!important}
 #courses-section .course-lesson{padding:10px!important;border:1.5px solid color-mix(in srgb,var(--workspace-line,#344158) 86%,var(--workspace-text,#eef6fa) 14%);border-radius:11px}
 #courses-section .course-lesson.lesson-current,#courses-section .course-lesson:focus{border-color:var(--workspace-accent)}
 #courses-section .course-lesson-heading{gap:6px}
@@ -3052,6 +3057,10 @@ body[data-panel=insights] .insights-shell{display:block!important}
         const percent = complete ? 100 : total ? Math.min(99, Math.round((total - remaining) * 100 / total)) : 0;
         return { remaining, percent, complete };
     };
+    const formatCourseDate = (value) => {
+        const match=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        return match ? Number(match[3])+'/'+Number(match[2])+'/'+match[1] : String(value||'');
+    };
     const renderCourses = () => {
         const activeList = document.getElementById('courses-list');
         const completedList = document.getElementById('archive-courses-list');
@@ -3081,7 +3090,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
             const expanded = expandedCourses.has(course.id);
             item.innerHTML = `
                 <div class="course-card-heading">
-                    <button type="button" class="course-title-button" aria-expanded="${expanded}">${escapeHtml(course.title)} <span aria-hidden="true">⌄</span></button>
+                    <button type="button" class="course-title-button" aria-expanded="${expanded}"><span class="course-title-text" dir="auto">${escapeHtml(course.title)}</span><svg class="course-title-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
                     <span class="course-percent">${progress.percent}%</span>
                 </div>
                 <progress class="course-progress" value="${progress.percent}" max="100" aria-label="Course progress"></progress>
@@ -3090,7 +3099,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
                     ${!progress.complete && lessons.length ? '<button type="button" class="workspace-button accent-button course-continue">Continue</button>' : ''}
                 </div>
                 <div class="course-details" ${expanded ? '' : 'hidden'}>
-                    <p class="course-dates">${[course.startDate, course.endDate].filter(Boolean).map(escapeHtml).join(' – ')}</p>
+                    <p class="course-dates" dir="ltr">${[course.startDate, course.endDate].filter(Boolean).map(formatCourseDate).map(escapeHtml).join(' – ')}</p>
                     <div class="course-lessons">${lessonRows}</div>
                     ${!progress.complete ? `<div class="course-lesson-toolbar"><button type="button" class="workspace-button lesson-add-toggle" aria-expanded="false">+ Add lesson</button></div><form class="workspace-form add-lesson-form" hidden>
                         <label>Lesson name <input name="title" type="text" dir="auto" placeholder="Enter lesson name" required></label>
