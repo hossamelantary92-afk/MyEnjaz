@@ -1783,6 +1783,36 @@ body[data-panel=insights] .insights-shell{display:block!important}
 }
 #courses-section #add-course-form:not([hidden]){margin-bottom:0!important}
 </style>
+<style id="course-card-final-polish">
+#courses-section .course-card{padding:12px!important;min-width:0;box-sizing:border-box}
+#courses-section .course-card-heading{gap:8px;margin-bottom:8px!important}
+#courses-section .course-title-button{font-size:17px!important;line-height:1.35;font-weight:750;min-height:30px}
+#courses-section .course-title-button[aria-expanded=true]>span{display:inline-block;transform:rotate(180deg)}
+#courses-section .course-card .course-percent{font-size:17px;font-weight:750;color:var(--workspace-accent)}
+#courses-section .course-card>.habit-day-summary{margin-top:9px!important;padding:0!important;gap:8px}
+#courses-section .course-continue{min-height:36px!important;padding:6px 12px!important;font-size:13px!important}
+#courses-section .course-details{margin-top:10px!important;padding-top:9px!important}
+#courses-section .course-dates{margin:0 0 9px!important;font-size:12px!important;font-variant-numeric:tabular-nums}
+#courses-section .course-lesson{padding:10px!important;border:1.5px solid color-mix(in srgb,var(--workspace-line,#344158) 86%,var(--workspace-text,#eef6fa) 14%);border-radius:11px}
+#courses-section .course-lesson.lesson-current,#courses-section .course-lesson:focus{border-color:var(--workspace-accent)}
+#courses-section .course-lesson-heading{gap:6px}
+#courses-section .course-lesson-heading strong{font-size:14px!important;min-width:0}
+#courses-section .course-lesson-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#courses-section .course-lesson-actions label{flex:1 1 auto;min-width:0;gap:5px;font-size:11px}
+#courses-section .course-lesson-actions .lesson-progress-input{width:56px!important;min-height:36px!important;height:36px!important;padding:5px!important;text-align:center;font-size:16px!important}
+#courses-section .lesson-focus-button{min-height:36px!important;padding:6px 10px!important;font-size:12px!important}
+#courses-section .course-lesson-toolbar{margin-top:10px}
+#courses-section .lesson-add-toggle{width:100%;min-height:38px!important;color:var(--workspace-accent);border-color:var(--workspace-accent);background:rgba(52,211,153,.06);font-weight:700}
+#courses-section .course-details [hidden]{display:none!important}
+#courses-section .add-lesson-form:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr);gap:9px!important;margin-top:10px!important;padding:10px!important;border:1px solid var(--workspace-line);border-radius:11px}
+#courses-section .add-lesson-form label{display:grid;min-width:0;font-size:12px!important;gap:4px}
+#courses-section .add-lesson-form input{width:100%!important;min-width:0!important;max-width:100%;box-sizing:border-box;min-height:40px!important;font-size:16px!important}
+#courses-section .add-lesson-form input:focus{outline:none!important;box-shadow:none!important;border-color:var(--workspace-accent)!important}
+#courses-section .add-lesson-form .workspace-field-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#courses-section .lesson-form-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:7px}
+#courses-section .lesson-form-actions button{width:100%;min-height:38px!important;font-size:12px!important}
+#courses-section .delete-course-btn{margin-top:10px!important;min-height:32px!important;border-color:transparent!important;background:transparent!important;font-size:12px!important;padding:4px 0!important}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
@@ -3061,13 +3091,13 @@ body[data-panel=insights] .insights-shell{display:block!important}
                 <div class="course-details" ${expanded ? '' : 'hidden'}>
                     <p class="course-dates">${[course.startDate, course.endDate].filter(Boolean).map(escapeHtml).join(' – ')}</p>
                     <div class="course-lessons">${lessonRows}</div>
-                    ${!progress.complete ? `<form class="workspace-form add-lesson-form">
-                        <label>Lesson name <input name="title" type="text" required></label>
+                    ${!progress.complete ? `<div class="course-lesson-toolbar"><button type="button" class="workspace-button lesson-add-toggle" aria-expanded="false">+ Add lesson</button></div><form class="workspace-form add-lesson-form" hidden>
+                        <label>Lesson name <input name="title" type="text" dir="auto" placeholder="Enter lesson name" required></label>
                         <div class="workspace-field-grid">
                             <label>Minutes <input name="duration" type="number" min="1" inputmode="numeric" required></label>
                             <label>Target days <input name="days" type="number" min="1" inputmode="numeric"></label>
                         </div>
-                        <button type="submit" class="workspace-button accent-button">Add lesson</button>
+                        <div class="lesson-form-actions"><button type="button" class="workspace-button lesson-add-cancel">Cancel</button><button type="submit" class="workspace-button accent-button">Add lesson</button></div>
                     </form>` : ''}
                     <button type="button" class="workspace-button danger-button delete-course-btn">Delete course</button>
                 </div>`;
@@ -3122,6 +3152,11 @@ body[data-panel=insights] .insights-shell{display:block!important}
                     startFocusForTask({ text: `${course.title} — ${lesson.title}`, focusBlocks: 1 });
                 });
             });
+            const lessonForm = item.querySelector('.add-lesson-form');
+            const lessonAdd = item.querySelector('.lesson-add-toggle');
+            const toggleLessonForm = open => { if(!lessonForm || !lessonAdd) return; lessonForm.hidden = !open; lessonAdd.setAttribute('aria-expanded', String(open)); lessonAdd.parentElement.hidden = open; };
+            lessonAdd?.addEventListener('click', () => toggleLessonForm(true));
+            item.querySelector('.lesson-add-cancel')?.addEventListener('click', () => toggleLessonForm(false));
             item.querySelector('.add-lesson-form')?.addEventListener('submit', (event) => {
                 event.preventDefault();
                 const fields = new FormData(event.currentTarget);
