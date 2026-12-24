@@ -1569,7 +1569,18 @@ body[data-panel=insights] .insights-shell{display:block!important}
 #cloud-signed-in:has(#cloud-verify-state[data-verified="true"])>:not(#cloud-email-display):not(#cloud-verification){grid-column:1/-1}
 #cloud-signed-in .cloud-recovery>button{display:flex;justify-content:space-between;align-items:center;text-align:left}
 #cloud-signed-in .cloud-recovery>button::after{float:none;margin-left:12px}
-</style></head>
+</style><style id="habit-section-heading-premium">
+#habit-section #habit-today-view>.habit-day-summary #habit-today-date,
+#habit-section #habit-week-view>.habit-new-heading{
+ display:block!important;flex:0 0 auto!important;width:fit-content!important;max-width:100%;box-sizing:border-box;
+ margin:10px 0 6px auto!important;padding:5px 13px!important;
+ font-size:17px!important;font-weight:800!important;line-height:1.4!important;
+ color:var(--workspace-text,#eef6fa)!important;background:rgba(52,211,153,.08);
+ border:1px solid var(--workspace-accent,#43dfad);border-radius:12px;
+ box-shadow:0 2px 8px rgba(52,211,153,.07);text-align:right!important;direction:rtl!important;
+}
+</style>
+</head>
 <body class="p-4 md:p-8">
 
 <!-- HEADER -->
