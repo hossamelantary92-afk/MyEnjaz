@@ -1819,7 +1819,25 @@ body[data-panel=insights] .insights-shell{display:block!important}
 #courses-section .lesson-form-actions button{margin:0!important;padding:6px 8px!important;font-size:12px!important;display:flex;align-items:center;justify-content:center}
 #courses-section .delete-course-btn{margin-top:10px!important;min-height:32px!important;border-color:transparent!important;background:transparent!important;font-size:12px!important;padding:4px 0!important}
 </style>
-</head>
+<style id="course-scheduling">
+#courses-section .course-off-days,#courses-section .course-schedule-settings{min-width:0;border:1px solid var(--workspace-line);border-radius:10px;padding:9px;font-size:12px;color:var(--workspace-muted)}
+#courses-section .course-day-options{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0}
+#courses-section .course-day-options label{position:relative;display:block!important;min-width:0;font-size:11px!important;margin:0!important}
+#courses-section .course-day-options input[type=checkbox]{position:absolute;opacity:0;width:100%!important;height:100%!important;min-height:0!important;margin:0;inset:0;cursor:pointer}
+#courses-section .course-day-options span{display:grid;place-items:center;border:1px solid var(--workspace-line);border-radius:7px;min-height:34px;color:var(--workspace-text)}
+#courses-section .course-day-options input:checked+span{border-color:var(--workspace-accent);color:var(--workspace-accent);background:rgba(52,211,153,.12)}
+#courses-section .course-day-options input:focus-visible+span{outline:2px solid var(--workspace-accent)}
+#courses-section .course-schedule-settings summary{cursor:pointer}
+#courses-section .course-off-save{width:100%;min-height:34px}
+#courses-section .lesson-due-row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:var(--workspace-muted)}
+#courses-section .lesson-due-row[data-status=upcoming],#courses-section .lesson-due-row[data-status=complete]{color:var(--workspace-accent)}
+#courses-section .lesson-due-row[data-status=today]{color:#fbbf24}
+#courses-section .lesson-due-row[data-status=overdue]{color:#fb8585}
+#courses-section .lesson-date-toggle{font-size:11px;min-height:32px;padding:4px 8px}
+#courses-section .lesson-date-edit{display:grid;gap:6px;margin-top:7px}
+#courses-section .lesson-date-edit label{display:grid;gap:4px;font-size:12px}
+#courses-section .lesson-date-edit input{width:100%;min-width:0;font-size:16px!important;box-sizing:border-box}
+</style></head>
 <body class="p-4 md:p-8">
 
 <!-- HEADER -->
@@ -1881,7 +1899,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
             <label>Start date <input type="date" id="course-start" required></label>
             <label>Expected end <input type="date" id="course-end" required></label>
         </div>
-        <div class="course-form-actions"><button type="button" id="course-add-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button">Create course</button></div>
+        <fieldset class="course-off-days"><legend>Off days</legend><div class="course-day-options"><label><input type="checkbox" name="offDays" value="6"><span>Sat</span></label><label><input type="checkbox" name="offDays" value="0"><span>Sun</span></label><label><input type="checkbox" name="offDays" value="1"><span>Mon</span></label><label><input type="checkbox" name="offDays" value="2"><span>Tue</span></label><label><input type="checkbox" name="offDays" value="3"><span>Wed</span></label><label><input type="checkbox" name="offDays" value="4"><span>Thu</span></label><label><input type="checkbox" name="offDays" value="5"><span>Fri</span></label></div><small>Choose your weekly rest days.</small></fieldset><div class="course-form-actions"><button type="button" id="course-add-cancel" class="workspace-button">Cancel</button><button type="submit" class="workspace-button accent-button">Create course</button></div>
     </form>
 
     <div class="workspace-tabs" role="group" aria-label="Course status">
@@ -3025,11 +3043,14 @@ body[data-panel=insights] .insights-shell{display:block!important}
         event.preventDefault();
         const name = document.getElementById('course-title').value.trim();
         if (!name) return;
+        if(new FormData(courseForm).getAll('offDays').length===7){alert('Choose at least one study day.');return;}
+        if(document.getElementById('course-end').value<document.getElementById('course-start').value){alert('Expected end must be on or after the start date.');return;}
         const course = {
             id: crypto.randomUUID(),
             title: name,
             startDate: document.getElementById('course-start').value,
             endDate: document.getElementById('course-end').value,
+            offDays: new FormData(courseForm).getAll('offDays').map(Number),
             lessons: [],
             createdAt: Date.now(),
         };
@@ -3062,6 +3083,20 @@ body[data-panel=insights] .insights-shell{display:block!important}
         const match=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
         return match ? Number(match[3])+'/'+Number(match[2])+'/'+match[1] : String(value||'');
     };
+    const courseOffDays = course => [...new Set((Array.isArray(course.offDays)?course.offDays:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<=6))].slice(0,6);
+    const courseDateValid = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value||'')) && !Number.isNaN(Date.parse(value));
+    const courseShiftDate = (value,days) => { const d=new Date(value+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10); };
+    const courseSchedule = course => {
+        let cursor=courseDateValid(course.startDate)?course.startDate:null;
+        const off=new Set(courseOffDays(course));
+        return (course.lessons||[]).map(lesson=>{
+            const manual=courseDateValid(lesson.dueDate)?lesson.dueDate:null;
+            let due=manual;
+            if(!manual&&cursor){let left=Math.min(3660,Math.max(1,Math.trunc(Number(lesson.targetDays)||1)));let d=cursor;while(left>0){if(!off.has(new Date(d+'T12:00:00Z').getUTCDay()))left--;if(left>0)d=courseShiftDate(d,1);}due=d;}
+            if(due)cursor=courseShiftDate(cursor&&cursor>due?cursor:due,1);
+            return due;
+        });
+    };
     const renderCourses = () => {
         const activeList = document.getElementById('courses-list');
         const completedList = document.getElementById('archive-courses-list');
@@ -3073,14 +3108,18 @@ body[data-panel=insights] .insights-shell{display:block!important}
             const progress = getCourseProgress(lessons);
             const item = document.createElement('article');
             item.className = 'course-card';
+            const scheduledDates=courseSchedule(course);
             const lessonRows = lessons.map((lesson, index) => {
                 const { duration, progress: logged } = lessonMinutes(lesson);
-                const target = Number(lesson.targetDays) || 0;
+                const target = Number(lesson.targetDays) || 1;
+                const due=scheduledDates[index];const today=getLocalTodayStr();const status=logged>=duration?'complete':!due?'none':due<today?'overdue':due===today?'today':'upcoming';
                 return `<div class="course-lesson" tabindex="-1" data-lesson="${index}">
                     <div class="course-lesson-heading">
                         <strong>${escapeHtml(lesson.title)}</strong>
                         ${target ? `<span>${target} day target</span>` : ''}
                     </div>
+                    <div class="lesson-due-row" data-status="${status}"><span>${status==='complete'?'✓ Completed':status==='overdue'?'Overdue':status==='today'?'Due today':'Due date'}${due?' · '+formatCourseDate(due):''}</span><button type="button" class="workspace-button lesson-date-toggle" aria-expanded="false">Edit date</button></div>
+                    <div class="lesson-date-edit" hidden><label>Due date <input type="date" class="lesson-due-input" value="${escapeHtml(due||'')}"></label><div class="lesson-form-actions"><button type="button" class="workspace-button lesson-date-auto">Auto</button><button type="button" class="workspace-button accent-button lesson-date-save">Save date</button></div></div>
                     <progress max="${duration}" value="${logged}" aria-label="Lesson progress"></progress>
                     <div class="course-lesson-actions">
                         <label>Minutes done <input type="number" class="lesson-progress-input" value="${logged}" min="0" max="${duration}" inputmode="numeric" aria-label="Minutes done in ${escapeHtml(lesson.title)}"> <span>/ ${duration}</span></label>
@@ -3101,14 +3140,14 @@ body[data-panel=insights] .insights-shell{display:block!important}
                 </div>
                 <div class="course-details" ${expanded ? '' : 'hidden'}>
                     <p class="course-dates" dir="ltr">${[course.startDate, course.endDate].filter(Boolean).map(formatCourseDate).map(escapeHtml).join(' – ')}</p>
-                    <div class="course-lessons">${lessonRows}</div>
+                    <details class="course-schedule-settings"><summary>Off days · ${courseOffDays(course).length?courseOffDays(course).map(n=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]).join(', '):'None'}</summary><div class="course-day-options">${[6,0,1,2,3,4,5].map(n=>'<label><input type="checkbox" value="'+n+'" '+(courseOffDays(course).includes(n)?'checked':'')+'><span>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]+'</span></label>').join('')}</div><button type="button" class="workspace-button course-off-save">Save off days</button></details><div class="course-lessons">${lessonRows}</div>
                     ${!progress.complete ? `<div class="course-lesson-toolbar"><button type="button" class="workspace-button lesson-add-toggle" aria-expanded="false">+ Add lesson</button></div><form class="workspace-form add-lesson-form" hidden>
                         <label>Lesson name <input name="title" type="text" dir="auto" placeholder="Enter lesson name" required></label>
                         <div class="workspace-field-grid">
                             <label>Minutes <input name="duration" type="number" min="1" inputmode="numeric" required></label>
-                            <label>Target days <input name="days" type="number" min="1" inputmode="numeric"></label>
+                            <label>Target days <input name="days" type="number" min="1" max="3660" inputmode="numeric" placeholder="1"></label>
                         </div>
-                        <div class="lesson-form-actions"><button type="button" class="workspace-button lesson-add-cancel">Cancel</button><button type="submit" class="workspace-button accent-button">Add lesson</button></div>
+                        <label>Due date (optional) <input name="dueDate" type="date"><small>Leave empty for automatic scheduling.</small></label><div class="lesson-form-actions"><button type="button" class="workspace-button lesson-add-cancel">Cancel</button><button type="submit" class="workspace-button accent-button">Add lesson</button></div>
                     </form>` : ''}
                     <button type="button" class="workspace-button danger-button delete-course-btn">Delete course</button>
                 </div>`;
@@ -3133,8 +3172,13 @@ body[data-panel=insights] .insights-shell{display:block!important}
                 row.focus({ preventScroll: true });
                 row.scrollIntoView({ behavior: 'smooth', block: 'center' });
             });
+            item.querySelector('.course-off-save').addEventListener('click',()=>{const days=[...item.querySelectorAll('.course-schedule-settings input:checked')].map(el=>Number(el.value));if(days.length===7){alert('Choose at least one study day.');return;}course.offDays=days;saveToLocal();renderCourses();renderDashboard();});
             item.querySelectorAll('.course-lesson').forEach(row => {
                 const lesson = lessons[Number(row.dataset.lesson)];
+                const dateToggle=row.querySelector('.lesson-date-toggle'),dateEdit=row.querySelector('.lesson-date-edit'),dateInput=row.querySelector('.lesson-due-input');
+                dateToggle.addEventListener('click',()=>{dateEdit.hidden=!dateEdit.hidden;dateToggle.setAttribute('aria-expanded',String(!dateEdit.hidden));});
+                row.querySelector('.lesson-date-save').addEventListener('click',()=>{if(!courseDateValid(dateInput.value)){alert('Choose a valid date.');return;}lesson.dueDate=dateInput.value;saveToLocal();renderCourses();renderDashboard();});
+                row.querySelector('.lesson-date-auto').addEventListener('click',()=>{delete lesson.dueDate;saveToLocal();renderCourses();renderDashboard();});
                 const input = row.querySelector('.lesson-progress-input');
                 input.addEventListener('change', () => {
                     const before = lessonMinutes(lesson);
@@ -3153,7 +3197,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
                     item.querySelector('.course-progress').value = updated.percent;
                     item.querySelector('.course-percent').textContent = `${updated.percent}%`;
                     item.querySelector('.course-remaining').textContent = `${formatMinutes(updated.remaining)} remaining`;
-                    if (updated.complete !== progress.complete) {
+                    if (updated.complete !== progress.complete || value===before.duration || before.progress===before.duration) {
                         if (updated.complete) expandedCourses.delete(course.id);
                         renderCourses();
                     }
@@ -3175,7 +3219,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
                 const duration = Math.trunc(Number(fields.get('duration')));
                 if (!title || duration < 1) return;
                 course.lessons = lessons;
-                lessons.push({ title, duration, targetDays: Math.max(0, Math.trunc(Number(fields.get('days')))), progress: 0 });
+                lessons.push({ title, duration, targetDays: Math.min(3660,Math.max(1, Math.trunc(Number(fields.get('days')))||1)), dueDate: courseDateValid(fields.get('dueDate'))?fields.get('dueDate'):null, progress: 0 });
                 saveToLocal();
                 renderCourses();
                 renderDashboard();
