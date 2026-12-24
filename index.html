@@ -1673,6 +1673,21 @@ body[data-panel=insights] .insights-shell{display:block!important}
  box-shadow:0 0 0 1px var(--workspace-accent,#43dfad);
 }
 </style>
+<style id="today-final-visual-polish">
+#tasks-section .day-priority-group{
+ border-color:color-mix(in srgb,var(--workspace-line,#344158) 86%,var(--workspace-text,#eef6fa) 14%)!important;
+}
+#tasks-section .day-priority-group:not(:has(.task-row)){padding-block:3px!important;margin-block:5px}
+#tasks-section .day-group-add{
+ width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
+ padding:0!important;flex:0 0 34px;aspect-ratio:1;border-radius:9px;box-sizing:border-box;
+}
+#daily-review-card.review-entry{
+ border-width:1.5px!important;
+ border-color:color-mix(in srgb,var(--workspace-line,#344158) 72%,var(--workspace-text,#eef6fa) 28%)!important;
+}
+#day-agenda .agenda-overdue-label{color:#e8b47b;font-weight:600}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
@@ -3696,7 +3711,7 @@ function renderTasks(source,tasks){const stem=source.id==='study'?'study':'remin
  const link=document.createElement('a');link.className='agenda-task-link';let url=source.url;
  if(source.id==='study'){try{const u=new URL(task.url);if(u.protocol==='https:'&&['www.notion.so','notion.so','app.notion.com'].includes(u.hostname))url=u.href;}catch{}}
  link.href=url;link.target='_blank';link.rel='noopener noreferrer';
- const copy=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');title.textContent=task.title;copy.dir=/^[\s\p{P}\p{N}]*[\p{Script=Arabic}]/u.test(task.title)?'rtl':'ltr';title.dir='auto';meta.dir='ltr';meta.textContent=source.id==='study'?[task.kind==='review'?(task.overdue?'Overdue review':'Review'):'Study',task.course].filter(Boolean).join(' · '):(task.overdue?'Overdue':'Today');copy.append(title,meta);link.append(copy);list.append(link);
+ const copy=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');title.textContent=task.title;copy.dir=/^[\s\p{P}\p{N}]*[\p{Script=Arabic}]/u.test(task.title)?'rtl':'ltr';title.dir='auto';meta.dir='ltr';meta.textContent=source.id==='study'?[task.kind==='review'?(task.overdue?'Overdue review':'Review'):'Study',task.course].filter(Boolean).join(' · '):(task.overdue?'Overdue':'Today');if(task.overdue&&source.id==='study'&&task.kind==='review'){const status=document.createElement('span');status.className='agenda-overdue-label';status.textContent='Overdue review';meta.replaceChildren(status);if(task.course)meta.append(document.createTextNode(' · '+task.course));}copy.append(title,meta);link.append(copy);list.append(link);
  }
  list.hidden=!tasks.length;counts[source.id]=tasks.length;sourceStates[source.id]='Connected';status.textContent=tasks.length?tasks.length+' due':'Nothing due today';status.dataset.due=String(tasks.length>0);
 }
