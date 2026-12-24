@@ -1869,7 +1869,35 @@ body[data-panel=insights] .insights-shell{display:block!important}
 #courses-section .lesson-edit-sheet input:disabled{opacity:.65}
 #courses-section .lesson-edit-sheet input:focus{outline:none!important;box-shadow:none!important;border-color:var(--workspace-accent)!important}
 @media(min-width:768px){#courses-section dialog.lesson-edit-sheet[open]{inset:0!important;margin:auto!important;border-radius:20px}}
-</style></head>
+</style><style id="course-density-fix">
+#courses-section dialog.lesson-edit-sheet[open]{
+ height:fit-content!important;min-height:0!important;max-height:calc(100dvh - 24px)!important;
+ grid-auto-rows:max-content!important;align-content:start!important;align-items:start!important;
+ gap:8px!important;padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important;
+}
+#courses-section .lesson-edit-sheet>*{min-height:0;align-self:start;margin-block:0!important}
+#courses-section .lesson-edit-sheet h3{font-size:18px!important;line-height:1.3}
+#courses-section .lesson-edit-sheet .lesson-sheet-name{line-height:1.3}
+#courses-section .lesson-edit-sheet .lesson-mode{height:auto!important;min-height:0!important;align-items:center;padding:3px!important}
+#courses-section .lesson-edit-sheet .lesson-mode button{height:36px!important;min-height:36px!important;max-height:36px!important;padding:5px!important;align-self:center}
+#courses-section .lesson-edit-sheet label{grid-template-rows:max-content max-content;align-content:start!important;gap:4px!important}
+#courses-section .lesson-edit-sheet .workspace-field-grid{align-items:start;gap:8px}
+#courses-section .lesson-edit-sheet input{height:40px!important;min-height:40px!important}
+#courses-section .lesson-edit-sheet .lesson-form-actions button{height:40px!important;min-height:40px!important}
+#courses-section .course-card-heading{min-height:0!important;margin-bottom:4px!important}
+#courses-section .course-title-button{min-height:26px!important;padding:0!important}
+#courses-section .course-card>.course-progress{height:5px!important;margin:0!important}
+#courses-section .course-card>.habit-day-summary{min-height:0!important;margin-top:5px!important;gap:5px!important}
+#courses-section .course-continue{height:30px!important;min-height:30px!important;padding:4px 10px!important;font-size:12px!important}
+#courses-section .course-details{margin-top:5px!important;padding-top:5px!important;gap:6px!important}
+#courses-section .course-meta-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;min-width:0}
+#courses-section .course-meta-row .course-dates{font-size:11px!important}
+#courses-section .course-meta-row .course-schedule-settings{margin:0!important}
+#courses-section .course-meta-row .course-schedule-settings summary{font-size:11px!important;padding:2px 0!important}
+#courses-section .course-meta-row .course-schedule-settings[open]{width:100%;box-sizing:border-box}
+#courses-section .course-lesson:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
+</style>
+</head>
 <body class="p-4 md:p-8">
 
 <!-- HEADER -->
@@ -3174,8 +3202,8 @@ body[data-panel=insights] .insights-shell{display:block!important}
                     ${!progress.complete && lessons.length ? '<button type="button" class="workspace-button accent-button course-continue">Continue</button>' : ''}
                 </div>
                 <div class="course-details" ${expanded ? '' : 'hidden'}>
-                    <p class="course-dates" dir="ltr">${[course.startDate, course.endDate].filter(Boolean).map(formatCourseDate).map(escapeHtml).join(' – ')}</p>
-                    <details class="course-schedule-settings"><summary aria-label="Course settings">Course settings</summary><small>Off days</small><div class="course-day-options">${[6,0,1,2,3,4,5].map(n=>'<label><input type="checkbox" value="'+n+'" '+(courseOffDays(course).includes(n)?'checked':'')+'><span>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]+'</span></label>').join('')}</div><button type="button" class="workspace-button course-off-save">Save off days</button></details><div class="course-lessons">${lessonRows}</div>
+                    <div class="course-meta-row"><p class="course-dates" dir="ltr">${[course.startDate, course.endDate].filter(Boolean).map(formatCourseDate).map(escapeHtml).join(' – ')}</p>
+                    <details class="course-schedule-settings"><summary aria-label="Course settings">Course settings</summary><small>Off days</small><div class="course-day-options">${[6,0,1,2,3,4,5].map(n=>'<label><input type="checkbox" value="'+n+'" '+(courseOffDays(course).includes(n)?'checked':'')+'><span>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]+'</span></label>').join('')}</div><button type="button" class="workspace-button course-off-save">Save off days</button></details></div><div class="course-lessons">${lessonRows}</div>
                     ${!progress.complete ? `<div class="course-lesson-toolbar"><button type="button" class="workspace-button lesson-add-toggle" aria-expanded="false">+ Add lesson</button></div><form class="workspace-form add-lesson-form" hidden>
                         <label>Lesson name <input name="title" type="text" dir="auto" placeholder="Enter lesson name" required></label>
                         <div class="workspace-field-grid">
