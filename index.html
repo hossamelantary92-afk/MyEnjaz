@@ -1775,6 +1775,14 @@ body[data-panel=insights] .insights-shell{display:block!important}
  #courses-section #add-course-form .workspace-field-grid{grid-template-columns:minmax(0,1fr)!important}
 }
 </style>
+<style id="course-create-focused-view">
+#courses-section #add-course-form:not([hidden]) ~ .workspace-tabs,
+#courses-section #add-course-form:not([hidden]) ~ #active-courses-view,
+#courses-section #add-course-form:not([hidden]) ~ #archive-courses-view {
+ display:none!important;
+}
+#courses-section #add-course-form:not([hidden]){margin-bottom:0!important}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
