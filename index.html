@@ -1726,6 +1726,27 @@ body[data-panel=insights] .insights-shell{display:block!important}
  #insights-panel>.workspace-heading{margin-bottom:12px!important}
 }
 </style>
+<style id="mobile-form-no-focus-zoom">
+/* Keep iOS Safari/PWA from auto-zooming on editable controls.
+   Preserve the viewport's native pinch-to-zoom accessibility. */
+@media (max-width: 1024px), (pointer: coarse) {
+ html body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=color]):not([type=file]),
+ html body select,html body textarea,html body [contenteditable=true],
+ html body #add-course-form input[type=date],
+ html body #add-course-form #course-title,
+ html body #add-task-form #task-input,
+ html body #habit-section .habit-new-controls input {
+  font-size:16px!important;
+ }
+ html body #add-course-form,html body #add-course-form .workspace-field-grid,
+ html body #add-course-form label,html body #add-course-form input {
+  min-width:0!important;max-width:100%!important;box-sizing:border-box;
+ }
+ html body #add-course-form .workspace-field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body #add-course-form input{width:100%!important}
+ html body #add-course-form input[type=date]::-webkit-date-and-time-value{min-width:0;text-align:left}
+}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
