@@ -1622,6 +1622,44 @@ body[data-panel=insights] .insights-shell{display:block!important}
  border-color:var(--workspace-accent,#43dfad)!important;
 }
 </style>
+<style id="today-habits-visual-harmony">
+/* Match Habits: strong primary cards, quieter inner controls. */
+#tasks-section.workspace-panel.card,#day-agenda.card.workspace-panel,#pomo-section.card:not(.focus-screen):not(.fullscreen-active):not(.dashboard-fullscreen){
+ border-width:1.5px!important;
+ border-color:color-mix(in srgb,var(--workspace-line,#344158) 72%,var(--workspace-text,#eef6fa) 28%)!important;
+}
+#tasks-section .day-icon,#day-agenda .day-icon,#pomo-section:not(.focus-screen) #pomo-quick-time{
+ border-width:1.5px!important;
+ border-color:color-mix(in srgb,var(--workspace-line,#344158) 86%,var(--workspace-text,#eef6fa) 14%)!important;
+}
+#tasks-section .workspace-heading h2,#day-agenda .day-agenda-heading h3{
+ display:inline-flex;align-items:center;flex-shrink:0;
+ font-size:17px!important;font-weight:800!important;line-height:1.4!important;
+ padding:5px 10px!important;border:1px solid var(--workspace-accent,#43dfad);
+ border-radius:12px;background:rgba(52,211,153,.08);color:var(--workspace-text)!important;
+}
+#tasks-section .day-priority-group{
+ border:1.5px solid color-mix(in srgb,var(--workspace-line,#344158) 72%,var(--workspace-text,#eef6fa) 28%)!important;
+ border-radius:11px;padding:5px 9px!important;margin:6px 0;
+}
+#tasks-section .day-priority-number,#tasks-section .day-group-add{
+ border:1px solid color-mix(in srgb,var(--workspace-line,#344158) 86%,var(--workspace-text,#eef6fa) 14%);
+ border-radius:8px;
+}
+#tasks-section .task-checkbox:not(:checked){
+ border-color:color-mix(in srgb,var(--workspace-line,#344158) 72%,var(--workspace-text,#eef6fa) 28%)!important;
+}
+#day-agenda .agenda-task-link{
+ border:1.5px solid color-mix(in srgb,var(--workspace-line,#344158) 86%,var(--workspace-text,#eef6fa) 14%);
+ border-inline-start:2px solid #93c5fd;border-radius:11px;
+}
+#day-agenda #agenda-reminders .agenda-task-link{border-inline-start-color:#e8c77c}
+#day-agenda .agenda-source-icon{box-shadow:inset 0 0 0 1px rgba(147,197,253,.20)}
+@media(max-width:400px){
+ #tasks-section .workspace-heading h2,#day-agenda .day-agenda-heading h3{font-size:16px!important;padding-inline:7px!important}
+ #tasks-section .workspace-heading{gap:5px!important;flex-wrap:wrap}
+}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
