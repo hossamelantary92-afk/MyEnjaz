@@ -1855,6 +1855,20 @@ body[data-panel=insights] .insights-shell{display:block!important}
 #courses-section .lesson-edit-cancel{width:100%;min-height:34px;font-size:12px}
 #courses-section .course-schedule-settings:not([open]){border:0;padding:0;background:none}
 #courses-section .course-schedule-settings summary{width:fit-content;font-size:12px;color:var(--workspace-muted);padding:3px 0}
+</style><style id="lesson-bottom-sheet">
+#courses-section dialog.lesson-edit-sheet:not([open]){display:none!important}
+#courses-section dialog.lesson-edit-sheet[open]{position:fixed!important;inset:auto 0 0!important;margin:0 auto!important;width:100%!important;max-width:480px!important;max-height:85dvh;overflow:auto;box-sizing:border-box;display:grid!important;gap:12px;grid-template-columns:minmax(0,1fr);padding:12px 18px calc(18px + env(safe-area-inset-bottom))!important;background:var(--workspace-surface,#10283b);color:var(--workspace-text);border:1.5px solid var(--workspace-line);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px #0005}
+#courses-section dialog.lesson-edit-sheet::backdrop{background:#030b15b8;backdrop-filter:blur(3px)}
+#courses-section .lesson-sheet-grip{width:36px;height:4px;border-radius:9px;background:var(--workspace-muted);opacity:.55;justify-self:center}
+#courses-section .lesson-edit-sheet h3{font-size:20px;font-weight:750;text-align:center;margin:0;outline:none}
+#courses-section .lesson-sheet-name{text-align:center;color:var(--workspace-muted);font-size:13px;margin:0}
+#courses-section .lesson-mode{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border:1px solid var(--workspace-line);border-radius:11px}
+#courses-section .lesson-mode button{min-height:38px;font-size:13px;border-color:transparent}
+#courses-section .lesson-mode button[aria-pressed=true]{background:var(--workspace-accent);color:#092b30;border-color:var(--workspace-accent)}
+#courses-section .lesson-edit-sheet label{display:grid;gap:5px;font-size:13px;color:var(--workspace-muted)}
+#courses-section .lesson-edit-sheet input:disabled{opacity:.65}
+#courses-section .lesson-edit-sheet input:focus{outline:none!important;box-shadow:none!important;border-color:var(--workspace-accent)!important}
+@media(min-width:768px){#courses-section dialog.lesson-edit-sheet[open]{inset:0!important;margin:auto!important;border-radius:20px}}
 </style></head>
 <body class="p-4 md:p-8">
 
@@ -3139,12 +3153,13 @@ body[data-panel=insights] .insights-shell{display:block!important}
                     <div class="lesson-due-row" data-status="${status}"><span>${status==='complete'?'✓ Completed':status==='overdue'?'Overdue':status==='today'?'Due today':'Due'}${due?' · '+formatCourseDate(due):''}</span><span class="lesson-minutes-summary">${logged} / ${duration} min</span></div>
                     <progress max="${duration}" value="${logged}" aria-label="Lesson progress"></progress>
                     <div class="course-lesson-actions"><button type="button" class="workspace-button lesson-focus-button">Focus</button></div>
-                    <div class="lesson-date-edit" hidden>
+                    <dialog class="lesson-date-edit lesson-edit-sheet" aria-label="Edit lesson">
+                        <div class="lesson-sheet-grip" aria-hidden="true"></div><h3 tabindex="-1" autofocus>Edit lesson</h3><p class="lesson-sheet-name" dir="auto">${escapeHtml(lesson.title)}</p>
+                        <div class="lesson-mode" role="group" aria-label="Scheduling mode"><button type="button" class="workspace-button lesson-mode-auto" aria-pressed="true">Automatic</button><button type="button" class="workspace-button lesson-mode-manual" aria-pressed="false">Manual</button></div>
                         <label>Due date <input type="date" class="lesson-due-input" value="${escapeHtml(due||'')}"></label>
                         <div class="workspace-field-grid"><label>Minutes done <input type="number" class="lesson-progress-input" value="${logged}" min="0" max="${duration}" inputmode="numeric"></label><label>Target days <input type="number" class="lesson-target-input" value="${target}" min="1" max="3660" inputmode="numeric"></label></div>
-                        <div class="lesson-form-actions"><button type="button" class="workspace-button lesson-date-auto">Auto</button><button type="button" class="workspace-button accent-button lesson-date-save">Save</button></div>
-                        <button type="button" class="workspace-button lesson-edit-cancel">Cancel</button>
-                    </div>
+                        <div class="lesson-form-actions"><button type="button" class="workspace-button lesson-edit-cancel">Cancel</button><button type="button" class="workspace-button accent-button lesson-date-save">Save</button></div>
+                    </dialog>
                 </div>`;
             }).join('');
             const expanded = expandedCourses.has(course.id);
@@ -3197,21 +3212,26 @@ body[data-panel=insights] .insights-shell{display:block!important}
                 const lesson = lessons[Number(row.dataset.lesson)];
                 const dateToggle=row.querySelector('.lesson-date-toggle'),dateEdit=row.querySelector('.lesson-date-edit'),dateInput=row.querySelector('.lesson-due-input');
                 const input=row.querySelector('.lesson-progress-input'),targetInput=row.querySelector('.lesson-target-input');
-                const toggleEditor=open=>{dateEdit.hidden=!open;dateToggle.setAttribute('aria-expanded',String(open));if(open){input.value=String(lessonMinutes(lesson).progress);targetInput.value=String(Number(lesson.targetDays)||1);dateInput.value=scheduledDates[Number(row.dataset.lesson)]||'';}};
-                dateToggle.addEventListener('click',()=>toggleEditor(dateEdit.hidden));
+                let autoMode=true;
+                const setMode=auto=>{autoMode=auto;dateEdit.querySelector('.lesson-mode-auto').setAttribute('aria-pressed',String(auto));dateEdit.querySelector('.lesson-mode-manual').setAttribute('aria-pressed',String(!auto));dateInput.disabled=auto;};
+                const toggleEditor=open=>{if(open){input.value=String(lessonMinutes(lesson).progress);targetInput.value=String(Number(lesson.targetDays)||1);dateInput.value=scheduledDates[Number(row.dataset.lesson)]||'';setMode(!courseDateValid(lesson.dueDate));dateEdit.showModal();dateToggle.setAttribute('aria-expanded','true');}else if(dateEdit.open)dateEdit.close();};
+                dateToggle.addEventListener('click',()=>toggleEditor(!dateEdit.open));
+                dateEdit.addEventListener('close',()=>dateToggle.setAttribute('aria-expanded','false'));
+                dateEdit.addEventListener('click',e=>{if(e.target===dateEdit){const r=dateEdit.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)toggleEditor(false);}});
                 row.querySelector('.lesson-edit-cancel').addEventListener('click',()=>toggleEditor(false));
+                dateEdit.querySelector('.lesson-mode-auto').addEventListener('click',()=>setMode(true));
+                dateEdit.querySelector('.lesson-mode-manual').addEventListener('click',()=>setMode(false));
                 const saveLesson=auto=>{
                     if(!auto&&!courseDateValid(dateInput.value)){alert('Choose a valid date or use Auto.');return;}
                     const before=lessonMinutes(lesson),days=Number(targetInput.value),minutes=Number(input.value);
                     if(!Number.isInteger(days)||days<1||days>3660||input.value===''||!Number.isInteger(minutes)||minutes<0||minutes>before.duration){alert('Check minutes and target days.');return;}
                     lesson.targetDays=days;lesson.progress=minutes;
-                    if(auto)delete lesson.dueDate;else if(dateInput.value!==scheduledDates[Number(row.dataset.lesson)]||lesson.dueDate)lesson.dueDate=dateInput.value;
+                    if(auto)delete lesson.dueDate;else lesson.dueDate=dateInput.value;
                     if(minutes>before.progress){const log=getLearningLog();log.push({at:Date.now(),minutes:minutes-before.progress,courseId:course.id,lesson:lesson.title||'Lesson'});localStorage.setItem('productivityDashLearningLog',JSON.stringify(log.slice(-2000)));}
                     if(getCourseProgress(lessons).complete)expandedCourses.delete(course.id);
                     saveToLocal();renderCourses();renderDashboard();
                 };
-                row.querySelector('.lesson-date-save').addEventListener('click',()=>saveLesson(false));
-                row.querySelector('.lesson-date-auto').addEventListener('click',()=>saveLesson(true));
+                row.querySelector('.lesson-date-save').addEventListener('click',()=>saveLesson(autoMode));
                 row.querySelector('.lesson-focus-button').addEventListener('click', () => {
                     startFocusForTask({ text: `${course.title} — ${lesson.title}`, focusBlocks: 1 });
                 });
