@@ -2450,12 +2450,13 @@ body[data-panel=insights] .insights-shell{display:block!important}
     const focusSelect=document.getElementById('focus-task-select'),focusProgress=document.getElementById('focus-task-progress'),focusSection=document.getElementById('pomo-section');
     const refreshFocusChoice=()=>{const options=todos.filter(t=>!t.completed&&t.dateStr<=getLocalTodayStr());focusSelect.replaceChildren(new Option('Free Focus',''));for(const t of options)focusSelect.add(new Option(t.text,String(t.id)));if(focusTaskId&&!options.some(t=>String(t.id)===focusTaskId))focusSelect.add(new Option(focusTaskTitle||'Linked task',focusTaskId));focusSelect.value=focusTaskId;const onlyFree=options.length===0&&!focusTaskId;focusSelect.hidden=onlyFree;document.getElementById('focus-free-label').hidden=!onlyFree;const task=todos.find(t=>String(t.id)===focusTaskId);focusProgress.textContent=task?((Number(task.focusCompleted)||0)+' sessions'+(task.focusBlocks?' / '+task.focusBlocks:'')):'';};
     const chooseFocus=(id='',title='')=>{focusTaskId=String(id||'');focusTaskTitle=title;refreshFocusChoice();savePomoState();};
-    let focusReturnY=0;
-    const showFocus=()=>{focusReturnY=window.scrollY;document.body.classList.add('focus-open');refreshFocusChoice();focusSection.classList.add('pomo-expanded','focus-screen');pomoQuickMore.setAttribute('aria-expanded','true');};
-    const hideFocus=()=>{closeFocusSettings();document.getElementById('pomo-bg-panel').classList.add('hidden');focusSection.classList.remove('focus-screen','pomo-expanded');pomoQuickMore.setAttribute('aria-expanded','false');document.body.classList.remove('focus-open');requestAnimationFrame(()=>{window.scrollTo(0,focusReturnY);});};
+    let focusReturnY=0, focusReturnPanel='today';
+    const captureFocusOrigin=()=>({panel:document.body.dataset.panel||'today',y:window.scrollY});
+    const showFocus=(origin=captureFocusOrigin())=>{focusReturnY=origin.y;focusReturnPanel=origin.panel;document.body.classList.add('focus-open');refreshFocusChoice();focusSection.classList.add('pomo-expanded','focus-screen');pomoQuickMore.setAttribute('aria-expanded','true');};
+    const hideFocus=()=>{closeFocusSettings();document.getElementById('pomo-bg-panel').classList.add('hidden');focusSection.classList.remove('focus-screen','pomo-expanded');pomoQuickMore.setAttribute('aria-expanded','false');document.body.classList.remove('focus-open');if(document.body.dataset.panel!==focusReturnPanel){document.querySelector('.mobile-nav button[data-panel="'+focusReturnPanel+'"]')?.click();}requestAnimationFrame(()=>{window.scrollTo(0,focusReturnY);});};
     focusSelect.addEventListener('change',()=>chooseFocus(focusSelect.value,focusSelect.selectedOptions[0]?.textContent||''));
     document.getElementById('focus-minimize').addEventListener('click',hideFocus);
-    document.getElementById('focus-end').addEventListener('click',()=>{if((isPomoRunning||pomoTimeLeft<currentTotalTime)&&!confirm('End this session?'))return;currentCycle=1;focusSessionId='';chooseFocus();resetPomoState('work');});
+    document.getElementById('focus-end').addEventListener('click',()=>{if((isPomoRunning||pomoTimeLeft<currentTotalTime)&&!confirm('End this session?'))return;currentCycle=1;focusSessionId='';chooseFocus();resetPomoState('work');hideFocus();});
     pomoQuickToggle.addEventListener('click',()=>{if(!isPomoRunning&&pomoTimeLeft===currentTotalTime&&pomoState==='work')chooseFocus();pomoStartBtn.click();});
     pomoQuickMore.addEventListener('click', () => {
         if(focusSection.classList.contains('focus-screen'))hideFocus();else showFocus();
@@ -3470,6 +3471,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
 
     // ==== FOCUS LINKING ====
     const startFocusForTask = (task) => {
+        const origin=captureFocusOrigin();
         if(daySubview!=='main')showDaySubview('main',false);
         if((isPomoRunning||pomoTimeLeft<currentTotalTime)&&!confirm('Replace the current focus session?'))return;
         focusSessionId='';chooseFocus(task.id||'external:'+task.text,task.text||'');
@@ -3477,7 +3479,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
             document.querySelector('.mobile-nav [data-panel="today"]').click();
         }
         pomoState = 'work'; currentCycle = 1; resetPomoState('work');
-        showFocus();
+        showFocus(origin);
         document.getElementById('pomo-start-btn').click();
         document.getElementById('pomo-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
@@ -3815,7 +3817,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
  const sync=()=>{document.getElementById('mini-focus-time').textContent=timer.textContent;document.getElementById('mini-focus-toggle').textContent=start.textContent;mini.hidden=visible||!/pause|resume/i.test(start.textContent)||!matchMedia('(max-width:640px)').matches;};
  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();}).observe(document.getElementById('pomo-section'));
  new MutationObserver(sync).observe(document.getElementById('pomo-section'),{subtree:true,childList:true,characterData:true});
- document.getElementById('mini-focus-toggle').addEventListener('click',()=>start.click());document.getElementById('mini-focus-open').addEventListener('click',()=>{selectPanel('today');document.getElementById('pomo-quick-more').click();});
+ document.getElementById('mini-focus-toggle').addEventListener('click',()=>start.click());document.getElementById('mini-focus-open').addEventListener('click',()=>{const origin=captureFocusOrigin();selectPanel('today');showFocus(origin);});
 })();
 </script>
 <script>
