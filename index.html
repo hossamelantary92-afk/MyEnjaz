@@ -1660,6 +1660,19 @@ body[data-panel=insights] .insights-shell{display:block!important}
  #tasks-section .workspace-heading{gap:5px!important;flex-wrap:wrap}
 }
 </style>
+<style id="pomo-single-field-border">
+#pomo-settings-panel .focus-settings-sheet .pomo-number-field input,
+#pomo-settings-panel .focus-settings-sheet .pomo-number-field input:focus,
+#pomo-settings-panel .focus-settings-sheet .pomo-number-field input:focus-visible{
+ border:0!important;outline:0!important;box-shadow:none!important;
+ background:transparent!important;border-radius:0!important;
+ -webkit-appearance:none;appearance:textfield;
+}
+#pomo-settings-panel .focus-settings-sheet .pomo-number-field:focus-within{
+ border-color:var(--workspace-accent,#43dfad)!important;
+ box-shadow:0 0 0 1px var(--workspace-accent,#43dfad);
+}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
