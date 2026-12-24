@@ -1688,6 +1688,44 @@ body[data-panel=insights] .insights-shell{display:block!important}
 }
 #day-agenda .agenda-overdue-label{color:#e8b47b;font-weight:600}
 </style>
+<style id="courses-insights-visual-harmony">
+#courses-section.workspace-panel.card,#insights-panel .insights-detail,#insights-panel .insights-stats>div,#insights-panel #review-history{
+ border-width:1.5px!important;border-color:color-mix(in srgb,var(--workspace-line,#344158) 72%,var(--workspace-text,#eef6fa) 28%)!important;
+ border-radius:14px;
+}
+#courses-section>.workspace-heading h2,#insights-panel>.workspace-heading h2,#insights-panel .insights-detail h3{
+ display:inline-flex;align-items:center;width:fit-content;max-width:100%;box-sizing:border-box;
+ font-size:17px!important;font-weight:800!important;line-height:1.4!important;
+ padding:5px 10px!important;border:1px solid var(--workspace-accent,#43dfad);border-radius:12px;
+ background:rgba(52,211,153,.08);color:var(--workspace-text)!important;
+}
+#insights-panel .insights-detail h3{font-size:15px!important;padding:4px 9px!important}
+#courses-section .workspace-tabs,#insights-panel .workspace-tabs,
+#insights-panel .insights-week-navigation button,#insights-panel #calendar-month-select{
+ border-width:1.5px!important;border-color:color-mix(in srgb,var(--workspace-line,#344158) 86%,var(--workspace-text,#eef6fa) 14%)!important;
+}
+#courses-section .workspace-tabs button[aria-pressed=true],#insights-panel .workspace-tabs button[aria-pressed=true]{
+ background:var(--workspace-accent)!important;border-color:var(--workspace-accent)!important;
+}
+#courses-section .course-card{
+ border:1.5px solid color-mix(in srgb,var(--workspace-line,#344158) 86%,var(--workspace-text,#eef6fa) 14%)!important;border-radius:11px;
+}
+#insights-panel .insights-calendar-day:not([aria-current=date]):not([aria-pressed=true]){
+ border-color:color-mix(in srgb,var(--workspace-line,#344158) 86%,var(--workspace-text,#eef6fa) 14%);
+}
+#insights-panel .insights-calendar-day[aria-current=date],#insights-panel .insights-calendar-day[aria-pressed=true]{border-color:var(--workspace-accent)!important}
+#courses-section:not(.fullscreen-active):not(.dashboard-fullscreen){min-height:0!important;height:auto!important}
+#courses-section #active-courses-view,#courses-section #archive-courses-view,#courses-section .course-stack{min-height:0!important;height:auto!important}
+#courses-section>.workspace-heading{margin-bottom:12px!important}
+#courses-section .workspace-tabs{margin-bottom:10px!important}
+#courses-section .workspace-empty{padding:14px 4px!important;margin:0!important;min-height:0!important}
+#insights-panel .habit-day-summary{gap:8px;flex-wrap:wrap}
+@media(max-width:640px){
+ #courses-section:not(.fullscreen-active):not(.dashboard-fullscreen){padding:13px!important}
+ #courses-section #course-add-toggle{min-height:38px!important;padding:7px 12px!important}
+ #insights-panel>.workspace-heading{margin-bottom:12px!important}
+}
+</style>
 </head>
 <body class="p-4 md:p-8">
 
