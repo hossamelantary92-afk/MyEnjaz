@@ -1834,18 +1834,18 @@ body[data-panel=insights] .insights-shell{display:block!important}
                 
             </div>
             <div class="task-metadata">
-                <input type="hidden" id="task-priority" value="medium">
-                <div id="task-priority-picker" class="priority-picker" data-priority="medium">
+                <input type="hidden" id="task-priority" value="">
+                <div id="task-priority-picker" class="priority-picker" data-priority="">
                     <div class="quick-field-label">Priority <span id="task-priority-label" hidden>Important</span></div>
                     <div class="priority-options" role="group" aria-label="Task priority">
                         <button type="button" class="workspace-button" data-priority-choice="high" data-priority="high" aria-pressed="false"><span class="priority-dot" aria-hidden="true"></span>Main task<span class="priority-check" aria-hidden="true">✓</span></button>
-                        <button type="button" class="workspace-button" data-priority-choice="medium" data-priority="medium" aria-pressed="true"><span class="priority-dot" aria-hidden="true"></span>Important<span class="priority-check" aria-hidden="true">✓</span></button>
+                        <button type="button" class="workspace-button" data-priority-choice="medium" data-priority="medium" aria-pressed="false"><span class="priority-dot" aria-hidden="true"></span>Important<span class="priority-check" aria-hidden="true">✓</span></button>
                         <button type="button" class="workspace-button" data-priority-choice="low" data-priority="low" aria-pressed="false"><span class="priority-dot" aria-hidden="true"></span>Optional<span class="priority-check" aria-hidden="true">✓</span></button>
                     </div>
                 </div>
 
             </div>
-            <div class="quick-field-label">Schedule</div><div class="quick-schedule" role="group" aria-label="Task schedule"><button type="button" data-quick-schedule="today" aria-pressed="true">Today</button><button type="button" data-quick-schedule="tomorrow" aria-pressed="false">Tomorrow</button><button type="button" data-quick-schedule="date" aria-pressed="false">Pick date</button></div><label hidden>Schedule <select id="day-task-schedule"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="date">Pick date</option></select></label><label id="day-task-date-wrap" hidden>Date <input type="date" id="day-task-date"></label><p id="day-add-error" role="alert" class="day-error" hidden></p>
+            <div class="quick-field-label">Schedule</div><div class="quick-schedule" role="group" aria-label="Task schedule"><button type="button" data-quick-schedule="today" aria-pressed="false">Today</button><button type="button" data-quick-schedule="tomorrow" aria-pressed="false">Tomorrow</button><button type="button" data-quick-schedule="date" aria-pressed="false">Pick date</button></div><label hidden>Schedule <select id="day-task-schedule"><option value="" selected disabled>Choose schedule</option><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="date">Pick date</option></select></label><label id="day-task-date-wrap" hidden>Date <input type="date" id="day-task-date"></label><p id="day-add-error" role="alert" class="day-error" hidden></p>
             <button type="button" id="task-details-toggle" class="workspace-button" aria-expanded="false" aria-controls="task-details-panel"><svg class="quick-details-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4"/></svg><span>More details</span><small>Optional</small><svg class="task-details-chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></button>
 <div id="task-details-panel" class="task-settings-panel" hidden>
                 <div class="task-option-field" data-task-time>
@@ -3023,12 +3023,12 @@ body[data-panel=insights] .insights-shell{display:block!important}
     const showDayError=(el,msg)=>{el.textContent=msg;el.hidden=!msg;};
     addSchedule.addEventListener('change',()=>{document.getElementById('day-task-date-wrap').hidden=addSchedule.value!=='date';addDate.required=addSchedule.value==='date';document.querySelectorAll('[data-quick-schedule]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.quickSchedule===addSchedule.value)));showDayError(addError,'');});
     document.querySelectorAll('[data-quick-schedule]').forEach(b=>b.addEventListener('click',()=>{addSchedule.value=b.dataset.quickSchedule;addSchedule.dispatchEvent(new Event('change'));}));
-    const openDayAdd=(priority='medium',schedule='today')=>{setTaskPriority(priority);setDisclosure(taskDetailsButton,taskDetailsPanel,false);addDate.min=getLocalTodayStr();addDate.value=schedule==='tomorrow'?nextDayKey():getLocalTodayStr();addSchedule.value=schedule;addSchedule.dispatchEvent(new Event('change'));addDialog.showModal();document.getElementById('day-add-title').focus({preventScroll:true});};
+    const openDayAdd=(priority='',schedule='')=>{setTaskPriority(priority);setDisclosure(taskDetailsButton,taskDetailsPanel,false);addDate.min=getLocalTodayStr();addDate.value=schedule==='tomorrow'?nextDayKey():getLocalTodayStr();addSchedule.value=schedule;addSchedule.dispatchEvent(new Event('change'));addDialog.showModal();document.getElementById('day-add-title').focus({preventScroll:true});};
     document.getElementById('quick-add-nav').addEventListener('click',()=>openDayAdd());
     addDialog.addEventListener('click',e=>{if(e.target===addDialog){const r=addDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)addDialog.close();}});
     document.getElementById('day-add-cancel').addEventListener('click',()=>addDialog.close());
     document.getElementById('day-upcoming-toggle').addEventListener('click',()=>{renderTodos();showDaySubview('upcoming');});
-    document.getElementById('day-upcoming-add').addEventListener('click',()=>openDayAdd('medium','tomorrow'));
+    document.getElementById('day-upcoming-add').addEventListener('click',()=>openDayAdd('',''));
     const saveTaskChanges = () => {
         saveToLocal();
         renderTodos();
@@ -3039,6 +3039,8 @@ body[data-panel=insights] .insights-shell{display:block!important}
         const name = document.getElementById('task-input').value.trim();
         if (!name) return;
         const priority = taskPriorityField.value;
+        if(!priority){showDayError(addError,'Choose a priority.');return;}
+        if(!addSchedule.value){showDayError(addError,'Choose a schedule.');return;}
         const date=addSchedule.value==='tomorrow'?nextDayKey():addSchedule.value==='date'?addDate.value:getLocalTodayStr();
         if(!date||date<getLocalTodayStr()){showDayError(addError,'Choose today or a future date.');return;}
         if(!hasDaySlot(date,priority)){showDayError(addError,'This priority is full for that day. Choose another priority or date.');return;}
@@ -3057,7 +3059,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
         taskForm.reset();addDialog.close();showDayError(addError,'');
         updateTaskTime(taskDue);
         taskPriorityPicker.open = false;
-        setTaskPriority('medium');
+        setTaskPriority('');
         setDisclosure(taskDetailsButton, taskDetailsPanel, false);
         
         refreshToday();
@@ -3210,7 +3212,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
             const all=due.filter(t=>!isOverdue(t)&&taskPriority(t)===priority);
             const heading=document.createElement('div');heading.className='day-priority-heading';heading.innerHTML='<span class="day-priority-number">'+all.length+'</span><strong>'+priorityLabel(priority)+'</strong><span class="day-priority-count">'+all.length+'/'+dayLimits[priority]+'</span>';section.append(heading);
             filtered.filter(t=>!isOverdue(t)&&taskPriority(t)===priority).forEach(t=>section.append(taskRow(t,false)));
-            const plus=document.createElement('button');plus.type='button';plus.className='day-group-add';plus.textContent='+';plus.setAttribute('aria-label','Add '+priorityLabel(priority));plus.disabled=all.length>=dayLimits[priority];plus.addEventListener('click',()=>openDayAdd(priority));heading.append(plus);
+            const plus=document.createElement('button');plus.type='button';plus.className='day-group-add';plus.textContent='+';plus.setAttribute('aria-label','Add '+priorityLabel(priority));plus.disabled=all.length>=dayLimits[priority];plus.addEventListener('click',()=>openDayAdd());heading.append(plus);
             todayList.append(section);
         }
         const future=document.getElementById('day-upcoming-list');future.replaceChildren();
