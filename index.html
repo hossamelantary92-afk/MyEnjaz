@@ -1897,7 +1897,12 @@ body[data-panel=insights] .insights-shell{display:block!important}
 #courses-section .course-meta-row .course-schedule-settings[open]{width:100%;box-sizing:border-box}
 #courses-section .course-lesson:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
 </style>
-</head>
+<style id="course-end-settings">
+#courses-section .course-end-setting{display:grid;gap:5px;margin:8px 0;color:var(--workspace-muted);font-size:12px;min-width:0}
+#courses-section .course-end-setting-input{display:block;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;height:40px;font-size:16px!important;appearance:none;-webkit-appearance:none}
+#courses-section .course-end-setting-input::-webkit-date-and-time-value{min-width:0;margin:0;text-align:left}
+#courses-section .course-off-save{min-height:38px!important}
+</style></head>
 <body class="p-4 md:p-8">
 
 <!-- HEADER -->
@@ -3203,7 +3208,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
                 </div>
                 <div class="course-details" ${expanded ? '' : 'hidden'}>
                     <div class="course-meta-row"><p class="course-dates" dir="ltr">${[course.startDate, course.endDate].filter(Boolean).map(formatCourseDate).map(escapeHtml).join(' – ')}</p>
-                    <details class="course-schedule-settings"><summary aria-label="Course settings">Course settings</summary><small>Off days</small><div class="course-day-options">${[6,0,1,2,3,4,5].map(n=>'<label><input type="checkbox" value="'+n+'" '+(courseOffDays(course).includes(n)?'checked':'')+'><span>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]+'</span></label>').join('')}</div><button type="button" class="workspace-button course-off-save">Save off days</button></details></div><div class="course-lessons">${lessonRows}</div>
+                    <details class="course-schedule-settings"><summary aria-label="Course settings">Course settings</summary><small>Off days</small><div class="course-day-options">${[6,0,1,2,3,4,5].map(n=>'<label><input type="checkbox" value="'+n+'" '+(courseOffDays(course).includes(n)?'checked':'')+'><span>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]+'</span></label>').join('')}</div><label class="course-end-setting">Expected end <input type="date" class="course-end-setting-input" value="${escapeHtml(course.endDate||'')}" min="${escapeHtml(course.startDate||'')}" required></label><button type="button" class="workspace-button accent-button course-off-save">Save settings</button></details></div><div class="course-lessons">${lessonRows}</div>
                     ${!progress.complete ? `<div class="course-lesson-toolbar"><button type="button" class="workspace-button lesson-add-toggle" aria-expanded="false">+ Add lesson</button></div><form class="workspace-form add-lesson-form" hidden>
                         <label>Lesson name <input name="title" type="text" dir="auto" placeholder="Enter lesson name" required></label>
                         <div class="workspace-field-grid">
@@ -3235,7 +3240,7 @@ body[data-panel=insights] .insights-shell{display:block!important}
                 row.focus({ preventScroll: true });
                 row.scrollIntoView({ behavior: 'smooth', block: 'center' });
             });
-            item.querySelector('.course-off-save').addEventListener('click',()=>{const days=[...item.querySelectorAll('.course-schedule-settings input:checked')].map(el=>Number(el.value));if(days.length===7){alert('Choose at least one study day.');return;}course.offDays=days;saveToLocal();renderCourses();renderDashboard();});
+            item.querySelector('.course-off-save').addEventListener('click',()=>{const days=[...item.querySelectorAll('.course-schedule-settings input:checked')].map(el=>Number(el.value));if(days.length===7){alert('Choose at least one study day.');return;}const end=item.querySelector('.course-end-setting-input');if(!courseDateValid(end.value)||(courseDateValid(course.startDate)&&end.value<course.startDate)){alert('Choose an end date on or after the course start.');return;}course.endDate=end.value;course.offDays=days;saveToLocal();renderCourses();renderDashboard();});
             item.querySelectorAll('.course-lesson').forEach(row => {
                 const lesson = lessons[Number(row.dataset.lesson)];
                 const dateToggle=row.querySelector('.lesson-date-toggle'),dateEdit=row.querySelector('.lesson-date-edit'),dateInput=row.querySelector('.lesson-due-input');
